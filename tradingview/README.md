@@ -158,3 +158,16 @@ in groups **"NASDAQ - ..."** and **"GOLD - ..."** (liquidity, rules 2-7, displac
 picks the set automatically: a gold chart uses the GOLD inputs, a NASDAQ chart the NASDAQ inputs; any other symbol, or a
 market whose toggle is off, does not trade. Display and alert switches (group *Display*) are shared. The table header shows
 which set is in use. Gold starts with the same defaults except the stats-table cost (0.3). The swing scripts are unchanged.
+
+
+## Killzone scripts (`ict_intraday_kz_*.pine`, `ict_swing_kz_*.pine`)
+Copies of the intraday and swing models with ICT time rules (New York time); the original scripts are unchanged.
+Settings group **"Time - killzones / macros / Silver Bullet"** (intraday: one per market, NASDAQ / GOLD):
+1. *Entries fill only inside the enabled killzones* - Asia 20-24 (off), London 02-05, NY AM 07-10, London close 10-12 (off), NY PM 13:30-16.
+2. *The sweep must be inside an enabled killzone* - intraday: the 5m sweep candle; swing: the 1H sweep candle (open or second half).
+3. *Macro timing* - intraday: macro highs/lows are off as liquidity by default; the sweep (default) or the entry must be
+   inside an ICT macro window. Swing: entries only inside a macro window.
+4. *Time mode = Silver Bullet* (replaces 1-3) - only 03-04, 10-11, 14-15 NY; intraday: reversal + fill inside a window,
+   entry = the first 5m FVG / VI after the break of structure; swing: fills inside the windows.
+The entry windows are shaded on the chart (*Shade the entry windows*), and the table shows the active time filter.
+Use a 5m chart (fills are timed on the chart candles). Not backtested.
