@@ -7,6 +7,8 @@ Six scripts are built - one model each, as an indicator and as a strategy:
     ict_swing_indicator.pine      ict_swing_strategy.pine
     ict_intraday_indicator.pine   ict_intraday_strategy.pine
     ict_erl_irl_indicator.pine    ict_erl_irl_strategy.pine   (intraday rules + ERL / IRL: sweep ERL -> target IRL -> runner ERL)
+    ict_intraday_kz_indicator.pine ict_intraday_kz_strategy.pine (intraday rules + killzones / macro timing / Silver Bullet)
+    ict_swing_kz_indicator.pine   ict_swing_kz_strategy.pine  (swing rules + killzones / macro timing / Silver Bullet)
 
 core.pine markers:
     //#I <code>   -> line only in the indicators
@@ -19,6 +21,10 @@ core.pine markers:
     //#{N ... //#}  -> block in the intraday and the ERL/IRL scripts
     //#{X ... //#}  -> block only in the intraday scripts
     //#{E ... //#}  -> block only in the ERL/IRL scripts
+    //#K / //#Z / //#T <code>  -> line only in intraday-killzone / swing-killzone / both killzone models (K includes the
+                    intraday N and X lines, Z includes the swing W lines)
+    //@<models> <code>  -> line only in exactly these models, e.g. //@NE = intraday + ERL/IRL, //@WNE = the original scripts
+    //@{<models> ... //@}  -> block only in exactly these models (top level, no nesting)
 Everything else is shared, so both models keep identical common logic.
 """
 from pathlib import Path
@@ -26,7 +32,8 @@ from pathlib import Path
 from pynescript.ast import parse
 
 HERE = Path(__file__).parent
-# file name -> (I = indicator / S = strategy, W = swing / N = intraday / E = ERL-IRL intraday)
+# file name -> (I = indicator / S = strategy, W = swing / N = intraday / E = ERL-IRL intraday / K = intraday killzones /
+# Z = swing killzones)
 TARGETS = {
     "ict_swing_indicator.pine": ("I", "W"),
     "ict_swing_strategy.pine": ("S", "W"),
@@ -34,6 +41,10 @@ TARGETS = {
     "ict_intraday_strategy.pine": ("S", "N"),
     "ict_erl_irl_indicator.pine": ("I", "E"),
     "ict_erl_irl_strategy.pine": ("S", "E"),
+    "ict_intraday_kz_indicator.pine": ("I", "K"),
+    "ict_intraday_kz_strategy.pine": ("S", "K"),
+    "ict_swing_kz_indicator.pine": ("I", "Z"),
+    "ict_swing_kz_strategy.pine": ("S", "Z"),
 }
 TITLES = {
     ("I", "W"): ('indicator("ICT Swing - sweep > 4H IFVG (US100)", shorttitle="ICT Swing"', "Swing indicator"),
@@ -42,12 +53,18 @@ TITLES = {
     ("S", "N"): ('strategy("ICT Intraday Strategy - 5m sweep > 5m IFVG (US100)", shorttitle="ICT Intraday Strategy"', "Intraday strategy"),
     ("I", "E"): ('indicator("ICT ERL/IRL - sweep ERL > 5m IFVG > draw to IRL (US100)", shorttitle="ICT ERL/IRL"', "ERL/IRL indicator"),
     ("S", "E"): ('strategy("ICT ERL/IRL Strategy - sweep ERL > 5m IFVG > draw to IRL (US100)", shorttitle="ICT ERL/IRL Strategy"', "ERL/IRL strategy"),
+    ("I", "K"): ('indicator("ICT Intraday Killzones - killzones / macros / Silver Bullet (5m)", shorttitle="ICT Intraday KZ"', "Intraday killzone indicator"),
+    ("S", "K"): ('strategy("ICT Intraday Killzones Strategy - killzones / macros / Silver Bullet (5m)", shorttitle="ICT Intraday KZ Strategy"', "Intraday killzone strategy"),
+    ("I", "Z"): ('indicator("ICT Swing Killzones - sweep > 4H IFVG, killzone timing (US100)", shorttitle="ICT Swing KZ"', "Swing killzone indicator"),
+    ("S", "Z"): ('strategy("ICT Swing Killzones Strategy - sweep > 4H IFVG, killzone timing (US100)", shorttitle="ICT Swing KZ Strategy"', "Swing killzone strategy"),
 }
 
 
 def included(letter: str, model: str) -> bool:
-    """Is a //#<letter> line / block part of this model? N = intraday incl. ERL/IRL, X = intraday only."""
-    return letter == model or (letter == "N" and model == "E") or (letter == "X" and model == "N")
+    """Is a //#<letter> line / block part of this model? N = intraday incl. ERL/IRL and intraday killzones, X = intraday
+    (incl. killzones, not ERL/IRL), W = swing incl. swing killzones, T = both killzone models."""
+    return (letter == model or (letter == "N" and model in ("E", "K")) or (letter == "X" and model in ("N", "K"))
+            or (letter == "W" and model == "Z") or (letter == "T" and model in ("K", "Z")))
 OLD_TITLE = {
     "I": 'indicator("ICT Sweep > IFVG > MSS (rules 1-7)", shorttitle="ICT IFVG"',
     "S": 'strategy("ICT Sweep > IFVG > MSS Strategy (rules 1-7)", shorttitle="ICT IFVG Strategy"',
@@ -59,7 +76,7 @@ OLD_TITLE = {
 PER_MARKET = """i_piv i_useD i_useW i_useM i_liq4 i_fvgLiq i_irlVI i_irlReq i_irlMinR i_irlCE i_sess i_sessPiv i_sessDays
     i_macro i_macroHrs i_liq1h i_fvgLiqD i_fvgLiq1h i_ifvgLB i_rev5 i_fvgAft i_fill5 i_ifvg15 i_mssBos i_bosWick i_bias5
     i_onePer i_tgt5 i_eod i_eodH i_eodM i_eodMin i_partPct i_beFirst i_dMin i_dAtr i_dBody i_mssPiv i_tgtR i_be i_beR
-    i_cost i_risk i_qtyStep""".split()
+    i_cost i_risk i_qtyStep i_tMode i_kzEntry i_kzSweep i_mcTime i_kzAs i_kzLo i_kzNy i_kzLc i_kzPm""".split()
 GOLD_DEFAULTS = {"i_cost": "0.3"}            # gold copies that start with a different default (round-trip cost, price units)
 MARKETS = (("nq", "NASDAQ"), ("au", "GOLD"))
 
@@ -100,25 +117,37 @@ def split_markets(lines: list[str]) -> list[str]:
 
 def build(kind: str, model: str) -> str:
     out, skip, depth = [], False, 0
+    MODELS = set("WNEKZ")
+
+    def at_marker(ln: str) -> bool:                # //@<models> or //@{<models> (not //@version=5)
+        sel = ln[3:].lstrip("{").split(" ")[0]
+        return ln.startswith("//@") and sel != "" and set(sel) <= MODELS
+
     for line in (HERE / "core.pine").read_text().splitlines():
-        if line.startswith("//#{"):
+        if line.startswith("//#{") or (line.startswith("//@{") and at_marker(line)):
             if depth:
                 raise ValueError("nested //#{ blocks are not supported")
-            depth, skip = 1, not included(line[4], model)
+            depth = 1
+            skip = not included(line[4], model) if line[2] == "#" else model not in line[4:].split()[0]
             continue
-        if line.startswith("//#}"):
+        if line.startswith("//#}") or line == "//@}":
             depth, skip = 0, False
             continue
         if skip:
             continue
-        if line[:5] in ("//#I ", "//#S ", "//#W ", "//#N ", "//#X ", "//#E "):
+        if at_marker(line):
+            sel, _, code = line[3:].partition(" ")
+            if model not in sel:
+                continue
+            line = code                            # may itself carry an //#I / //#S kind marker
+        if line[:5] in ("//#I ", "//#S ", "//#W ", "//#N ", "//#X ", "//#E ", "//#K ", "//#Z ", "//#T "):
             if line[3] == kind or included(line[3], model):
                 out.append(line[5:])
             continue
         out.append(line)
     if depth:
         raise ValueError("unclosed //#{ block")
-    if model in ("N", "E"):
+    if model in ("N", "E", "K"):
         out = split_markets(out)
     else:
         out = [ln for ln in out if ln.strip() != "//#MARKET"]

@@ -1,6 +1,6 @@
 //@version=5
 // =====================================================================================================
-//#{W
+//@{W
 //  ICT SWING model (US100)  -  Python: swing_snap.py
 //  Generated from pine/core.pine by pine/build.py - edit core.pine, then rebuild the scripts.
 //  US100 ONLY (default). 5m chart recommended (1m-1H work). HTF data from request.security() on COMPLETED candles (no repaint).
@@ -12,7 +12,7 @@
 //  Rule 5  Stop: 50% of the 1H order block of the drop (none: previous 1H candle high/low), no buffer.
 //  Rule 6  Target: the 1H swing low before the 4H FVG's middle candle (Fixed R optional). Breakeven at +1R, then trail to each new 1H swing.
 //#}
-//#{X
+//@{N
 //  ICT INTRADAY model (US100, 5m chart)  -  Python: intraday_snap.py
 //  Generated from pine/core.pine by pine/build.py - edit core.pine, then rebuild the scripts.
 //  US100 ONLY (default). HTF data from request.security() on COMPLETED candles (no repaint). SHORT described, LONG mirrored.
@@ -30,6 +30,24 @@
 //  Rule 7  Target: fixed R (3R) or the major 5m swing (10 each side; none -> 3R). Breakeven at +1R.
 //  Bias    The last sweep of a Rule 1 swing (D/W/M/4H/1H): high swept = bearish, low swept = bullish. Trades only with the bias.
 //#}
+//@{Z
+//  ICT SWING KILLZONE model (US100) - the swing model (see ict_swing_*.pine) plus ICT time filters (New York time):
+//  1 entries fill only inside the enabled killzones (Asia 20-24, London 02-05, NY AM 07-10, London close 10-12, NY PM 13:30-16)
+//  2 the 1H sweep candle must be (at least half) inside an enabled killzone
+//  3 macro timing: entries fill only inside an ICT macro window (02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10,
+//    10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10)
+//  4 Silver Bullet mode (instead of 1-3): entries fill only in 03:00-04:00, 10:00-11:00, 14:00-15:00
+//  Use a 5m chart (fills are timed on the chart candles). Generated from pine/core.pine by pine/build.py.
+//@}
+//@{K
+//  ICT INTRADAY KILLZONE model (5m chart, NASDAQ / GOLD settings) - the intraday model plus ICT time filters (New York time):
+//  1 entries fill only inside the enabled killzones (Asia 20-24, London 02-05, NY AM 07-10, London close 10-12, NY PM 13:30-16)
+//  2 the 5m sweep must happen inside an enabled killzone (a sweep outside still uses the level up and sets the bias)
+//  3 macro timing: macro highs/lows are NOT liquidity; the sweep (or the entry) must be inside an ICT macro window
+//  4 Silver Bullet mode (instead of 1-3): the reversal and the fill must be inside 03:00-04:00, 10:00-11:00 or 14:00-15:00
+//    and the entry is the FIRST 5m FVG / volume imbalance after the break of structure
+//  Everything else = the intraday model. Generated from pine/core.pine by pine/build.py.
+//@}
 //#{E
 //  ICT ERL / IRL model (US100, 5m chart) - the intraday model with external / internal range liquidity.
 //  Generated from pine/core.pine by pine/build.py - edit core.pine, then rebuild the scripts. SHORT described, LONG mirrored.
@@ -78,7 +96,8 @@ i_liq4   = input.int(10, "4H swing size (candles each side): 10 = major swings, 
 //#N i_sess   = input.bool(true, "Intraday: previous session highs/lows (Asia/London/NY, 1H+ swing)", group=gN, tooltip="Intraday model only: add the previous Asia/London/NY session high and low as liquidity, but only when the session extreme is also a swing on the 1H chart or higher. Sessions use the New York clock.")
 //#N i_sessPiv = input.int(2, "Session: 1H swing size (candles each side)", minval=1, group=gN)
 //#N i_sessDays = input.int(7, "Session: level stays sweepable for N days", minval=1, group=gN)
-//#N i_macro = input.bool(true, "Intraday: ICT macro-time highs/lows as liquidity", group=gN, tooltip="High and low of each completed ICT macro window (New York time): 02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10, 10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10. Labelled MAC H / MAC L.")
+//@NE i_macro = input.bool(true, "Intraday: ICT macro-time highs/lows as liquidity", group=gN, tooltip="High and low of each completed ICT macro window (New York time): 02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10, 10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10. Labelled MAC H / MAC L.")
+//#K i_macro = input.bool(false, "Intraday: ICT macro-time highs/lows as liquidity", group=gN, tooltip="Off by default in the killzone model: macros are used as TIMING windows (Time - rule 3) instead of liquidity.")
 //#N i_macroHrs = input.int(24, "Macro level stays sweepable for N hours", minval=1, group=gN)
 //#N i_liq1h = input.bool(true, "Intraday: 1H swings (same size as the 4H swings) as liquidity", group=gN, tooltip="Intraday model only: 1H swing highs/lows with the 4H swing size (candles each side) are also swept liquidity (swept by a 4H wick).")
 //#X i_fvgLiqD = input.bool(true, "Intraday: fresh D FVG far edges as liquidity", group=gN, tooltip="Intraday model only: the far edge of every fresh daily FVG (bearish FVG top = buy-side, bullish FVG bottom = sell-side) is swept liquidity while no daily candle has traded into the gap; the day that first enters it can still sweep it. Labelled D FVG H / L. Does not set the bias.")
@@ -130,6 +149,21 @@ i_dBody  = input.float(0.0, "Displacement: minimum body / range per candle", min
 i_mssPiv = input.int(2, "MSS swing size (candles each side)", minval=1, group=gS)
 
 
+//#T gT = "Time - killzones / macros / Silver Bullet (New York time)"
+//#T MC_SWEEP = "Sweep inside a macro window"
+//#T MC_ENTRY = "Entry inside a macro window"
+//#T MC_OFF = "Off"
+//#T i_tMode = input.string("Killzones + macros (1-3)", "Time mode", options=["Killzones + macros (1-3)", "Silver Bullet"], group=gT, tooltip="Killzones + macros: rules 1-3 below. Silver Bullet (rule 4): only the windows 03:00-04:00, 10:00-11:00 and 14:00-15:00 New York (rules 1-3 are not used).")
+//#T i_kzEntry = input.bool(true, "1. Entries fill only inside the enabled killzones", group=gT)
+//#K i_kzSweep = input.bool(true, "2. The 5m sweep must be inside an enabled killzone", group=gT, tooltip="A sweep outside the killzones still uses the level up and sets the bias, but starts no setup.")
+//#Z i_kzSweep = input.bool(true, "2. The 1H sweep candle must be inside an enabled killzone", group=gT, tooltip="The 1H candle that sweeps the level must open inside an enabled killzone, or have its second half inside one. A sweep outside still uses the level up.")
+//#K i_mcTime = input.string(MC_SWEEP, "3. Macro timing", options=[MC_SWEEP, MC_ENTRY, MC_OFF], group=gT, tooltip="ICT macro windows (NY): 02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10, 10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10. Sweep: the 5m sweep candle must be inside one. Entry: the fill must be inside one.")
+//#Z i_mcTime = input.string(MC_ENTRY, "3. Macro timing", options=[MC_ENTRY, MC_OFF], group=gT, tooltip="Entry: swing entries fill only inside an ICT macro window (NY): 02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10, 10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10. (A 1H sweep candle cannot be timed to a 20-minute window.)")
+//#T i_kzAs = input.bool(false, "Killzone Asia 20:00-24:00", group=gT)
+//#T i_kzLo = input.bool(true, "Killzone London open 02:00-05:00", group=gT)
+//#T i_kzNy = input.bool(true, "Killzone New York AM 07:00-10:00", group=gT)
+//#T i_kzLc = input.bool(false, "Killzone London close 10:00-12:00", group=gT)
+//#T i_kzPm = input.bool(true, "Killzone New York PM 13:30-16:00", group=gT)
 g5 = "Target / risk"
 i_tgtR  = input.float(3.0, "Target (R)", minval=0.1, step=0.1, group=g5)
 i_be    = input.bool(true, "Move stop to breakeven", inline="be", group=g5)
@@ -151,6 +185,7 @@ g6 = "Display"
 i_showE = input.bool(true, "Entries and trades", group=g6)
 //#N i_showPrev = input.bool(true, "Intraday: show every 5m FVG / VI of the drop before the entry (kept on the chart)", group=g6, tooltip="All 5m FVGs and volume imbalances formed in the move from the sweep extreme to the entry are drawn as grey dotted boxes with their prices and never deleted by the script. The chosen entry stays orange. TradingView keeps at most 500 boxes per script - the oldest are dropped by TradingView beyond that.")
 i_table = input.bool(true, "Stats table", group=g6)
+//#T i_kzShade = input.bool(true, "Shade the entry windows", group=g6)
 
 HOUR = 3600000
 //#W i_swValidMs = i_swValid * HOUR
@@ -169,6 +204,36 @@ sw5     = not isSwing      // intraday: sweeps are judged on 5m candles (section
 //#W symOK = not i_us100 or isUS100
 //#N symOK = (isUS100 and not isAu and i_mkNq) or (isAu and i_mkAu)
 tfOK  = symOK and (isSwing ? (timeframe.in_seconds() >= 60 and timeframe.in_seconds() <= 3600) : isM5)
+//#{T
+// ───────────────────────────────────────────────────────────────────────────── killzones / macros / Silver Bullet (New York time)
+var array<int> tmS = array.from(150, 240, 530, 590, 650, 710, 790, 915, 1190, 1250)   // macro windows, NY minutes (start floored to 5m)
+var array<int> tmE = array.from(180, 270, 550, 610, 670, 730, 820, 945, 1210, 1270)
+sbMode = i_tMode == "Silver Bullet"
+f_nyM(int t) => hour(t, "America/New_York") * 60 + minute(t, "America/New_York")
+f_inKZ(int t) =>
+    int m = f_nyM(t)
+    (i_kzAs and m >= 1200) or (i_kzLo and m >= 120 and m < 300) or (i_kzNy and m >= 420 and m < 600) or (i_kzLc and m >= 600 and m < 720) or (i_kzPm and m >= 810 and m < 960)
+f_inMacro(int t) =>
+    int m = f_nyM(t)
+    bool r = false
+    for [w, _tm] in tmS
+        if m >= tmS.get(w) and m < tmE.get(w)
+            r := true
+    r
+f_inSB(int t) =>
+    int m = f_nyM(t)
+    (m >= 180 and m < 240) or (m >= 600 and m < 660) or (m >= 840 and m < 900)
+// may an entry order fill on the candle that opens at t? (rules 1 and 3, or Silver Bullet)
+f_fillGate(int t) => sbMode ? f_inSB(t) : (not i_kzEntry or f_inKZ(t)) and (i_mcTime != MC_ENTRY or f_inMacro(t))
+// Silver Bullet: the setup (reversal candle) must be inside a window
+f_setupGate(int t) => not sbMode or f_inSB(t)
+f_tTx() =>
+    string z = (i_kzAs ? "Asia " : "") + (i_kzLo ? "London " : "") + (i_kzNy ? "NY-AM " : "") + (i_kzLc ? "LC " : "") + (i_kzPm ? "NY-PM " : "")
+    sbMode ? "Silver Bullet 03-04 / 10-11 / 14-15 NY" : z + "| " + (i_kzEntry ? "entry" : "") + (i_kzSweep ? (i_kzEntry ? " + sweep" : "sweep") : "") + " in KZ | macro: " + i_mcTime
+// may a sweep confirmed on the candle that opened at t start a setup? (rules 2 and 3; Silver Bullet: any time)
+//#}
+//#K f_sweepGate(int t) => sbMode ? true : (not i_kzSweep or f_inKZ(t)) and (i_mcTime != MC_SWEEP or f_inMacro(t))
+//#Z f_sweepGate(int t) => sbMode ? true : not i_kzSweep or f_inKZ(t) or f_inKZ(t + 30 * 60000)
 
 // ───────────────────────────────────────────────────────────────────────────── types
 type Bars
@@ -205,6 +270,7 @@ type Sweep5                 // intraday: a Rule 1 level swept on 5m (snapshot ru
     int    ex = -1     // running sweep extreme (chart index)
     int    msI = -1    // last confirmed 5m swing low (short) formed after the extreme (post-sweep MSS level)
     int    bI = -1     // chart index of the low that was broken (leg origin or MSS low)
+//#K     int    bP = -1     // killzone model: chart index of the candle that broke structure
 
 //#{N
 type BosW                   // intraday: a 5m BOS / MSS waiting for the first 5m FVG / volume imbalance after it (limit order alert)
@@ -265,6 +331,7 @@ type Sig
     int       fillIdx = -1
     int       fillT = 0    // open time of the fill candle (fillIdx can fall out of the 4000-candle buffer)
     int       fillTd = 0   // intraday: trading day of the fill (end-of-day exit if it was missed)
+//#K     int       brkP = -1    // killzone model: candle that broke structure (Silver Bullet: entry = first FVG / VI after it)
     float     risk = na
     bool      beDone = false
     string    result = ""
@@ -1192,7 +1259,8 @@ for [k, _e4] in SG
         else if eodNoFill
             g.state := 3
             g.result := "cancelled (end of day)"
-        else if not g.blocked and (g.sh ? high >= g.lvl : low <= g.lvl)
+//@WNE         else if not g.blocked and (g.sh ? high >= g.lvl : low <= g.lvl)
+//#T         else if not g.blocked and f_fillGate(time) and (g.sh ? high >= g.lvl : low <= g.lvl)
             g.entry := g.sh ? math.max(g.lvl, open) : math.min(g.lvl, open)
 //#{W
             if isSwing and i_swStop == "1H OB 50%"
@@ -1392,7 +1460,8 @@ f_reg5(float lv, int ct, bool isHigh, string tf, int pc) =>
             for m = ph to ext0
                 if isHigh ? BC.L(m) < BC.L(org5) : BC.H(m) > BC.H(org5)
                     org5 := m
-        if org5 >= 0
+//@NE         if org5 >= 0
+//#K         if org5 >= 0 and f_sweepGate(BC.T(pc))
             SW5.push(Sweep5.new(isHigh ? 1 : -1, pc, org5, lv, tf))
     while sweptP.size() > 400
         sweptP.shift()
@@ -1521,9 +1590,11 @@ if sw5 and isM5 and symOK and SW5.size() > 0
                 float bx = i_bosWick ? (sh ? low : high) : close             // body close, or (option) a wick through the level
                 if sh ? bx < olv : bx > olv
                     sw.bI := sw.origin
+//#K                     sw.bP := p
                 else if sw.msI >= 0
                     if sh ? bx < BC.L(sw.msI) : bx > BC.H(sw.msI)
                         sw.bI := sw.msI
+//#K                         sw.bP := p
                 // BOS alert: the break of structure after a Rule 1 sweep (in the bias direction when the bias filter is on)
                 if sw.bI >= 0 and i_bosAlert and (not i_bias5 or (sh ? biasA.get(0) == -1 : biasA.get(0) == 1))
                     float bLv = sh ? BC.L(sw.bI) : BC.H(sw.bI)
@@ -1562,12 +1633,14 @@ if sw5 and isM5 and symOK and SW5.size() > 0
                 [dOk, dN, dAtr] = BC.disp(p, sh)
                 bool single = (sh ? open - close : close - open) >= i_dAtr * BC.atr(p)
                 bool biasOk = not i_bias5 or (sh ? biasA.get(0) == -1 : biasA.get(0) == 1)
-                if (dOk or single) and biasOk and not na(sw.obX)
+//@NE                 if (dOk or single) and biasOk and not na(sw.obX)
+//#K                 if (dOk or single) and biasOk and not na(sw.obX) and f_setupGate(time)
                     string info5 = sw.tf + (sh ? "H " : "L ") + str.tostring(sw.price, format.mintick) + " swept (5m) | " + sw.fTf + " IFVG + 5m " + bTx + " | disp " + str.tostring(dN) + "c " + str.tostring(dAtr, "0.0") + " ATR"
                     string sid5 = (sh ? "S5" : "L5") + str.tostring(BC.TC(p))
                     Sig n5 = Sig.new(sh, sw.fTop, sw.fBot, BC.TC(p), sw.obX, info5, sid5, 1, -1, -1, -10, array.new<Rt>())
                     n5.snap := true
                     n5.trig := p
+//#K                     n5.brkP := sw.bP
                     n5.trigT := BC.TC(p)
                     n5.trigBy := sw.fTf + " IFVG + " + bTx
                     int extI = math.max(sw.s - 3, BC.base)                  // the sweep extreme
@@ -1747,7 +1820,9 @@ if new1 and useHa
             bool fwick = fh ? B1.H(q) > fp : B1.L(q) < fp
             bool fback = i_swSweep ? (fh ? B1.C(q) < fp : B1.C(q) > fp) : true
             if live and fvT.get(k) <= B1.T(q) and fwick and fback
-                SW1.push(Sweep1.new(fh ? 1 : -1, q, f_h4idx(B1.T(q)), fp, "4HFVG"))
+//@WNE                 SW1.push(Sweep1.new(fh ? 1 : -1, q, f_h4idx(B1.T(q)), fp, "4HFVG"))
+//#Z                 if f_sweepGate(B1.T(q))
+//#Z                     SW1.push(Sweep1.new(fh ? 1 : -1, q, f_h4idx(B1.T(q)), fp, "4HFVG"))
                 fvX.set(k, 0)
     // sweeps on this 1H candle (each level once: removed when swept)
     if haP.size() > 0
@@ -1757,7 +1832,9 @@ if new1 and useHa
             bool wick = hiL ? B1.H(q) > pr : B1.L(q) < pr
             bool back = i_swSweep ? (hiL ? B1.C(q) < pr : B1.C(q) > pr) : true   // close-back rejection (swing)
             if haT.get(k) <= B1.T(q) and wick and back
-                SW1.push(Sweep1.new(hiL ? 1 : -1, q, f_h4idx(B1.T(q)), pr, haTf.get(k)))
+//@WNE                 SW1.push(Sweep1.new(hiL ? 1 : -1, q, f_h4idx(B1.T(q)), pr, haTf.get(k)))
+//#Z                 if f_sweepGate(B1.T(q))
+//#Z                     SW1.push(Sweep1.new(hiL ? 1 : -1, q, f_h4idx(B1.T(q)), pr, haTf.get(k)))
                 haP.remove(k)
                 haT.remove(k)
                 haHi.remove(k)
@@ -1907,6 +1984,21 @@ if tfOK and SG.size() > 0
                         if i_showPrev and v.i3 > drV0
                             box.new(BC.T(v.i3 - 1), v.top, BC.TC(v.i3) + i_fill5 * 60000, v.bot, xloc=xloc.bar_time, border_color=color.gray, border_style=line.style_dotted, bgcolor=color.new(color.gray, 88), text="5m VI" + (noPx ? "" : " " + str.tostring(v.bot, format.mintick) + "-" + str.tostring(v.top, format.mintick)), text_size=size.tiny, text_color=color.gray, text_halign=text.align_left, text_valign=text.align_bottom)
                             g.drV := math.max(g.drV, v.i3)
+//#K                 if sbMode                                            // Silver Bullet: the FIRST 5m FVG / VI after the break
+//#K                     best := -1
+//#K                     bestD := 0
+//#K                     bestVI := false
+//#K                     for [m, _sb1] in FC
+//#K                         Fvg f = FC.get(m)
+//#K                         if f.dir == want and f.i3 > g.brkP and f.i3 <= g.trig + i_fvgAft and f.i3 <= p and (best < 0 or f.i3 < bestD)
+//#K                             best := m
+//#K                             bestD := f.i3
+//#K                     for [m, _sb2] in VC
+//#K                         Fvg v = VC.get(m)
+//#K                         if v.dir == want and v.i3 > g.brkP and v.i3 <= g.trig + i_fvgAft and v.i3 <= p and (best < 0 or v.i3 < bestD)
+//#K                             best := m
+//#K                             bestD := v.i3
+//#K                             bestVI := true
                 if best >= 0
                     Fvg f = na
                     if bestVI
@@ -2019,7 +2111,8 @@ if i_showE and tfOK and SG.size() > 0
 //#S     for k = 0 to SG.size() - 1
 //#S         Sig g = SG.get(k)
 //#S         if g.state == 1 and g.fI3 >= 0
-//#S             bool liveNext = p + 1 >= g.liveFrom and not g.cancelled and not g.blocked and not eodNext and time_close < g.trigT + (isSwing ? i_swValidMs : i_fill5Ms) and not na(g.sl)
+//@WNE //#S             bool liveNext = p + 1 >= g.liveFrom and not g.cancelled and not g.blocked and not eodNext and time_close < g.trigT + (isSwing ? i_swValidMs : i_fill5Ms) and not na(g.sl)
+//@KZ //#S             bool liveNext = f_fillGate(time_close) and p + 1 >= g.liveFrom and not g.cancelled and not g.blocked and not eodNext and time_close < g.trigT + (isSwing ? i_swValidMs : i_fill5Ms) and not na(g.sl)
 //#S             if liveNext
 //#S                 float riskPx = math.abs(g.lvl - g.sl)
 //#S                 float qty = math.floor(strategy.equity * i_risk / 100 / (riskPx * syminfo.pointvalue) / i_qtyStep) * i_qtyStep
@@ -2138,10 +2231,12 @@ if barstate.islast
 //#N             f_drawLv(lSHP, lSHT, color.new(color.teal, 30), "SESS", true)
 //#N             f_drawLv(lSLP, lSLT, color.new(color.teal, 30), "SESS", false)
 
-var table tb = table.new(position.top_right, 2, 13, bgcolor=color.new(color.black, 20), border_width=1)
+//@WNE var table tb = table.new(position.top_right, 2, 13, bgcolor=color.new(color.black, 20), border_width=1)
+//@KZ var table tb = table.new(position.top_right, 2, 14, bgcolor=color.new(color.black, 20), border_width=1)
 if barstate.islast and i_table
 //#{W
-    table.cell(tb, 0, 0, not symOK ? "Not a US100 chart - trading off" : tfOK ? "SWING model - entry" : "Use a 5m (or 1H) chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
+//@W     table.cell(tb, 0, 0, not symOK ? "Not a US100 chart - trading off" : tfOK ? "SWING model - entry" : "Use a 5m (or 1H) chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
+//@Z     table.cell(tb, 0, 0, not symOK ? "Not a US100 chart - trading off" : tfOK ? "SWING KILLZONE model - entry" : "Use a 5m (or 1H) chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
     table.cell(tb, 1, 0, i_swEntry + (i_brk ? " + 1H breaker FVG" : ""), text_color=color.white, text_size=size.small)
     table.cell(tb, 0, 1, "Swing setups (4H IFVG by 1H close)", text_color=color.white, text_size=size.small)
     table.cell(tb, 1, 1, str.tostring(n4), text_color=color.white, text_size=size.small)
@@ -2153,7 +2248,8 @@ if barstate.islast and i_table
     table.cell(tb, 1, 7, str.tostring(SW1.size()) + " / " + str.tostring(SG.size()), text_color=color.white, text_size=size.small)
 //#}
 //#{N
-//#X     table.cell(tb, 0, 0, not symOK ? "Not a NASDAQ / GOLD chart (or market off) - trading off" : tfOK ? "INTRADAY model (5m) - " + mktTx + " settings" : "Use a 5m chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
+//@N     table.cell(tb, 0, 0, not symOK ? "Not a NASDAQ / GOLD chart (or market off) - trading off" : tfOK ? "INTRADAY model (5m) - " + mktTx + " settings" : "Use a 5m chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
+//@K     table.cell(tb, 0, 0, not symOK ? "Not a NASDAQ / GOLD chart (or market off) - trading off" : tfOK ? "INTRADAY KZ model (5m) - " + mktTx + " settings" : "Use a 5m chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
 //#E     table.cell(tb, 0, 0, not symOK ? "Not a NASDAQ / GOLD chart (or market off) - trading off" : tfOK ? "ERL / IRL model (5m) - " + mktTx + " settings" : "Use a 5m chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
     table.cell(tb, 1, 0, "sweep > " + (i_ifvg15 ? "5m/15m" : "5m") + " IFVG + " + (i_mssBos ? "BOS / MSS" : "BOS") + " > FVG / VI", text_color=color.white, text_size=size.small)
     table.cell(tb, 0, 1, "Setups (IFVG + BOS / MSS)", text_color=color.white, text_size=size.small)
@@ -2171,6 +2267,8 @@ if barstate.islast and i_table
     table.cell(tb, 0, 3, "Trades (W / L / BE)", text_color=color.white, text_size=size.small)
     table.cell(tb, 1, 3, str.tostring(nTrades) + " (" + str.tostring(nWins) + " / " + str.tostring(nLoss) + " / " + str.tostring(nBE) + ")", text_color=color.white, text_size=size.small)
     table.cell(tb, 0, 4, "Win rate", text_color=color.white, text_size=size.small)
+//#T     table.cell(tb, 0, 13, "Time filter", text_color=color.white, text_size=size.small)
+//#T     table.cell(tb, 1, 13, f_tTx(), text_color=color.yellow, text_size=size.small)
     table.cell(tb, 1, 4, nTrades > 0 ? str.tostring(100.0 * nWins / nTrades, "0.0") + "%" : "-", text_color=color.white, text_size=size.small)
     table.cell(tb, 0, 5, "Total R (after cost)", text_color=color.white, text_size=size.small)
     table.cell(tb, 1, 5, str.tostring(sumR, "+0.00;-0.00"), text_color=sumR >= 0 ? color.lime : color.red, text_size=size.small)
@@ -2200,3 +2298,4 @@ if barstate.islast and i_table
 //#I alertcondition(evLongOrder or evShortOrder or evBosLimLong or evBosLimShort, "Intraday ANY limit order placed", "{{ticker}} limit order placed (model entry or 1st 5m FVG / VI after a BOS) - see chart")
 //#}
 //#I alertcondition(evClosed,     "Trade closed",             "{{ticker}} trade closed (target / stop / breakeven / trail)")
+//#T bgcolor(i_kzShade and tfOK and f_fillGate(time) ? color.new(color.yellow, 93) : na, title="Entry window")
