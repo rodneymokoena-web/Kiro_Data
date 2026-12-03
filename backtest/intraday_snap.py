@@ -41,6 +41,12 @@ SHORT described; LONG is the mirror image. Rule 1 liquidity = the intraday level
                  its 50%); none -> TP1 = TARGET_R (3R) (IRL_REQUIRED=1 -> no trade). PARTIAL_PCT closes at TP1, stop to
                  breakeven; the rest runs to the next
                  ERL = the nearest unswept D / W / M / 4H / 1H swing low or session low below TP1 (none -> all at TP1).
+    KILLZONES    (KZ=1, the TradingView "ICT Intraday KZ" scripts / ICT_Intraday_KZ_EA) New York time:
+                 1 KZ_ENTRY: fills only on candles opening inside an enabled killzone (KZ_SET: AS 20-24, LO 02-05, NY 07-10,
+                   LC 10-12, PM 13:30-16; default LO,NY,PM); 2 KZ_SWEEP: the sweep-confirming 5m candle inside a killzone;
+                 3 MACRO_TIME = sweep | entry | off: that candle inside an ICT macro window (macro highs/lows are normally off
+                   as liquidity: MACRO_LIQ=0); 4 KZ_MODE=sb (Silver Bullet, replaces 1-3): the reversal candle and the fill
+                   inside 03-04 / 10-11 / 14-15, entry = the FIRST 5m FVG / VI completed after the break-of-structure candle.
     7 TARGET     TARGET_MODE "partial" (default): close PARTIAL_PCT (half) at TARGET_R x risk (3R) and move the stop on the rest
                  to breakeven; the rest runs to the NEXT RULE 1 SWING = the nearest D / W / M / 4H / 1H swing low (short) below the
                  first target that is confirmed and not yet swept (5m sweep rule) at the fill. No such swing -> everything closes
@@ -73,6 +79,14 @@ IRL_VI = os.environ.get("IRL_VI", "1") == "1"               # volume imbalances 
 IRL_CE = os.environ.get("IRL_CE", "0") == "1"
 FVG_LEVEL_TFS = ("4HFVG", "1HFVG", "DFVG")
 SESSION_TFS_ERL = ("ASIA", "LONDON", "NY")
+KZ = os.environ.get("KZ", "0") == "1"                     # killzone model (see the docstring)
+KZ_MODE = os.environ.get("KZ_MODE", "kz")                 # "kz" = rules 1-3 | "sb" = Silver Bullet
+KZ_ENTRY = os.environ.get("KZ_ENTRY", "1") == "1"
+KZ_SWEEP = os.environ.get("KZ_SWEEP", "1") == "1"
+MACRO_TIME = os.environ.get("MACRO_TIME", "sweep")         # sweep | entry | off
+KZ_SET = tuple(os.environ.get("KZ_SET", "LO,NY,PM").split(","))
+KZ_WIN = {"AS": (1200, 1440), "LO": (120, 300), "NY": (420, 600), "LC": (600, 720), "PM": (810, 960)}   # NY minutes
+SB_WIN = ((180, 240), (600, 660), (840, 900))
 EOD_EXIT = os.environ.get("EOD_EXIT", "1") == "1"          # close open trades EOD_MIN minutes before the market close (no fills after that)
 EOD_CLOSE_NY = os.environ.get("EOD_CLOSE_NY", "17:00")    # market close, New York time (US100 CFD daily close 17:00; cash close 16:00)
 EOD_MIN = int(os.environ.get("EOD_MIN", "15"))
@@ -147,6 +161,32 @@ def irl_zones(h1: pd.DataFrame) -> dict:
 
 
 _EOD_CACHE: dict = {}
+
+
+def time_gates(idx: pd.DatetimeIndex) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(sweep_ok, fill_ok, setup_ok) per 5m candle (by its open time, New York clock) for the killzone model."""
+    n = len(idx)
+    if not KZ:
+        t = np.ones(n, bool)
+        return t, t, t
+    ny = idx.tz_convert("America/New_York")
+    m = (ny.hour * 60 + ny.minute).to_numpy()
+    inkz = np.zeros(n, bool)
+    for k in KZ_SET:
+        a, b = KZ_WIN[k]
+        inkz |= (m >= a) & (m < b)
+    inmc = np.zeros(n, bool)
+    for a, b in MACROS:
+        sa = int(a[:2]) * 60 + int(a[3:]); sb = int(b[:2]) * 60 + int(b[3:])
+        inmc |= (m >= sa - sa % 5) & (m < sb)
+    insb = np.zeros(n, bool)
+    for a, b in SB_WIN:
+        insb |= (m >= a) & (m < b)
+    if KZ_MODE == "sb":
+        return np.ones(n, bool), insb, insb
+    sweep = (inkz if KZ_SWEEP else np.ones(n, bool)) & (inmc if MACRO_TIME == "sweep" else True)
+    fill = (inkz if KZ_ENTRY else np.ones(n, bool)) & (inmc if MACRO_TIME == "entry" else True)
+    return sweep, fill, np.ones(n, bool)
 
 
 def eod_flags(bars: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
@@ -310,11 +350,14 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
     saved = (ifvg.LEG_MODE, ifvg.LEG_PIVOT, structure.DISP_MIN_CANDLES)
     ifvg.LEG_MODE, ifvg.LEG_PIVOT, structure.DISP_MIN_CANDLES = "swing", LEG_PIVOT, DISP_5M
     trades, seen = [], set()
+    g_sweep, g_fill, g_setup = time_gates(idx)
     try:
         for lv in levels.sort_values("broken_time").itertuples(index=False):
             short = lv.type == "high"
             s = int(idx.get_indexer([lv.broken_time])[0])
             if s < 0:
+                continue
+            if not g_sweep[s]:                                  # killzone model, rules 2 / 3 (the level is still used up)
                 continue
             a0 = max(s - 3, 0)
             ext0 = a0 + int(np.argmax(h[a0:s + 1]) if short else np.argmin(l[a0:s + 1]))     # sweep extreme so far
@@ -351,6 +394,7 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
             inv = False
             brk = -1                                                   # index of the low that was broken (origin or MSS low)
             j = -1
+            bp = -1                                                    # candle that broke structure
             ex = s
             msI = -1
             p_ = LEG_PIVOT
@@ -366,15 +410,15 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
                 if brk < 0:
                     bx = (l[t] if short else h[t]) if BOS_WICK else c[t]   # BOS_WICK: a wick through is enough
                     if (bx < olow) if short else (bx > olow):
-                        brk = origin
+                        brk, bp = origin, t
                     elif msI >= 0 and ((bx < l[msI]) if short else (bx > h[msI])):
-                        brk = msI
+                        brk, bp = msI, t
                 if inv and brk >= 0:
                     body = (o[t] - c[t]) if short else (c[t] - o[t])
                     if structure.displacement(bars, t, short)[0] or body >= structure.DISP_MIN_ATR * atr[t]:
                         j = t
                     break
-            if j < 0:
+            if j < 0 or not g_setup[j]:                             # Silver Bullet: the reversal inside a window
                 continue
             # order block -> breaker: last bearish (short) candle at or before the low that was broken
             ob = -1
@@ -397,10 +441,16 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
             ext = a0 + int(np.argmax(h[a0:j + 1]) if short else np.argmin(l[a0:j + 1]))      # the sweep extreme
             # rule 5: bearish FVG formed in the drop from the sweep extreme to the reversal (latest one)
             ew = "bear" if short else "bull"
-            ef = zones[(zones["dir"] == ew) & (zones["start"] >= ext) & (zones["idx"] <= j + FVG_AFTER)]
-            if ef.empty:
-                continue
-            e = ef.sort_values(["idx", "kind"], ascending=[True, False]).iloc[-1]                  # latest zone (FVG preferred over a VI on a tie)
+            if KZ and KZ_MODE == "sb":                         # Silver Bullet: the FIRST 5m FVG / VI after the break candle
+                ef = zones[(zones["dir"] == ew) & (zones["idx"] > bp) & (zones["idx"] <= j + FVG_AFTER)]
+                if ef.empty:
+                    continue
+                e = ef.sort_values(["idx", "kind"], ascending=[True, True]).iloc[0]
+            else:
+                ef = zones[(zones["dir"] == ew) & (zones["start"] >= ext) & (zones["idx"] <= j + FVG_AFTER)]
+                if ef.empty:
+                    continue
+                e = ef.sort_values(["idx", "kind"], ascending=[True, False]).iloc[-1]                  # latest zone (FVG preferred over a VI on a tie)
             level = float(e["bottom"] if short else e["top"])
             if (short and stop <= level) or (not short and stop >= level):
                 continue
@@ -413,6 +463,8 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
                     break
                 if (short and o[i] > stop) or (not short and o[i] < stop):
                     break
+                if not g_fill[i]:                             # killzone model: no fill outside the entry windows (order stays)
+                    continue
                 if (short and h[i] >= level) or (not short and l[i] <= level):
                     q = i
                     break
