@@ -1,3 +1,29 @@
+# Killzone EAs - `ICT_Intraday_KZ_EA.mq5` and `ICT_Swing_KZ_EA.mq5`
+
+New EAs with ICT time rules (New York time). The original EAs are unchanged.
+
+| EA | Built from | Magic | Time rules |
+|---|---|---|---|
+| `ICT_Intraday_KZ_EA.mq5` | `ICT_Intraday_EA.mq5` v1.40 (NASDAQ / GOLD input sets) | 770301 | 1-4, per market (`NQ_*` / `AU_*` "time" groups) |
+| `ICT_Swing_KZ_EA.mq5` | `ICT_Swing_EA.mq5` v1.52 (US100) | 770021 (+1 breaker) | 1-4 (`Time` group) |
+
+1. **Killzone entries** (`KZEntry`): limit orders are only on the book - and the model only fills - inside the enabled
+   killzones: Asia 20:00-24:00 (off), London open 02:00-05:00, NY AM 07:00-10:00, London close 10:00-12:00 (off),
+   NY PM 13:30-16:00. Outside them the order is taken off and placed again in the next window while the setup is valid.
+2. **Killzone sweeps** (`KZSweep`): intraday - the 5m sweep candle must be inside a killzone (a sweep outside still uses
+   the level up and sets the bias); swing - the 1H sweep candle must open inside one or have its second half inside one.
+3. **Macro timing** (`MacroTime`): intraday - macro highs/lows are no longer liquidity by default (`Macro = false`); the
+   sweep (default) or the entry must be inside an ICT macro window (02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10,
+   10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10). Swing - entries only inside a macro window.
+4. **Silver Bullet** (`TimeMode = Silver Bullet`, replaces 1-3): only 03:00-04:00, 10:00-11:00, 14:00-15:00. Intraday:
+   the reversal candle and the fill must be inside a window and the entry is the FIRST 5m FVG / VI after the break of
+   structure. Swing: the entries fill only inside the windows.
+
+The swing KZ EA gained `InpServerGMT` / `InpAutoGMT` (needed for New York time; set `InpServerGMT` for the Strategy Tester).
+Not compiled or tested here; never backtested.
+
+---
+
 # MT5 Backtest Analyzer - `MT5_Backtest_Analyzer.html`
 
 A single HTML file (no install, no internet, nothing uploaded). Download it, open it in a browser and drop in:
