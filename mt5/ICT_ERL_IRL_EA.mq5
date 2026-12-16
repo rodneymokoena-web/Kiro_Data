@@ -25,10 +25,14 @@
 //|   these rules LOSES money (US100 Oct 2026: -25R to -37R).         |
 //+------------------------------------------------------------------+
 #property copyright "ICT ERL IRL EA"
-#property version   "1.10"
+#property version   "1.11"
 #property strict
 
 #include <Trade/Trade.mqh>
+
+enum ENUM_BIAS_SRC { BS_SWING = 0,  // Swing sweeps (D/W/M/4H/1H)
+                     BS_DW    = 1,  // Last D/W swing sweep only
+                     BS_DAILY = 2 };// Daily candle direction
 
 //------------------------------------------------------------------ inputs
 input group "Mode"
@@ -82,6 +86,7 @@ input int    InpReversal         = 48;      // IFVG + break within N 5m candles 
 input int    InpDispCandles      = 2;       // displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
 input double InpDispATR          = 1.0;     // displacement: x ATR14
 input bool   InpBiasFilter       = true;    // only trade in the direction of the last Rule 1 swing sweep (high swept = shorts)
+input ENUM_BIAS_SRC InpBiasSrc = BS_SWING;   // bias source: swing sweeps D/W/M/4H/1H (default) | last D/W swing sweep only | daily candle direction
 
 input group "Entry / exit"
 input int    InpFvgAfter         = 2;       // entry FVG / VI may complete N candles after the reversal
@@ -548,6 +553,8 @@ bool PivLo(const double &a[], int i, int p)
 
 void OnCandle(CHtf &x, int i)
   {
+   if(x.id == 2 && InpBiasSrc == BS_DAILY && x.c[i] != x.o[i])      // bias source "daily candle direction" (a doji keeps the previous bias)
+     { g_bias = x.c[i] > x.o[i] ? 1 : -1; g_biasTx = g_bias > 0 ? "Bullish (daily candle)" : "Bearish (daily candle)"; }
    bool fvgOn = (x.id == 3 && InpIrl4H) || (x.id == 4 && InpIrl1H) || (x.id == 2 && InpIrlD);
    // IRL freshness: a later candle of the same timeframe trading into the gap ends it after that candle
    if(fvgOn)
@@ -657,7 +664,8 @@ void PendingSessions(datetime now)
 
 void SetBias(int tf, bool hi, double px)
   {
-   if(tf > 4) return;                                        // only D / W / M / 4H / 1H swing sweeps set the bias
+   if(InpBiasSrc == BS_DAILY) return;                        // the daily candle sets the bias, not sweeps
+   if(InpBiasSrc == BS_DW ? (tf != 1 && tf != 2) : tf > 4) return;   // D / W swing sweeps only (W = 1, D = 2), else D / W / M / 4H / 1H
    g_bias = hi ? -1 : 1;
    g_biasTx = (hi ? "Bearish (" : "Bullish (") + TFN[tf] + (hi ? " high " : " low ") + DoubleToString(px, _Digits) + ")";
   }

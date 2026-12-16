@@ -1,3 +1,11 @@
+# Bias source (intraday, intraday KZ and ERL/IRL EAs)
+New input **bias source** (`NQ_BiasSrc` / `AU_BiasSrc`, or `InpBiasSrc` in the ERL/IRL EA), used when the bias filter is on:
+**Swing sweeps D/W/M/4H/1H** (default, unchanged), **Last D/W swing sweep only**, or **Daily candle direction** (the last completed
+daily candle, 17:00 New York roll: close above open = bullish, below = bearish, a doji keeps the previous bias).
+Versions: intraday EA 1.41, intraday KZ EA 1.01, ERL/IRL EA 1.11. Not compiled or tested here.
+
+---
+
 # Killzone EAs - `ICT_Intraday_KZ_EA.mq5` and `ICT_Swing_KZ_EA.mq5`
 
 New EAs with ICT time rules (New York time). The original EAs are unchanged.

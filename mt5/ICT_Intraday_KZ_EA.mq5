@@ -16,7 +16,7 @@
 //|   NOT COMPILED OR TESTED HERE - compile, Strategy Tester, demo.   |
 //+------------------------------------------------------------------+
 #property copyright "ICT Intraday KZ EA"
-#property version   "1.00"
+#property version   "1.01"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -26,6 +26,10 @@ enum ENUM_TIME_MODE  { TM_KILLZONES = 0,  // Killzones + macros (rules 1-3)
 enum ENUM_MACRO_TIME { MT_SWEEP = 0,      // the sweep must be inside a macro window
                        MT_ENTRY = 1,      // the entry (fill) must be inside a macro window
                        MT_OFF   = 2 };    // off
+
+enum ENUM_BIAS_SRC { BS_SWING = 0,  // Swing sweeps (D/W/M/4H/1H)
+                     BS_DW    = 1,  // Last D/W swing sweep only
+                     BS_DAILY = 2 };// Daily candle direction
 
 //------------------------------------------------------------------ inputs
 input group "Mode"
@@ -82,6 +86,7 @@ input int    NQ_Reversal           = 48;        // NASDAQ: IFVG + break within N
 input int    NQ_DispCandles        = 2;         // NASDAQ: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
 input double NQ_DispATR            = 1.0;       // NASDAQ: displacement: x ATR14
 input bool   NQ_BiasFilter         = true;      // NASDAQ: only trade in the direction of the last Rule 1 swing sweep (high swept = shorts)
+input ENUM_BIAS_SRC NQ_BiasSrc = BS_SWING;   // NASDAQ: bias source - swing sweeps (default) | last D/W swing sweep only | daily candle direction
 
 input group "NASDAQ - Entry / exit"
 input int    NQ_FvgAfter           = 2;         // NASDAQ: entry FVG / VI may complete N candles after the reversal
@@ -136,6 +141,7 @@ input int    AU_Reversal           = 48;        // GOLD: IFVG + break within N 5
 input int    AU_DispCandles        = 2;         // GOLD: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
 input double AU_DispATR            = 1.0;       // GOLD: displacement: x ATR14
 input bool   AU_BiasFilter         = true;      // GOLD: only trade in the direction of the last Rule 1 swing sweep (high swept = shorts)
+input ENUM_BIAS_SRC AU_BiasSrc = BS_SWING;   // GOLD: bias source - swing sweeps (default) | last D/W swing sweep only | daily candle direction
 
 input group "GOLD - Entry / exit"
 input int    AU_FvgAfter           = 2;         // GOLD: entry FVG / VI may complete N candles after the reversal
@@ -184,6 +190,7 @@ int    InpReversal;
 int    InpDispCandles;
 double InpDispATR;
 bool   InpBiasFilter;
+ENUM_BIAS_SRC InpBiasSrc;
 int    InpFvgAfter;
 int    InpEntryValidMin;
 bool   InpOnePerEntry;
@@ -233,6 +240,7 @@ void LoadMarketInputs()
    InpDispCandles = g_isGold ? AU_DispCandles : NQ_DispCandles;
    InpDispATR = g_isGold ? AU_DispATR : NQ_DispATR;
    InpBiasFilter = g_isGold ? AU_BiasFilter : NQ_BiasFilter;
+   InpBiasSrc = g_isGold ? AU_BiasSrc : NQ_BiasSrc;
    InpFvgAfter = g_isGold ? AU_FvgAfter : NQ_FvgAfter;
    InpEntryValidMin = g_isGold ? AU_EntryValidMin : NQ_EntryValidMin;
    InpOnePerEntry = g_isGold ? AU_OnePerEntry : NQ_OnePerEntry;
@@ -713,6 +721,8 @@ bool PivLo(const double &a[], int i, int p)
 
 void OnCandle(CHtf &x, int i)
   {
+   if(x.id == 2 && InpBiasSrc == BS_DAILY && x.c[i] != x.o[i])      // bias source "daily candle direction" (a doji keeps the previous bias)
+     { g_bias = x.c[i] > x.o[i] ? 1 : -1; g_biasTx = g_bias > 0 ? "Bullish (daily candle)" : "Bearish (daily candle)"; }
    bool fvgOn = (x.id == 3 && InpFvgLiq4H) || (x.id == 4 && InpFvgLiq1H) || (x.id == 2 && InpFvgLiqD);
    int  ftf = x.id == 3 ? 8 : (x.id == 4 ? 9 : 11);
    // freshness: a later candle trading into the gap ends the FVG level after this candle
@@ -812,7 +822,8 @@ void PendingSessions(datetime now)
 
 void SetBias(int tf, bool hi, double px)
   {
-   if(tf > 4) return;                                        // only D / W / M / 4H / 1H swing sweeps set the bias
+   if(InpBiasSrc == BS_DAILY) return;                        // the daily candle sets the bias, not sweeps
+   if(InpBiasSrc == BS_DW ? (tf != 1 && tf != 2) : tf > 4) return;   // D / W swing sweeps only (W = 1, D = 2), else D / W / M / 4H / 1H
    g_bias = hi ? -1 : 1;
    g_biasTx = (hi ? "Bearish (" : "Bullish (") + TFN[tf] + (hi ? " high" : " low") + ")";     // no price on the chart (v1.31)
   }
