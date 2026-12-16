@@ -171,3 +171,10 @@ Settings group **"Time - killzones / macros / Silver Bullet"** (intraday: one pe
    entry = the first 5m FVG / VI after the break of structure; swing: fills inside the windows.
 The entry windows are shaded on the chart (*Shade the entry windows*), and the table shows the active time filter.
 Use a 5m chart (fills are timed on the chart candles). Not backtested.
+
+
+## Bias source (intraday, intraday KZ and ERL/IRL scripts)
+New setting **"Intraday: bias source"** (one per market, group "... - Intraday rules 2-7"), used when *only trade in the direction of
+the bias* is on: **Swing sweeps (D/W/M/4H/1H)** = the old rule (default, unchanged); **Last D/W swing sweep only** = only daily /
+weekly swing sweeps set the bias; **Daily candle direction** = the last completed daily candle (close above open = bullish, below =
+bearish, a doji keeps the previous bias; it is the chart's own D candle). The table shows which source is used. Swing scripts unchanged.
