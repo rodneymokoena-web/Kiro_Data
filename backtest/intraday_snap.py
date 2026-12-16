@@ -27,6 +27,9 @@ SHORT described; LONG is the mirror image. Rule 1 liquidity = the intraday level
                  Sell limit at its near edge (bottom), live from the candle after it completes, valid ENTRY_VALID after the reversal
                  close. Cancelled if a candle opens above the stop before the fill.
     6 STOP       the high of the 5m breaker (order block), no buffer. Must be above the entry, else no trade.
+    BIAS_MODE    swing (default, below) | daily: the direction of the last COMPLETED daily candle (trading day rolls 17:00 New York;
+                 close above open = bullish, a doji keeps the previous bias) | dw: as swing, but only D and W swing sweeps count.
+                 daily / dw use the whole history before the test start as warm-up (swing does not, as before).
     BIAS         (BIAS_FILTER) the most recent sweep of a Rule 1 SWING level (D / W / M / 4H / 1H swings, same 5m sweep rule) sets the
                  bias: a swing HIGH swept = bearish, a swing LOW swept = bullish. A setup is only taken in the direction of the bias at
                  its reversal candle (session levels and FVG edges do not change the bias).
@@ -93,6 +96,8 @@ EOD_MIN = int(os.environ.get("EOD_MIN", "15"))
 TARGET_R = float(os.environ.get("TARGET_R_5M", "3"))
 BIAS_FILTER = os.environ.get("BIAS_5M", "1") == "1"        # only trade in the direction of the last Rule 1 swing sweep
 BIAS_TFS = ("D", "W", "M", "4H", "1H")                     # Rule 1 swing levels that set the bias
+BIAS_MODE = os.environ.get("BIAS_MODE", "swing")           # swing = last D/W/M/4H/1H swing sweep | daily = last completed daily candle's
+                                                           # direction | dw = last D / W swing sweep only (daily / weekly swing levels)
 IFVG_15M = os.environ.get("IFVG_15M", "1") == "1"         # the IFVG may be a 5m OR a 15m FVG
 MSS_BOS = os.environ.get("MSS_BOS", "1") == "1"           # the break may also be a post-sweep 5m MSS (close below the last 5m swing low after the extreme)
 MIN_STOP = float(os.environ.get("MIN_STOP_PTS", "0"))     # removed (0 = no minimum stop); kept only for experiments
@@ -337,11 +342,24 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
         k = np.flatnonzero(m)[int(np.argmax(lv_[m]) if short_ else np.argmin(lv_[m]))]
         return float(lv_[k]), f"{tfs_[k]} {'CE' if IRL_CE else 'edge'}"
 
+    lv_all = levels[levels["broken_time"].notna()]
     levels = levels[levels["broken_time"].notna() & (levels["broken_time"] >= max(S.TEST_START, idx[0]))]
     # bias timeline: sweeps of Rule 1 swing levels, in time order (+1 = a low swept -> bullish, -1 = a high swept -> bearish)
-    bl = levels[levels["tf"].isin(BIAS_TFS)].sort_values("broken_time")
-    bias_t = pd.DatetimeIndex(bl["broken_time"]).as_unit("ns")
-    bias_v = np.where(bl["type"].to_numpy() == "high", -1, 1)
+    if BIAS_MODE == "daily":                                  # the last completed daily candle's direction
+        dly = S.build_htf(h1, "D")
+        dv = np.sign((dly["Close"] - dly["Open"]).to_numpy())
+        for k in range(len(dv)):                              # a doji keeps the previous bias
+            if dv[k] == 0:
+                dv[k] = dv[k - 1] if k else 0
+        keep = dv != 0
+        bias_t = pd.DatetimeIndex(dly["End"]).as_unit("ns")[keep]
+        bias_v = dv[keep].astype(int)
+    else:
+        tfs_b = ("D", "W") if BIAS_MODE == "dw" else BIAS_TFS
+        bl = (lv_all if BIAS_MODE == "dw" else levels)
+        bl = bl[bl["tf"].isin(tfs_b)].sort_values("broken_time")
+        bias_t = pd.DatetimeIndex(bl["broken_time"]).as_unit("ns")
+        bias_v = np.where(bl["type"].to_numpy() == "high", -1, 1)
     fv = ifvg.find_fvgs(bars)
     fvi = _fvgs_5m_15m(bars, fv)                              # IFVG candidates: 5m and (IFVG_15M) 15m FVGs
     import entry_ltf

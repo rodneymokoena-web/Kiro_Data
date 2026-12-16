@@ -27,6 +27,9 @@ gN = "Rule 1 - intraday liquidity"
 gR = "Intraday rules 2-7 (5m chart)"
 i_bosAlert = input.bool(true, "Intraday: alert on every 5m BOS / MSS", group="Display", tooltip="Fires an alert() when a 5m break of structure (leg-origin BOS or post-sweep MSS, close or wick) happens after a swept Rule 1 level, before the full setup is complete. With the bias filter on, only breaks in the bias direction alert. Create the alert with 'Any alert() function call' (indicator or strategy), or pick 'Intraday bullish / bearish / any BOS' (indicator).")
 i_bosLim = input.bool(true, "Intraday: limit order alert on the first 5m FVG / VI after a BOS", group="Display", tooltip="After every 5m BOS / MSS (bias direction when the bias filter is on): the first 5m FVG or volume imbalance in the break direction that completes after the breaking candle is drawn (magenta box) and an alert gives a limit at its near edge (bottom for a short), SL = 5m breaker high / low, TP = Target (R). Never skipped: if the breaker is not beyond the limit, the stop is the high (short) / low (long) of the zone's first candle. This alert is separate from the model's own entry.")
+BS_SW = "Swing sweeps (D/W/M/4H/1H)"
+BS_DW = "Last D/W swing sweep only"
+BS_DAILY = "Daily candle direction"
 PARTIAL = "Partial: half at R, rest at next Rule 1 swing"
 
 
@@ -61,6 +64,7 @@ i_fill5_nq = input.int(60, "Intraday: entry order valid (minutes after the rever
 i_ifvg15_nq = input.bool(true, "Intraday: IFVG may also be a 15m FVG", group="NASDAQ - " + gR, tooltip="The FVG to invert = the intact bullish (short) 5m OR 15m FVG nearest below the sweep (15m candles built from the 5m chart).")
 i_mssBos_nq = input.bool(true, "Intraday: break may also be a post-sweep 5m MSS", group="NASDAQ - " + gR, tooltip="Break of structure = a 5m close (or wick, see the next option) below the leg-origin low, OR below the last 5m swing low (2 each side) formed after the sweep extreme. The breaker (stop) is the last bearish 5m candle at or before the low that was broken.")
 i_bosWick_nq = input.bool(true, "Intraday: break may be a body close OR a wick", group="NASDAQ - " + gR, tooltip="On: a 5m candle whose body closes OR whose wick trades below the leg-origin low / post-sweep MSS low (short; long mirrored) counts as the break. Off: a 5m body close is required.")
+i_biasSrc_nq = input.string(BS_SW, "Intraday: bias source", options=[BS_SW, BS_DW, BS_DAILY], group="NASDAQ - " + gR, tooltip="Which event sets the bias (only used when 'only trade in the direction of the bias' is on). Swing sweeps (default): the last sweep of a D / W / M / 4H / 1H swing level. Last D/W swing sweep only: the same, but only daily and weekly swing sweeps count (a swing high swept = bearish). Daily candle direction: the last COMPLETED daily candle: close above open = bullish, below = bearish (a doji keeps the previous bias); the daily candle is the chart's own D candle.")
 i_bias5_nq = input.bool(true, "Intraday: only trade in the direction of the bias", group="NASDAQ - " + gR, tooltip="Bias = the most recent sweep of a Rule 1 SWING level (D / W / M / 4H / 1H swings, same 5m sweep rule): a swing high swept = bearish (shorts only), a swing low swept = bullish (longs only). Session levels and FVG edges do not change the bias.")
 i_onePer_nq = input.bool(true, "Intraday: one trade per entry price", group="NASDAQ - " + gR, tooltip="When several setups point at the same entry (same direction, entry FVG / VI and fill price), only the first one is traded.")
 i_tgt5_nq = input.string(PARTIAL, "Intraday target", options=[PARTIAL, "Fixed R", "Major 5m swing"], group="NASDAQ - " + gR, tooltip="Partial (default): close 'Partial close %' (half) at 'Target (R)' x risk (3R) and move the stop on the rest to breakeven; the rest runs to the NEXT Rule 1 swing = the nearest D / W / M / 4H / 1H swing low (short) / high (long) beyond the first target that has not been swept yet (no such swing -> everything closes at the first target). Fixed R = everything at 'Target (R)' x risk. Major 5m swing = the nearest confirmed 5m swing low (short) / high (long) with 10 candles each side beyond the entry; none -> 3R.")
@@ -108,6 +112,7 @@ i_fill5_au = input.int(60, "Intraday: entry order valid (minutes after the rever
 i_ifvg15_au = input.bool(true, "Intraday: IFVG may also be a 15m FVG", group="GOLD - " + gR, tooltip="The FVG to invert = the intact bullish (short) 5m OR 15m FVG nearest below the sweep (15m candles built from the 5m chart).")
 i_mssBos_au = input.bool(true, "Intraday: break may also be a post-sweep 5m MSS", group="GOLD - " + gR, tooltip="Break of structure = a 5m close (or wick, see the next option) below the leg-origin low, OR below the last 5m swing low (2 each side) formed after the sweep extreme. The breaker (stop) is the last bearish 5m candle at or before the low that was broken.")
 i_bosWick_au = input.bool(true, "Intraday: break may be a body close OR a wick", group="GOLD - " + gR, tooltip="On: a 5m candle whose body closes OR whose wick trades below the leg-origin low / post-sweep MSS low (short; long mirrored) counts as the break. Off: a 5m body close is required.")
+i_biasSrc_au = input.string(BS_SW, "Intraday: bias source", options=[BS_SW, BS_DW, BS_DAILY], group="GOLD - " + gR, tooltip="Which event sets the bias (only used when 'only trade in the direction of the bias' is on). Swing sweeps (default): the last sweep of a D / W / M / 4H / 1H swing level. Last D/W swing sweep only: the same, but only daily and weekly swing sweeps count (a swing high swept = bearish). Daily candle direction: the last COMPLETED daily candle: close above open = bullish, below = bearish (a doji keeps the previous bias); the daily candle is the chart's own D candle.")
 i_bias5_au = input.bool(true, "Intraday: only trade in the direction of the bias", group="GOLD - " + gR, tooltip="Bias = the most recent sweep of a Rule 1 SWING level (D / W / M / 4H / 1H swings, same 5m sweep rule): a swing high swept = bearish (shorts only), a swing low swept = bullish (longs only). Session levels and FVG edges do not change the bias.")
 i_onePer_au = input.bool(true, "Intraday: one trade per entry price", group="GOLD - " + gR, tooltip="When several setups point at the same entry (same direction, entry FVG / VI and fill price), only the first one is traded.")
 i_tgt5_au = input.string(PARTIAL, "Intraday target", options=[PARTIAL, "Fixed R", "Major 5m swing"], group="GOLD - " + gR, tooltip="Partial (default): close 'Partial close %' (half) at 'Target (R)' x risk (3R) and move the stop on the rest to breakeven; the rest runs to the NEXT Rule 1 swing = the nearest D / W / M / 4H / 1H swing low (short) / high (long) beyond the first target that has not been swept yet (no such swing -> everything closes at the first target). Fixed R = everything at 'Target (R)' x risk. Major 5m swing = the nearest confirmed 5m swing low (short) / high (long) with 10 candles each side beyond the entry; none -> 3R.")
@@ -155,6 +160,7 @@ i_fill5 = isAu ? i_fill5_au : i_fill5_nq
 i_ifvg15 = isAu ? i_ifvg15_au : i_ifvg15_nq
 i_mssBos = isAu ? i_mssBos_au : i_mssBos_nq
 i_bosWick = isAu ? i_bosWick_au : i_bosWick_nq
+i_biasSrc = isAu ? i_biasSrc_au : i_biasSrc_nq
 i_bias5 = isAu ? i_bias5_au : i_bias5_nq
 i_onePer = isAu ? i_onePer_au : i_onePer_nq
 i_tgt5 = isAu ? i_tgt5_au : i_tgt5_nq
@@ -524,8 +530,8 @@ f_prev() => [open[1], high[1], low[1], close[1], time[1], time_close[1]]
 [o1, h1, l1, c1, t1, tc1] = request.security(syminfo.tickerid, "60", f_prev(), lookahead=barmerge.lookahead_on)
 new4 = not na(t4) and t4 != nz(t4[1])
 new1 = not na(t1) and t1 != nz(t1[1])
-f_prevD() => [high[1], low[1], high[3], low[3], time[1], time_close[1]]
-[hD1, lD1, hD3, lD3, tD1, tcD1] = request.security(syminfo.tickerid, "D", f_prevD(), lookahead=barmerge.lookahead_on)
+f_prevD() => [high[1], low[1], high[3], low[3], time[1], time_close[1], open[1], close[1]]
+[hD1, lD1, hD3, lD3, tD1, tcD1, boD, bcD] = request.security(syminfo.tickerid, "D", f_prevD(), lookahead=barmerge.lookahead_on)
 newD = not na(tD1) and tD1 != nz(tD1[1])
 
 // 5m closes for the close-back-through rule (chart closes on a 5m chart, lower-TF data on a 15m chart)
@@ -887,6 +893,10 @@ if new1
             sesHi := math.max(sesHi, B1.H(q))
             sesLo := math.min(sesLo, B1.L(q))
 
+// ----- bias source "Daily candle direction": at each new daily candle the last completed D candle sets the bias
+if newD and i_biasSrc == BS_DAILY and not na(boD) and not na(bcD) and bcD != boD
+    biasA.set(0, bcD > boD ? 1 : -1)
+    biasS.set(0, bcD > boD ? "Bullish (daily candle)" : "Bearish (daily candle)")
 // ----- fresh D FVG far edges (intraday): on each new daily candle mark the FVGs the completed day traded into, then add the
 // FVG that day completed (candle 3 = the completed day, candle 1 = two days before it)
 if newD and i_fvgLiqD and not na(hD3)
@@ -1064,7 +1074,8 @@ f_reg5(float lv, int ct, bool isHigh, string tf, int pc) =>
     if not seen
         sweptP.push(lv)
         sweptT.push(ct)
-        if tf == "D" or tf == "W" or tf == "M" or tf == "4H" or tf == "1H"     // Rule 1 swing sweep -> bias
+        bool biasTf = i_biasSrc == BS_SW ? (tf == "D" or tf == "W" or tf == "M" or tf == "4H" or tf == "1H") : i_biasSrc == BS_DW ? (tf == "D" or tf == "W") : false
+        if biasTf     // Rule 1 swing sweep -> bias (D / W only, or none in daily-candle mode, per the bias source)
             biasA.set(0, isHigh ? -1 : 1)
             biasS.set(0, (isHigh ? "Bearish (" + tf + " high" : "Bullish (" + tf + " low") + (noPx ? "" : " " + str.tostring(lv, format.mintick)) + ")")
         // leg origin on 5m = the lowest low (high sweep) / highest high (low sweep) between the previous 5m swing high (low),
@@ -1619,7 +1630,7 @@ if barstate.islast and i_table
     table.cell(tb, 1, 2, str.tostring(i_rev5) + " x 5m / " + str.tostring(i_fill5) + " min", text_color=color.white, text_size=size.small)
     table.cell(tb, 0, 10, "Stop / target", text_color=color.white, text_size=size.small)
     table.cell(tb, 1, 10, "5m breaker high / " + (i_tgt5 == PARTIAL ? str.tostring(partPct) + "% at " + str.tostring(i_tgtR) + "R + BE, rest at next Rule 1 swing" + (i_beFirst and i_be ? " (BE +" + str.tostring(i_beR) + "R before TP1)" : "") : i_tgt5 == "Major 5m swing" ? "major 5m swing (else " + str.tostring(i_tgtR) + "R)" : str.tostring(i_tgtR) + "R") + (i_be and i_tgt5 != PARTIAL ? ", BE +" + str.tostring(i_beR) + "R" : "") + (i_eod ? "; flat " + str.tostring(i_eodMin) + " min before the " + str.format("{0,number,00}:{1,number,00}", i_eodH, i_eodM) + " NY close" : ""), text_color=color.white, text_size=size.small)
-    table.cell(tb, 0, 12, "Bias (last Rule 1 swing sweep)" + (i_bias5 ? "" : " - filter off"), text_color=color.white, text_size=size.small)
+    table.cell(tb, 0, 12, "Bias (" + (i_biasSrc == BS_DAILY ? "daily candle" : i_biasSrc == BS_DW ? "last D/W swing sweep" : "last Rule 1 swing sweep") + ")" + (i_bias5 ? "" : " - filter off"), text_color=color.white, text_size=size.small)
     table.cell(tb, 1, 12, biasS.get(0), text_color=biasA.get(0) < 0 ? color.red : biasA.get(0) > 0 ? color.lime : color.white, text_size=size.small)
     table.cell(tb, 0, 7, "Watching sweeps / orders", text_color=color.white, text_size=size.small)
     table.cell(tb, 1, 7, str.tostring(SW5.size()) + " / " + str.tostring(SG.size()), text_color=color.white, text_size=size.small)
