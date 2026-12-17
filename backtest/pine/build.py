@@ -89,6 +89,16 @@ GOLD_DEFAULTS = {
 MARKETS = (("nq", "NASDAQ"), ("au", "GOLD"))
 
 
+NASDAQ_DEFAULTS = {
+    "i_piv": "1", "i_sessDays": "3", "i_macro": "false", "i_fvgLiqD": "false",
+    "i_ifvgLB": "12", "i_rev5": "12", "i_fvgAft": "4", "i_fill5": "180",
+    "i_biasSrc": "BS_DAILY", "i_bias5": "false", "i_onePer": "false",
+    "i_eod": "false", "i_partPct": "15.0", "i_dMin": "1", "i_dAtr": "1.5",
+    "i_mssPiv": "1", "i_kzEntry": "false", "i_kzAs": "true", "i_kzLc": "true",
+    "i_be": "false", "i_beR": "1.5", "i_cost": "1.0",
+}
+
+
 def split_markets(lines: list[str]) -> list[str]:
     import re
     rx = re.compile(r"^(i_\w+)(\s*)=(\s*)(input\.\w+\()(.*)\)\s*$")
@@ -106,6 +116,8 @@ def split_markets(lines: list[str]) -> list[str]:
     for suf, name in MARKETS:
         for m in found:
             var, args = m.group(1), m.group(5)
+            if suf == "nq" and var in NASDAQ_DEFAULTS:
+                args = re.sub(r"^[^,]+", NASDAQ_DEFAULTS[var], args, count=1)
             if suf == "au" and var in GOLD_DEFAULTS:
                 args = re.sub(r"^[^,]+", GOLD_DEFAULTS[var], args, count=1)
             args = re.sub(r"group=(\w+)", rf'group="{name} - " + \1', args)
