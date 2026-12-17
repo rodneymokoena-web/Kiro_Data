@@ -96,7 +96,7 @@ EOD_MIN = int(os.environ.get("EOD_MIN", "15"))
 TARGET_R = float(os.environ.get("TARGET_R_5M", "3"))
 BIAS_FILTER = os.environ.get("BIAS_5M", "1") == "1"        # only trade in the direction of the last Rule 1 swing sweep
 BIAS_TFS = ("D", "W", "M", "4H", "1H")                     # Rule 1 swing levels that set the bias
-BIAS_MODE = os.environ.get("BIAS_MODE", "swing")           # swing = last D/W/M/4H/1H swing sweep | daily = last completed daily candle's
+BIAS_MODE = os.environ.get("BIAS_MODE", "dw" if os.environ.get("KZ", "0") == "1" else "swing")           # swing = last D/W/M/4H/1H swing sweep | daily = last completed daily candle's
                                                            # direction | dw = last D / W swing sweep only (daily / weekly swing levels)
 IFVG_15M = os.environ.get("IFVG_15M", "1") == "1"         # the IFVG may be a 5m OR a 15m FVG
 MSS_BOS = os.environ.get("MSS_BOS", "1") == "1"           # the break may also be a post-sweep 5m MSS (close below the last 5m swing low after the extreme)
