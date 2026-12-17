@@ -178,3 +178,5 @@ New setting **"Intraday: bias source"** (one per market, group "... - Intraday r
 the bias* is on: **Swing sweeps (D/W/M/4H/1H)** = the old rule (default, unchanged); **Last D/W swing sweep only** = only daily /
 weekly swing sweeps set the bias; **Daily candle direction** = the last completed daily candle (close above open = bullish, below =
 bearish, a doji keeps the previous bias; it is the chart's own D candle). The table shows which source is used. Swing scripts unchanged.
+
+**Default:** the killzone scripts (`ict_intraday_kz_*`) start with *Last D/W swing sweep only*; the intraday and ERL/IRL scripts keep *Swing sweeps (D/W/M/4H/1H)*.
