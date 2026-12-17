@@ -1,3 +1,13 @@
+# GOLD defaults (intraday EA 1.42, intraday KZ EA 1.03)
+The `AU_*` (GOLD) inputs of both EAs now start with the GOLD settings of the ICT Intraday KZ Strategy report (Pepperstone XAUUSD,
+2026-12-17): swing size 1, session level valid 1 day, session 1H swing size 1 (new input `NQ_/AU_SessionPiv`, was fixed at 2),
+macro levels off, 1H swings off, entry FVG may complete 4 candles after the reversal, entry order valid 180 min, break by close only,
+displacement 1 candle, partial 10% at 3R, breakeven at +0.5R (also before the first target), and (KZ EA) all five killzones on,
+macro timing off, bias source swing sweeps. The NASDAQ (`NQ_*`) defaults are unchanged. The report's body/range, MSS swing size
+and round-trip cost settings have no EA input. The ERL/IRL EA has no gold set and the swing EAs are unchanged.
+
+---
+
 # Bias source (intraday, intraday KZ and ERL/IRL EAs)
 New input **bias source** (`NQ_BiasSrc` / `AU_BiasSrc`, or `InpBiasSrc` in the ERL/IRL EA), used when the bias filter is on:
 **Swing sweeps D/W/M/4H/1H** (default, unchanged), **Last D/W swing sweep only**, or **Daily candle direction** (the last completed

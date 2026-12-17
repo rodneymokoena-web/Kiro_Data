@@ -16,7 +16,7 @@
 //|   NOT COMPILED OR TESTED HERE - compile, Strategy Tester, demo.   |
 //+------------------------------------------------------------------+
 #property copyright "ICT Intraday KZ EA"
-#property version   "1.02"
+#property version   "1.03"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -70,6 +70,7 @@ input int    NQ_Piv4H              = 10;        // NASDAQ: 4H swing size (0 = of
 input bool   NQ_Liq1H              = true;      // NASDAQ: 1H swings with the 4H swing size
 input bool   NQ_Sessions           = true;      // NASDAQ: Asia / London / NY session highs and lows that are also 1H+ swings
 input int    NQ_SessionDays        = 7;         // NASDAQ: session level stays sweepable for N days
+input int    NQ_SessionPiv         = 2;       // NASDAQ: session extreme must be a 1H swing of this size (candles each side)
 input bool   NQ_FvgLiq4H           = true;      // NASDAQ: far edge of every FRESH 4H FVG
 input bool   NQ_FvgLiq1H           = true;      // NASDAQ: far edge of every FRESH 1H FVG
 input bool   NQ_FvgLiqD            = true;      // NASDAQ: far edge of every FRESH D FVG (v1.30)
@@ -120,11 +121,12 @@ input group "GOLD - spread"
 input double AU_MaxSpread          = 1.0;       // GOLD: do not place orders while the spread is wider (price units; 0 = off)
 
 input group "GOLD - Rule 1 - liquidity"
-input int    AU_PivDWM             = 2;         // GOLD: D / W / M swing size (candles each side)
+input int    AU_PivDWM             = 1;         // GOLD: D / W / M swing size (candles each side)
 input int    AU_Piv4H              = 10;        // GOLD: 4H swing size (0 = off)
-input bool   AU_Liq1H              = true;      // GOLD: 1H swings with the 4H swing size
+input bool   AU_Liq1H              = false;      // GOLD: 1H swings with the 4H swing size
 input bool   AU_Sessions           = true;      // GOLD: Asia / London / NY session highs and lows that are also 1H+ swings
-input int    AU_SessionDays        = 7;         // GOLD: session level stays sweepable for N days
+input int    AU_SessionDays        = 1;         // GOLD: session level stays sweepable for N days
+input int    AU_SessionPiv         = 1;       // GOLD: session extreme must be a 1H swing of this size (candles each side)
 input bool   AU_FvgLiq4H           = true;      // GOLD: far edge of every FRESH 4H FVG
 input bool   AU_FvgLiq1H           = true;      // GOLD: far edge of every FRESH 1H FVG
 input bool   AU_FvgLiqD            = true;      // GOLD: far edge of every FRESH D FVG (v1.30)
@@ -136,23 +138,23 @@ input double AU_SweepDispATR       = 1.0;       // GOLD: sweep (B): two displace
 input int    AU_IfvgLookback       = 48;        // GOLD: IFVG: 5m / 15m FVG completed within N 5m candles before the sweep
 input bool   AU_Ifvg15m            = true;      // GOLD: the IFVG may also be a 15m FVG
 input bool   AU_MssBreak           = true;      // GOLD: the break may also be a post-sweep 5m MSS
-input bool   AU_BosWick            = true;      // GOLD: the break may be a body close OR a wick
+input bool   AU_BosWick            = false;      // GOLD: the break may be a body close OR a wick
 input int    AU_Reversal           = 48;        // GOLD: IFVG + break within N 5m candles of the sweep
-input int    AU_DispCandles        = 2;         // GOLD: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
+input int    AU_DispCandles        = 1;         // GOLD: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
 input double AU_DispATR            = 1.0;       // GOLD: displacement: x ATR14
 input bool   AU_BiasFilter         = true;      // GOLD: only trade in the direction of the last Rule 1 swing sweep (high swept = shorts)
-input ENUM_BIAS_SRC AU_BiasSrc = BS_DW;      // GOLD: bias source - swing sweeps D/W/M/4H/1H | last D/W swing sweep only (default) | daily candle direction
+input ENUM_BIAS_SRC AU_BiasSrc = BS_SWING;      // GOLD: bias source - swing sweeps D/W/M/4H/1H | last D/W swing sweep only (default) | daily candle direction
 
 input group "GOLD - Entry / exit"
-input int    AU_FvgAfter           = 2;         // GOLD: entry FVG / VI may complete N candles after the reversal
-input int    AU_EntryValidMin      = 60;        // GOLD: limit order valid N minutes after the reversal candle close
+input int    AU_FvgAfter           = 4;         // GOLD: entry FVG / VI may complete N candles after the reversal
+input int    AU_EntryValidMin      = 180;        // GOLD: limit order valid N minutes after the reversal candle close
 input bool   AU_OnePerEntry        = true;      // GOLD: one trade per direction + entry zone / price
 input bool   AU_Partial            = true;      // GOLD: close InpPartialPct at InpTargetR, stop to breakeven, rest runs to the next Rule 1 swing
-input double AU_PartialPct         = 50.0;      // GOLD: % of the position closed at the first target
+input double AU_PartialPct         = 10.0;      // GOLD: % of the position closed at the first target
 input double AU_TargetR            = 3.0;       // GOLD: first target in R (the only target when InpPartial = false)
 input bool   AU_TargetSwing        = false;     // GOLD: InpPartial = false only: target = nearest major 5m swing (10 each side), else InpTargetR
-input double AU_BE_at_R            = 1.0;       // GOLD: stop to breakeven at +R on completed 5m candles after the fill (0 = off). With InpPartial
-input bool   AU_BEBeforeTP1        = false;     // GOLD: ... it is used only if this is true (else the stop moves to breakeven at the first target)
+input double AU_BE_at_R            = 0.5;       // GOLD: stop to breakeven at +R on completed 5m candles after the fill (0 = off). With InpPartial
+input bool   AU_BEBeforeTP1        = true;     // GOLD: ... it is used only if this is true (else the stop moves to breakeven at the first target)
 input bool   AU_EODClose           = true;      // GOLD: close all trades InpEODMin minutes before the market close; no entries from then to the reopen
 input string AU_EODCloseNY         = "17:00";   // GOLD: market close, New York time (US100 CFD daily close 17:00; cash market 16:00)
 input int    AU_EODMin             = 15;        // GOLD: minutes before the close
@@ -161,11 +163,11 @@ input group "GOLD - time (killzones / macros / Silver Bullet, New York)"
 input ENUM_TIME_MODE  AU_TimeMode  = TM_KILLZONES; // GOLD: time mode
 input bool   AU_KZEntry           = true;      // GOLD: 1. entries fill only inside the enabled killzones
 input bool   AU_KZSweep           = true;      // GOLD: 2. the 5m sweep must be inside an enabled killzone
-input ENUM_MACRO_TIME AU_MacroTime = MT_SWEEP; // GOLD: 3. macro timing
-input bool   AU_KZAsia            = false;     // GOLD: killzone Asia 20:00-24:00
+input ENUM_MACRO_TIME AU_MacroTime = MT_OFF; // GOLD: 3. macro timing
+input bool   AU_KZAsia            = true;     // GOLD: killzone Asia 20:00-24:00
 input bool   AU_KZLondon          = true;      // GOLD: killzone London open 02:00-05:00
 input bool   AU_KZNyAm            = true;      // GOLD: killzone New York AM 07:00-10:00
-input bool   AU_KZLondonClose     = false;     // GOLD: killzone London close 10:00-12:00
+input bool   AU_KZLondonClose     = true;     // GOLD: killzone London close 10:00-12:00
 input bool   AU_KZNyPm            = true;      // GOLD: killzone New York PM 13:30-16:00
 
 //------------------------------------------------------------------ the active set (NASDAQ or GOLD), chosen in OnInit
@@ -176,6 +178,7 @@ int    InpPiv4H;
 bool   InpLiq1H;
 bool   InpSessions;
 int    InpSessionDays;
+int    InpSessionPiv;
 bool   InpFvgLiq4H;
 bool   InpFvgLiq1H;
 bool   InpFvgLiqD;
@@ -226,6 +229,7 @@ void LoadMarketInputs()
    InpLiq1H = g_isGold ? AU_Liq1H : NQ_Liq1H;
    InpSessions = g_isGold ? AU_Sessions : NQ_Sessions;
    InpSessionDays = g_isGold ? AU_SessionDays : NQ_SessionDays;
+   InpSessionPiv = g_isGold ? AU_SessionPiv : NQ_SessionPiv;
    InpFvgLiq4H = g_isGold ? AU_FvgLiq4H : NQ_FvgLiq4H;
    InpFvgLiq1H = g_isGold ? AU_FvgLiq1H : NQ_FvgLiq1H;
    InpFvgLiqD = g_isGold ? AU_FvgLiqD : NQ_FvgLiqD;
@@ -741,7 +745,7 @@ void OnCandle(CHtf &x, int i)
       if(PivLo(x.l, pv, p)) AddLevel(x.id, false, x.l[pv], x.en[i], 0);
      }
    // swing prices for the session filter (1H: 2 each side; 4H / D / W / M: their own size)
-   int ps = x.id == 4 ? 2 : (x.id == 3 ? InpPiv4H : InpPivDWM);
+   int ps = x.id == 4 ? InpSessionPiv : (x.id == 3 ? InpPiv4H : InpPivDWM);
    if(ps > 0 && i - 2 * ps >= 0)
      {
       int pv = i - ps;
