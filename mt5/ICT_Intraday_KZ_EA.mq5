@@ -16,7 +16,7 @@
 //|   NOT COMPILED OR TESTED HERE - compile, Strategy Tester, demo.   |
 //+------------------------------------------------------------------+
 #property copyright "ICT Intraday KZ EA"
-#property version   "1.01"
+#property version   "1.02"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -86,7 +86,7 @@ input int    NQ_Reversal           = 48;        // NASDAQ: IFVG + break within N
 input int    NQ_DispCandles        = 2;         // NASDAQ: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
 input double NQ_DispATR            = 1.0;       // NASDAQ: displacement: x ATR14
 input bool   NQ_BiasFilter         = true;      // NASDAQ: only trade in the direction of the last Rule 1 swing sweep (high swept = shorts)
-input ENUM_BIAS_SRC NQ_BiasSrc = BS_SWING;   // NASDAQ: bias source - swing sweeps (default) | last D/W swing sweep only | daily candle direction
+input ENUM_BIAS_SRC NQ_BiasSrc = BS_DW;      // NASDAQ: bias source - swing sweeps D/W/M/4H/1H | last D/W swing sweep only (default) | daily candle direction
 
 input group "NASDAQ - Entry / exit"
 input int    NQ_FvgAfter           = 2;         // NASDAQ: entry FVG / VI may complete N candles after the reversal
@@ -141,7 +141,7 @@ input int    AU_Reversal           = 48;        // GOLD: IFVG + break within N 5
 input int    AU_DispCandles        = 2;         // GOLD: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
 input double AU_DispATR            = 1.0;       // GOLD: displacement: x ATR14
 input bool   AU_BiasFilter         = true;      // GOLD: only trade in the direction of the last Rule 1 swing sweep (high swept = shorts)
-input ENUM_BIAS_SRC AU_BiasSrc = BS_SWING;   // GOLD: bias source - swing sweeps (default) | last D/W swing sweep only | daily candle direction
+input ENUM_BIAS_SRC AU_BiasSrc = BS_DW;      // GOLD: bias source - swing sweeps D/W/M/4H/1H | last D/W swing sweep only (default) | daily candle direction
 
 input group "GOLD - Entry / exit"
 input int    AU_FvgAfter           = 2;         // GOLD: entry FVG / VI may complete N candles after the reversal

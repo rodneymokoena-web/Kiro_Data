@@ -2,7 +2,7 @@
 New input **bias source** (`NQ_BiasSrc` / `AU_BiasSrc`, or `InpBiasSrc` in the ERL/IRL EA), used when the bias filter is on:
 **Swing sweeps D/W/M/4H/1H** (default, unchanged), **Last D/W swing sweep only**, or **Daily candle direction** (the last completed
 daily candle, 17:00 New York roll: close above open = bullish, below = bearish, a doji keeps the previous bias).
-Versions: intraday EA 1.41, intraday KZ EA 1.01, ERL/IRL EA 1.11. Not compiled or tested here.
+Versions: intraday EA 1.41, intraday KZ EA 1.02, ERL/IRL EA 1.11. **The intraday KZ EA defaults to "Last D/W swing sweep only"**; the other EAs keep "Swing sweeps". Not compiled or tested here.
 
 ---
 
