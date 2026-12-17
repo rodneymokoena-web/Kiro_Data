@@ -180,3 +180,10 @@ weekly swing sweeps set the bias; **Daily candle direction** = the last complete
 bearish, a doji keeps the previous bias; it is the chart's own D candle). The table shows which source is used. Swing scripts unchanged.
 
 **Default:** the killzone scripts (`ict_intraday_kz_*`) start with *Last D/W swing sweep only*; the intraday and ERL/IRL scripts keep *Swing sweeps (D/W/M/4H/1H)*.
+
+## GOLD defaults (intraday, intraday KZ and ERL/IRL scripts)
+The "GOLD - ..." settings of these scripts now start with the GOLD set of the ICT Intraday KZ Strategy report (Pepperstone XAUUSD,
+2026-12-17): swing size 1, session 1H swing size 1, session level valid 1 day, macro levels off, 1H swings off, entry FVG may complete
+4 candles after the reversal, entry order valid 180 min, break by close only (no wick), displacement 1 candle, MSS swing size 1,
+partial close 10% (breakeven also before the first target), breakeven at +0.5R, and (KZ) all five killzones on with macro timing
+off and bias source = swing sweeps. The "NASDAQ - ..." settings and the swing scripts are unchanged.
