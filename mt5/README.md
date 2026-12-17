@@ -244,3 +244,7 @@ than the firm's own limits).
   old levels may be treated as unswept. Make sure the chart has enough 1H, 4H, D, W and MN history.
 - Spread, slippage and commission are whatever your broker gives; the backtest used a fixed cost per trade.
 - The intraday model is **not** included. Not compiled or tested here: compile in MetaEditor and demo-test first.
+
+## NASDAQ defaults
+
+NQ_* inputs of ICT_Intraday_EA (v1.43) and ICT_Intraday_KZ_EA (v1.04) default to the report block (rows 21-70). Swing and ERL/IRL EAs and the AU_* inputs are unchanged.

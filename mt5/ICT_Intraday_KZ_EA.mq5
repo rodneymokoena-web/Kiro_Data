@@ -16,7 +16,7 @@
 //|   NOT COMPILED OR TESTED HERE - compile, Strategy Tester, demo.   |
 //+------------------------------------------------------------------+
 #property copyright "ICT Intraday KZ EA"
-#property version   "1.03"
+#property version   "1.04"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -65,53 +65,53 @@ input group "NASDAQ - spread"
 input double NQ_MaxSpread          = 8.0;       // NASDAQ: do not place orders while the spread is wider (price units; 0 = off)
 
 input group "NASDAQ - Rule 1 - liquidity"
-input int    NQ_PivDWM             = 2;         // NASDAQ: D / W / M swing size (candles each side)
+input int    NQ_PivDWM             = 1;         // NASDAQ: D / W / M swing size (candles each side)
 input int    NQ_Piv4H              = 10;        // NASDAQ: 4H swing size (0 = off)
 input bool   NQ_Liq1H              = true;      // NASDAQ: 1H swings with the 4H swing size
 input bool   NQ_Sessions           = true;      // NASDAQ: Asia / London / NY session highs and lows that are also 1H+ swings
-input int    NQ_SessionDays        = 7;         // NASDAQ: session level stays sweepable for N days
+input int    NQ_SessionDays        = 3;         // NASDAQ: session level stays sweepable for N days
 input int    NQ_SessionPiv         = 2;       // NASDAQ: session extreme must be a 1H swing of this size (candles each side)
 input bool   NQ_FvgLiq4H           = true;      // NASDAQ: far edge of every FRESH 4H FVG
 input bool   NQ_FvgLiq1H           = true;      // NASDAQ: far edge of every FRESH 1H FVG
-input bool   NQ_FvgLiqD            = true;      // NASDAQ: far edge of every FRESH D FVG (v1.30)
+input bool   NQ_FvgLiqD            = false;      // NASDAQ: far edge of every FRESH D FVG (v1.30)
 input bool   NQ_Macro              = false;     // NASDAQ: ICT macro window highs / lows (NY: 02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10, 10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10)
 input int    NQ_MacroHours         = 24;        // NASDAQ: macro level stays sweepable for N hours
 
 input group "NASDAQ - Rules 2-6"
-input double NQ_SweepDispATR       = 1.0;       // NASDAQ: sweep (B): two displacement candles moving >= x ATR14
-input int    NQ_IfvgLookback       = 48;        // NASDAQ: IFVG: 5m / 15m FVG completed within N 5m candles before the sweep
+input double NQ_SweepDispATR       = 1.5;       // NASDAQ: sweep (B): two displacement candles moving >= x ATR14
+input int    NQ_IfvgLookback       = 12;        // NASDAQ: IFVG: 5m / 15m FVG completed within N 5m candles before the sweep
 input bool   NQ_Ifvg15m            = true;      // NASDAQ: the IFVG may also be a 15m FVG
 input bool   NQ_MssBreak           = true;      // NASDAQ: the break may also be a post-sweep 5m MSS
 input bool   NQ_BosWick            = true;      // NASDAQ: the break may be a body close OR a wick
-input int    NQ_Reversal           = 48;        // NASDAQ: IFVG + break within N 5m candles of the sweep
-input int    NQ_DispCandles        = 2;         // NASDAQ: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
-input double NQ_DispATR            = 1.0;       // NASDAQ: displacement: x ATR14
-input bool   NQ_BiasFilter         = true;      // NASDAQ: only trade in the direction of the last Rule 1 swing sweep (high swept = shorts)
-input ENUM_BIAS_SRC NQ_BiasSrc = BS_DW;      // NASDAQ: bias source - swing sweeps D/W/M/4H/1H | last D/W swing sweep only (default) | daily candle direction
+input int    NQ_Reversal           = 12;        // NASDAQ: IFVG + break within N 5m candles of the sweep
+input int    NQ_DispCandles        = 1;         // NASDAQ: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
+input double NQ_DispATR            = 1.5;       // NASDAQ: displacement: x ATR14
+input bool   NQ_BiasFilter         = false;      // NASDAQ: only trade in the direction of the last Rule 1 swing sweep (high swept = shorts)
+input ENUM_BIAS_SRC NQ_BiasSrc = BS_DAILY;      // NASDAQ: bias source - swing sweeps D/W/M/4H/1H | last D/W swing sweep only (default) | daily candle direction
 
 input group "NASDAQ - Entry / exit"
-input int    NQ_FvgAfter           = 2;         // NASDAQ: entry FVG / VI may complete N candles after the reversal
-input int    NQ_EntryValidMin      = 60;        // NASDAQ: limit order valid N minutes after the reversal candle close
-input bool   NQ_OnePerEntry        = true;      // NASDAQ: one trade per direction + entry zone / price
+input int    NQ_FvgAfter           = 4;         // NASDAQ: entry FVG / VI may complete N candles after the reversal
+input int    NQ_EntryValidMin      = 180;        // NASDAQ: limit order valid N minutes after the reversal candle close
+input bool   NQ_OnePerEntry        = false;      // NASDAQ: one trade per direction + entry zone / price
 input bool   NQ_Partial            = true;      // NASDAQ: close InpPartialPct at InpTargetR, stop to breakeven, rest runs to the next Rule 1 swing
-input double NQ_PartialPct         = 50.0;      // NASDAQ: % of the position closed at the first target
+input double NQ_PartialPct         = 15.0;      // NASDAQ: % of the position closed at the first target
 input double NQ_TargetR            = 3.0;       // NASDAQ: first target in R (the only target when InpPartial = false)
 input bool   NQ_TargetSwing        = false;     // NASDAQ: InpPartial = false only: target = nearest major 5m swing (10 each side), else InpTargetR
-input double NQ_BE_at_R            = 1.0;       // NASDAQ: stop to breakeven at +R on completed 5m candles after the fill (0 = off). With InpPartial
+input double NQ_BE_at_R            = 1.5;       // NASDAQ: stop to breakeven at +R on completed 5m candles after the fill (0 = off). With InpPartial
 input bool   NQ_BEBeforeTP1        = false;     // NASDAQ: ... it is used only if this is true (else the stop moves to breakeven at the first target)
-input bool   NQ_EODClose           = true;      // NASDAQ: close all trades InpEODMin minutes before the market close; no entries from then to the reopen
+input bool   NQ_EODClose           = false;      // NASDAQ: close all trades InpEODMin minutes before the market close; no entries from then to the reopen
 input string NQ_EODCloseNY         = "17:00";   // NASDAQ: market close, New York time (US100 CFD daily close 17:00; cash market 16:00)
 input int    NQ_EODMin             = 15;        // NASDAQ: minutes before the close
 
 input group "NASDAQ - time (killzones / macros / Silver Bullet, New York)"
 input ENUM_TIME_MODE  NQ_TimeMode  = TM_KILLZONES; // NASDAQ: time mode
-input bool   NQ_KZEntry           = true;      // NASDAQ: 1. entries fill only inside the enabled killzones
+input bool   NQ_KZEntry           = false;      // NASDAQ: 1. entries fill only inside the enabled killzones
 input bool   NQ_KZSweep           = true;      // NASDAQ: 2. the 5m sweep must be inside an enabled killzone
 input ENUM_MACRO_TIME NQ_MacroTime = MT_SWEEP; // NASDAQ: 3. macro timing
-input bool   NQ_KZAsia            = false;     // NASDAQ: killzone Asia 20:00-24:00
+input bool   NQ_KZAsia            = true;     // NASDAQ: killzone Asia 20:00-24:00
 input bool   NQ_KZLondon          = true;      // NASDAQ: killzone London open 02:00-05:00
 input bool   NQ_KZNyAm            = true;      // NASDAQ: killzone New York AM 07:00-10:00
-input bool   NQ_KZLondonClose     = false;     // NASDAQ: killzone London close 10:00-12:00
+input bool   NQ_KZLondonClose     = true;     // NASDAQ: killzone London close 10:00-12:00
 input bool   NQ_KZNyPm            = true;      // NASDAQ: killzone New York PM 13:30-16:00
 
 input group "GOLD - risk"
