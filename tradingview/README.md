@@ -187,3 +187,7 @@ The "GOLD - ..." settings of these scripts now start with the GOLD set of the IC
 4 candles after the reversal, entry order valid 180 min, break by close only (no wick), displacement 1 candle, MSS swing size 1,
 partial close 10% (breakeven also before the first target), breakeven at +0.5R, and (KZ) all five killzones on with macro timing
 off and bias source = swing sweeps. The "NASDAQ - ..." settings and the swing scripts are unchanged.
+
+## NASDAQ defaults
+
+The NASDAQ input sets of the intraday, intraday KZ and ERL/IRL scripts default to the report block (rows 21-70). Swing scripts and the GOLD sets are unchanged. Reload the script or use Defaults > Reset settings to pick them up.
