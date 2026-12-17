@@ -191,3 +191,46 @@ off and bias source = swing sweeps. The "NASDAQ - ..." settings and the swing sc
 ## NASDAQ defaults
 
 The NASDAQ input sets of the intraday, intraday KZ and ERL/IRL scripts default to the report block (rows 21-70). Swing scripts and the GOLD sets are unchanged. Reload the script or use Defaults > Reset settings to pick them up.
+
+## Intraday killzone strategy rules (NASDAQ and GOLD defaults)
+
+Short described; long is the mirror image. Times are New York. Where two values are given, the first is the NASDAQ default and the second the GOLD default (report rows 21-70 and 71-120).
+
+**Rule 1 - liquidity (what can be swept)**
+- D / W / M swing highs and lows (swing size 1 / 1).
+- 4H swings (size 10) and 1H swings (size 10): 1H swings on / off.
+- Fresh FVG far edges: 4H and 1H on / on; D FVG off / on.
+- Previous Asia, London and NY session highs and lows that are also a 1H swing; a level stays sweepable 3 / 1 days.
+- Macro-window highs and lows are off (macros are a timing filter, see Time).
+
+**Rule 2 - sweep.** A 5m candle wicks above a level and closes back below it. Also accepted: one or two 5m closes above the level followed by displacement candles that close below it.
+
+**Rule 3 - leg, IFVG, break**
+- Leg origin = the lowest low between the previous 5m swing high and the sweep extreme.
+- IFVG = the nearest intact bullish 5m or 15m FVG below the sweep, completed within 12 / 48 5m candles before the sweep.
+- Break = a 5m close or wick (GOLD: close only) below the leg-origin low, or below the post-sweep MSS low (MSS swing size 1).
+
+**Rule 4 - reversal.** Within 12 / 48 5m candles of the sweep: a 5m close below the IFVG bottom and the break. The candle completing the second needs displacement: at least 1 candle moving 1.5 / 1.0 x ATR14, or one candle body of that size.
+
+**Rule 5 - entry.** The latest bearish 5m FVG or volume imbalance formed in the drop from the sweep extreme to the reversal; it may complete up to 4 candles after the reversal. Sell limit at its bottom edge, valid 180 minutes after the reversal; cancelled if a candle opens above the stop first.
+
+**Rule 6 - stop.** The high of the breaker (last bearish candle at or before the low that was broken), no buffer. The stop must be above the entry, else no trade.
+
+**Rule 7 - target and management**
+- First target 3R. Partial close 15% / 10% there, stop on the rest to breakeven.
+- The rest runs to the next unswept Rule 1 swing below; with none, everything closes at 3R.
+- Breakeven at +R before the first target: off / on at +0.5R.
+- Close trades 15 minutes before the 17:00 close: off / on.
+- Risk 1% per trade.
+
+**Time (what makes it the KZ model)**
+- Killzones (all five on in both sets): Asia 20:00-24:00, London 02:00-05:00, NY AM 07:00-10:00, London close 10:00-12:00, NY PM 13:30-16:00.
+- The sweep candle must be inside a killzone (a sweep outside still uses up the level and sets the bias, but starts no setup).
+- Entries must fill inside a killzone: off / on.
+- Macro timing: NASDAQ - the sweep must be inside a macro window (02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10, 10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10); GOLD - off.
+
+**Bias and filters**
+- Bias filter: off / on. GOLD trades only in the direction of the last swing sweep (high swept = short). NASDAQ's bias source is "Daily candle direction", which has no effect while the filter is off.
+- One trade per direction and entry price: off / on.
+
+**Backtest with these settings** (`backtest/run_report.py`, 2021-04 to 2026-10, $10,000, 1% risk, compounded): NASDAQ -38R (Pepperstone) / -3R (GOAT); GOLD -227R / -157R. 2024-2026 alone: NASDAQ +4R / +11R, GOLD -8R / +20R. No reliable edge. The Python model differs slightly from the scripts (session levels use any 1H+ swing; leg-origin swing size stays 2).
