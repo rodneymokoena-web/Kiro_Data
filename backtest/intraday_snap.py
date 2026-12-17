@@ -111,7 +111,11 @@ MACROS = (("02:33", "03:00"), ("04:03", "04:30"), ("08:50", "09:10"), ("09:50", 
           ("11:50", "12:10"), ("13:10", "13:40"), ("15:15", "15:45"), ("19:50", "20:10"), ("20:50", "21:10"))
 MAJOR_PIVOT = 10                                            # major 5m swing: candles each side
 LEG_PIVOT = 2
-DISP_5M = 2
+MSS_PIVOT = int(os.environ.get("MSS_PIVOT", "2"))               # MSS swing size (candles each side)
+DISP_5M = int(os.environ.get("DISP_5M", "2"))                  # displacement: minimum candles
+SESSION_PIV = int(os.environ.get("SESSION_PIV", "0"))          # session extreme must be a 1H swing of this size (0 = the D/W/M swing size)
+if "DISP_ATR" in os.environ:
+    structure.DISP_MIN_ATR = float(os.environ["DISP_ATR"])
 OB_LOOKBACK = 10
 FVG_AFTER = int(os.environ.get("FVG_AFTER", "2"))
 IFVG_LOOKBACK_5M = int(os.environ.get("IFVG_LOOKBACK_5M", "48"))   # bullish 5m FVGs completed in this many 5m candles before the sweep
@@ -299,6 +303,8 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
     bars = m5[["Open", "High", "Low", "Close"]]
     o, h, l, c = (bars[k].to_numpy() for k in ("Open", "High", "Low", "Close"))
     idx, n = bars.index, len(bars)
+    if SESSION_PIV:
+        S.PIVOT_BY_TF["1H"] = SESSION_PIV
     lv0 = setups_5m._levels(h1)
     if FVG_LIQ_D and not ERL_IRL:
         lv0 = pd.concat([lv0, S.fvg_far_edge_levels(S.build_htf(h1, "D"), "DFVG")], ignore_index=True)
@@ -415,7 +421,7 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
             bp = -1                                                    # candle that broke structure
             ex = s
             msI = -1
-            p_ = LEG_PIVOT
+            p_ = MSS_PIVOT
             for t in range(s, min(s + REVERSAL_5M, n - 1) + 1):
                 if (short and h[t] > h[ex]) or (not short and l[t] < l[ex]):
                     ex, msI = t, -1

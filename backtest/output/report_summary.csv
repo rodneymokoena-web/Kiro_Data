@@ -1,0 +1,17 @@
+mk,broker,period,trades,win,R,avgR,end,dd
+NQ,pepperstone,2021-04..2023,138,17,-42.5,-0.308,6189,44.7
+NQ,pepperstone,2024..2026-10,103,30,4.2,0.041,10228,14.6
+NQ,pepperstone,all (report cost),241,22,-38.3,-0.159,6330,45.1
+NQ,pepperstone,all (measured cost),241,22,-54.2,-0.225,5373,53.1
+NQ,goat,2021-04..2023,134,17,-14.2,-0.106,8023,30.6
+NQ,goat,2024..2026-10,96,29,10.8,0.113,10752,20.5
+NQ,goat,all (report cost),230,22,-3.4,-0.015,8627,33.2
+NQ,goat,all (measured cost),230,22,-5.9,-0.026,8414,34.5
+AU,pepperstone,2021-04..2023,534,14,-219.8,-0.412,1057,90.0
+AU,pepperstone,2024..2026-10,453,14,-7.6,-0.017,6400,68.6
+AU,pepperstone,all (report cost),987,14,-227.4,-0.23,677,93.5
+AU,pepperstone,all (measured cost),987,14,-134.1,-0.136,1733,83.4
+AU,goat,2021-04..2023,535,15,-176.4,-0.33,1590,84.8
+AU,goat,2024..2026-10,451,15,19.6,0.043,7739,65.1
+AU,goat,all (report cost),986,15,-156.8,-0.159,1230,88.3
+AU,goat,all (measured cost),986,15,-82.6,-0.084,2604,75.4
