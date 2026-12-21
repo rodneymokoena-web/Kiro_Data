@@ -200,7 +200,7 @@ Short described; long is the mirror image. Times are New York. Where two values 
 - D / W / M swing highs and lows (swing size 1 / 1).
 - 4H swings (size 10) and 1H swings (size 10): 1H swings on / off.
 - Fresh FVG far edges: 4H and 1H on / on; D FVG off / on.
-- Previous Asia, London and NY session highs and lows that are also a 1H swing; a level stays sweepable 3 / 1 days.
+- Highs and lows of the enabled killzones (the five killzone checkboxes: Asia, London, NY AM, London close, NY PM), usable after the killzone ends. Each extreme must be a swing, chosen by the input "Killzone: high / low must be a" (default **5m swing**: 5m candle with 2 / 1 candles each side; or **1H swing**: also a swing on 1H or higher). A level stays sweepable 3 / 1 days. (The non-KZ intraday scripts keep the Asia / London / NY sessions with the 1H swing filter.)
 - Macro-window highs and lows are off (macros are a timing filter, see Time).
 
 **Rule 2 - sweep.** A 5m candle wicks above a level and closes back below it. Also accepted: one or two 5m closes above the level followed by displacement candles that close below it.
