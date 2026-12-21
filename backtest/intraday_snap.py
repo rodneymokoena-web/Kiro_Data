@@ -120,6 +120,48 @@ OB_LOOKBACK = 10
 FVG_AFTER = int(os.environ.get("FVG_AFTER", "2"))
 IFVG_LOOKBACK_5M = int(os.environ.get("IFVG_LOOKBACK_5M", "48"))   # bullish 5m FVGs completed in this many 5m candles before the sweep
 M5 = pd.Timedelta(minutes=5)
+KZ_LIQ = os.environ.get("KZ_LIQ", "1") == "1"                  # killzone model: the highs / lows of the enabled killzones are liquidity (replace the Asia / London / NY sessions)
+KZ_SW = os.environ.get("KZ_SW", "5m").lower()                  # swing filter of those levels: 5m (5m swing, SESSION_PIV each side) | 1h (also a 1H swing)
+
+
+def kz_levels(bars: pd.DataFrame, h1: pd.DataFrame) -> pd.DataFrame:
+    """High / low of every enabled killzone (KZ_SET, New York time) as a level, usable once the killzone has ended AND the extreme
+    is a swing: 5m swing = the extreme 5m candle has SESSION_PIV candles each side (left side strictly lower, as the Pine scripts;
+    known SESSION_PIV candles after the extreme), or 1h = the price is also a 1H / 4H / D / W / M swing. Valid SESSION_VALID."""
+    n = SESSION_PIV or 2
+    ny = bars.index.tz_convert("America/New_York")
+    mins = (ny.hour * 60 + ny.minute).to_numpy()
+    day = ny.tz_localize(None).normalize().to_numpy()
+    h, l = bars["High"].to_numpy(), bars["Low"].to_numpy()
+    swp = S._swing_prices(h1, ("1H", "4H", "D", "W", "M")) if KZ_SW == "1h" else None
+    rows = []
+    for k in KZ_SET:
+        a, b = KZ_WIN[k]
+        inw = np.flatnonzero((mins >= a) & (mins < b))
+        if not len(inw):
+            continue
+        cut = np.flatnonzero(np.r_[True, np.diff(inw) > 1, ] | np.r_[True, day[inw][1:] != day[inw][:-1]])
+        for g0, g1 in zip(cut, list(cut[1:]) + [len(inw)]):
+            ix = inw[g0:g1]
+            end = bars.index[ix[-1]] + M5
+            for kind in ("high", "low"):
+                e = ix[int(np.argmax(h[ix]) if kind == "high" else np.argmin(l[ix]))]
+                px = float(h[e] if kind == "high" else l[e])
+                if swp is None:
+                    if e - n < 0 or e + n >= len(bars):
+                        continue
+                    w = np.arange(1, n + 1)
+                    ok = ((h[e - w] < px).all() and (h[e + w] <= px).all()) if kind == "high" else ((l[e - w] > px).all() and (l[e + w] >= px).all())
+                    if not ok:
+                        continue
+                    ct = max(end, bars.index[e + n] + M5)
+                else:
+                    arr = np.concatenate([v[0 if kind == "high" else 1] for v in swp.values()])
+                    if not (len(arr) and np.min(np.abs(arr - px)) <= px * 0.0001):
+                        continue
+                    ct = end
+                rows.append({"tf": "KZ", "type": kind, "price": px, "pivot_time": ct, "confirmed_time": ct, "expires": ct + S.SESSION_VALID})
+    return pd.DataFrame(rows, columns=["tf", "type", "price", "pivot_time", "confirmed_time", "expires"])
 
 
 def _major_swing(h, l, q, short, entry):
@@ -311,6 +353,8 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
     if ERL_IRL:                                               # ERL / IRL: FVG edges are IRL, not swept liquidity
         lv0 = lv0[~lv0["tf"].isin(FVG_LEVEL_TFS)].reset_index(drop=True)
         irl = irl_zones(h1)
+    if KZ and KZ_LIQ and KZ_MODE != "sb":                     # killzone highs / lows replace the Asia / London / NY sessions
+        lv0 = pd.concat([lv0[~lv0["tf"].isin(("ASIA", "LONDON", "NY"))], kz_levels(bars, h1)], ignore_index=True)
     if MACRO_LIQ:
         lv0 = pd.concat([lv0, macro_levels(bars)], ignore_index=True)
     levels = S.add_break_times_5m(lv0, bars, None)

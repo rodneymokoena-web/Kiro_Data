@@ -49,8 +49,9 @@ i_useW_nq = input.bool(true, "Weekly", inline="tf_nq", group="NASDAQ - " + g1)
 i_useM_nq = input.bool(true, "Monthly", inline="tf_nq", group="NASDAQ - " + g1)
 i_liq4_nq = input.int(10, "4H swing size (candles each side): 10 = major swings, 2 = all swings, 0 = off", minval=0, maxval=30, group="NASDAQ - " + g1, tooltip="4H swing highs/lows with this many candles each side are Rule 1 liquidity, plus the D/W/M swings. 10 = only the major 4H swings, 2 = every 4H swing, 0 = off.")
 i_fvgLiq_nq = input.bool(true, "4H FVG far edge as liquidity (fresh FVGs)", group="NASDAQ - " + g1, tooltip="Every 4H FVG is also Rule 1 liquidity at its FAR edge (bearish FVG: its top; bullish FVG: its bottom), only while price has not yet traded into the gap; the candle that first enters it can still sweep it.")
-i_sess_nq = input.bool(true, "Intraday: previous session highs/lows (Asia/London/NY, 1H+ swing)", group="NASDAQ - " + gN, tooltip="Intraday model only: add the previous Asia/London/NY session high and low as liquidity, but only when the session extreme is also a swing on the 1H chart or higher. Sessions use the New York clock.")
-i_sessPiv_nq = input.int(2, "Session: 1H swing size (candles each side)", minval=1, group="NASDAQ - " + gN)
+i_sess_nq = input.bool(true, "Intraday: killzone highs/lows (the enabled killzones) as liquidity", group="NASDAQ - " + gN, tooltip="Killzone model: the high and low of every enabled killzone (Asia 20:00-24:00, London 02:00-05:00, NY AM 07:00-10:00, London close 10:00-12:00, NY PM 13:30-16:00, New York time) are liquidity once the killzone has ended. The killzone checkboxes in the Time group choose which ones. Each extreme must also be a swing (next option).")
+i_sessPiv_nq = input.int(2, "Killzone: swing size (candles each side)", minval=1, group="NASDAQ - " + gN, tooltip="Size of the swing a killzone high / low must be (5m candles each side, or 1H candles each side, see the next option).")
+i_kzSw_nq = input.string("5m swing", "Killzone: high / low must be a", options=["5m swing", "1H swing"], group="NASDAQ - " + gN, tooltip="5m swing (default): the extreme candle is a 5m swing high / low with the size above (needs a 5m chart). 1H swing: the extreme must also be a swing high / low on the 1H chart (also counts 4H / D / W / M swings that match).")
 i_sessDays_nq = input.int(3, "Session: level stays sweepable for N days", minval=1, group="NASDAQ - " + gN)
 i_macro_nq = input.bool(false, "Intraday: ICT macro-time highs/lows as liquidity", group="NASDAQ - " + gN, tooltip="Off by default in the killzone model: macros are used as TIMING windows (Time - rule 3) instead of liquidity.")
 i_macroHrs_nq = input.int(24, "Macro level stays sweepable for N hours", minval=1, group="NASDAQ - " + gN)
@@ -99,8 +100,9 @@ i_useW_au = input.bool(true, "Weekly", inline="tf_au", group="GOLD - " + g1)
 i_useM_au = input.bool(true, "Monthly", inline="tf_au", group="GOLD - " + g1)
 i_liq4_au = input.int(10, "4H swing size (candles each side): 10 = major swings, 2 = all swings, 0 = off", minval=0, maxval=30, group="GOLD - " + g1, tooltip="4H swing highs/lows with this many candles each side are Rule 1 liquidity, plus the D/W/M swings. 10 = only the major 4H swings, 2 = every 4H swing, 0 = off.")
 i_fvgLiq_au = input.bool(true, "4H FVG far edge as liquidity (fresh FVGs)", group="GOLD - " + g1, tooltip="Every 4H FVG is also Rule 1 liquidity at its FAR edge (bearish FVG: its top; bullish FVG: its bottom), only while price has not yet traded into the gap; the candle that first enters it can still sweep it.")
-i_sess_au = input.bool(true, "Intraday: previous session highs/lows (Asia/London/NY, 1H+ swing)", group="GOLD - " + gN, tooltip="Intraday model only: add the previous Asia/London/NY session high and low as liquidity, but only when the session extreme is also a swing on the 1H chart or higher. Sessions use the New York clock.")
-i_sessPiv_au = input.int(1, "Session: 1H swing size (candles each side)", minval=1, group="GOLD - " + gN)
+i_sess_au = input.bool(true, "Intraday: killzone highs/lows (the enabled killzones) as liquidity", group="GOLD - " + gN, tooltip="Killzone model: the high and low of every enabled killzone (Asia 20:00-24:00, London 02:00-05:00, NY AM 07:00-10:00, London close 10:00-12:00, NY PM 13:30-16:00, New York time) are liquidity once the killzone has ended. The killzone checkboxes in the Time group choose which ones. Each extreme must also be a swing (next option).")
+i_sessPiv_au = input.int(1, "Killzone: swing size (candles each side)", minval=1, group="GOLD - " + gN, tooltip="Size of the swing a killzone high / low must be (5m candles each side, or 1H candles each side, see the next option).")
+i_kzSw_au = input.string("5m swing", "Killzone: high / low must be a", options=["5m swing", "1H swing"], group="GOLD - " + gN, tooltip="5m swing (default): the extreme candle is a 5m swing high / low with the size above (needs a 5m chart). 1H swing: the extreme must also be a swing high / low on the 1H chart (also counts 4H / D / W / M swings that match).")
 i_sessDays_au = input.int(1, "Session: level stays sweepable for N days", minval=1, group="GOLD - " + gN)
 i_macro_au = input.bool(false, "Intraday: ICT macro-time highs/lows as liquidity", group="GOLD - " + gN, tooltip="Off by default in the killzone model: macros are used as TIMING windows (Time - rule 3) instead of liquidity.")
 i_macroHrs_au = input.int(24, "Macro level stays sweepable for N hours", minval=1, group="GOLD - " + gN)
@@ -151,6 +153,7 @@ i_liq4 = isAu ? i_liq4_au : i_liq4_nq
 i_fvgLiq = isAu ? i_fvgLiq_au : i_fvgLiq_nq
 i_sess = isAu ? i_sess_au : i_sess_nq
 i_sessPiv = isAu ? i_sessPiv_au : i_sessPiv_nq
+i_kzSw = isAu ? i_kzSw_au : i_kzSw_nq
 i_sessDays = isAu ? i_sessDays_au : i_sessDays_nq
 i_macro = isAu ? i_macro_au : i_macro_nq
 i_macroHrs = isAu ? i_macroHrs_au : i_macroHrs_nq
@@ -604,6 +607,14 @@ var array<float> lSLP = array.new_float()     // intraday: unbroken session lows
 var array<int>   lSLT = array.new_int()
 var float sesHi = na                          // running high/low of the session currently open
 var float sesLo = na
+var int   kzId = -1
+var float kzHi = na
+var float kzLo = na
+var int   kzHiI = -1
+var int   kzLoI = -1
+var array<float> kzPP = array.new_float()   // killzone extremes waiting for the swing check: price
+var array<int>   kzPI = array.new_int()     // 5m chart index of the extreme
+var array<bool>  kzPH = array.new_bool()    // true = high
 var int   sesId = -1                          // which session is open (0 Asia, 1 London, 2 NY); -1 = none
 var array<float> fvP = array.new_float()       // 4H FVG far-edge liquidity: level price
 var array<int>   fvT = array.new_int()         // usable from (close of the FVG's 3rd candle)
@@ -827,6 +838,60 @@ if isM5 and i_macro
         lMLT.shift()
 
 
+// Killzone highs / lows as liquidity: track the open enabled killzone on the 5m chart; its extremes are checked as a 5m swing (candle
+// i_sessPiv each side, known i_sessPiv candles later) or a 1H swing (at the end of the killzone), then added to the session liquidity.
+if isM5 and i_sess
+    int kzM = f_nyM(time)
+    int kzCur = (i_kzAs and kzM >= 1200) ? 0 : (i_kzLo and kzM >= 120 and kzM < 300) ? 1 : (i_kzNy and kzM >= 420 and kzM < 600) ? 2 : (i_kzLc and kzM >= 600 and kzM < 720) ? 3 : (i_kzPm and kzM >= 810 and kzM < 960) ? 4 : -1
+    if kzCur != kzId
+        if kzId >= 0 and not na(kzHi)
+            kzPP.push(kzHi)
+            kzPI.push(kzHiI)
+            kzPH.push(true)
+            kzPP.push(kzLo)
+            kzPI.push(kzLoI)
+            kzPH.push(false)
+        kzId := kzCur
+        kzHi := kzCur >= 0 ? high : na
+        kzLo := kzCur >= 0 ? low : na
+        kzHiI := p
+        kzLoI := p
+    else if kzCur >= 0
+        if high > kzHi
+            kzHi := high
+            kzHiI := p
+        if low < kzLo
+            kzLo := low
+            kzLoI := p
+    if kzPP.size() > 0
+        for k = kzPP.size() - 1 to 0
+            bool kzIsHi = kzPH.get(k)
+            int kzIx = kzPI.get(k)
+            bool kzDone = false
+            bool kzOk = false
+            if i_kzSw == "1H swing"
+                kzOk := f_sessSwing(kzPP.get(k), kzIsHi)
+                kzDone := true
+            else if p >= kzIx + i_sessPiv
+                kzOk := kzIsHi ? BC.pivHiAt(kzIx, i_sessPiv, true) : BC.pivLoAt(kzIx, i_sessPiv, true)
+                kzDone := true
+            if kzDone
+                if kzOk
+                    if kzIsHi
+                        lSHP.push(kzPP.get(k))
+                        lSHT.push(time)
+                    else
+                        lSLP.push(kzPP.get(k))
+                        lSLT.push(time)
+                kzPP.remove(k)
+                kzPI.remove(k)
+                kzPH.remove(k)
+        while lSHP.size() > 60
+            lSHP.shift()
+            lSHT.shift()
+        while lSLP.size() > 60
+            lSLP.shift()
+            lSLT.shift()
 // ───────────────────────────────────────────────────────────────────────────── 1. new 1H candle (before fills: the 1H candle that just closed counts for the stop)
 int q = -1
 if new1
@@ -875,7 +940,7 @@ if new1
             v1E.shift()
             v1X.shift()
     // ----- session highs/lows (intraday only): track the open session, push its extreme at the close (1H+ swing)
-    if i_sess
+    if false
         int nyh = hour(B1.T(q), "America/New_York")
         int cur = (nyh >= 20 or nyh < 0) ? 0 : (nyh >= 2 and nyh < 5) ? 1 : (nyh >= 7 and nyh < 10) ? 2 : -1
         if cur != sesId                                       // a session just ended / another began
