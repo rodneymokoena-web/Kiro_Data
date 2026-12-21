@@ -76,7 +76,7 @@ OLD_TITLE = {
 PER_MARKET = """i_piv i_useD i_useW i_useM i_liq4 i_fvgLiq i_irlVI i_irlReq i_irlMinR i_irlCE i_sess i_sessPiv i_sessDays
     i_macro i_macroHrs i_liq1h i_fvgLiqD i_fvgLiq1h i_ifvgLB i_rev5 i_fvgAft i_fill5 i_ifvg15 i_mssBos i_bosWick i_bias5
     i_onePer i_tgt5 i_eod i_eodH i_eodM i_eodMin i_partPct i_beFirst i_dMin i_dAtr i_dBody i_mssPiv i_tgtR i_be i_beR
-    i_cost i_risk i_qtyStep i_biasSrc i_tMode i_kzEntry i_kzSweep i_mcTime i_kzSw i_kzAs i_kzLo i_kzNy i_kzLc i_kzPm""".split()
+    i_cost i_risk i_qtyStep i_biasSrc i_tMode i_kzEntry i_kzSweep i_mcTime i_kzSw i_kzAs i_kzLo i_kzNy i_kzLc i_kzPm i_kzNa i_kzLu""".split()
 # gold copies that start with a different default: the GOLD set of the user's TradingView report (ICT Intraday KZ Strategy,
 # Pepperstone XAUUSD, 2026-12-17). Entries are Pine literals; variables a model does not have are ignored.
 GOLD_DEFAULTS = {

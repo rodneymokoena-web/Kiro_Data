@@ -172,6 +172,8 @@ i_mssPiv = input.int(2, "MSS swing size (candles each side)", minval=1, group=gS
 //#T i_kzNy = input.bool(true, "Killzone New York AM 07:00-10:00", group=gT)
 //#T i_kzLc = input.bool(false, "Killzone London close 10:00-12:00", group=gT)
 //#T i_kzPm = input.bool(true, "Killzone New York PM 13:30-16:00", group=gT)
+//#T i_kzNa = input.bool(false, "Killzone New York AM 09:30-11:00", group=gT)
+//#T i_kzLu = input.bool(false, "Killzone New York lunch 12:00-13:00", group=gT)
 g5 = "Target / risk"
 i_tgtR  = input.float(3.0, "Target (R)", minval=0.1, step=0.1, group=g5)
 i_be    = input.bool(true, "Move stop to breakeven", inline="be", group=g5)
@@ -220,7 +222,7 @@ sbMode = i_tMode == "Silver Bullet"
 f_nyM(int t) => hour(t, "America/New_York") * 60 + minute(t, "America/New_York")
 f_inKZ(int t) =>
     int m = f_nyM(t)
-    (i_kzAs and m >= 1200) or (i_kzLo and m >= 120 and m < 300) or (i_kzNy and m >= 420 and m < 600) or (i_kzLc and m >= 600 and m < 720) or (i_kzPm and m >= 810 and m < 960)
+    (i_kzAs and m >= 1200) or (i_kzLo and m >= 120 and m < 300) or (i_kzNy and m >= 420 and m < 600) or (i_kzLc and m >= 600 and m < 720) or (i_kzPm and m >= 810 and m < 960) or (i_kzNa and m >= 570 and m < 660) or (i_kzLu and m >= 720 and m < 780)
 f_inMacro(int t) =>
     int m = f_nyM(t)
     bool r = false
@@ -236,7 +238,7 @@ f_fillGate(int t) => sbMode ? f_inSB(t) : (not i_kzEntry or f_inKZ(t)) and (i_mc
 // Silver Bullet: the setup (reversal candle) must be inside a window
 f_setupGate(int t) => not sbMode or f_inSB(t)
 f_tTx() =>
-    string z = (i_kzAs ? "Asia " : "") + (i_kzLo ? "London " : "") + (i_kzNy ? "NY-AM " : "") + (i_kzLc ? "LC " : "") + (i_kzPm ? "NY-PM " : "")
+    string z = (i_kzAs ? "Asia " : "") + (i_kzLo ? "London " : "") + (i_kzNy ? "NY-AM " : "") + (i_kzLc ? "LC " : "") + (i_kzPm ? "NY-PM " : "") + (i_kzNa ? "NY-AM2 " : "") + (i_kzLu ? "NY-LU " : "")
     sbMode ? "Silver Bullet 03-04 / 10-11 / 14-15 NY" : z + "| " + (i_kzEntry ? "entry" : "") + (i_kzSweep ? (i_kzEntry ? " + sweep" : "sweep") : "") + " in KZ | macro: " + i_mcTime
 // may a sweep confirmed on the candle that opened at t start a setup? (rules 2 and 3; Silver Bullet: any time)
 //#}
@@ -639,11 +641,13 @@ var array<int>   lSLT = array.new_int()
 var float sesHi = na                          // running high/low of the session currently open
 var float sesLo = na
 //#{K
-var int   kzId = -1
-var float kzHi = na
-var float kzLo = na
-var int   kzHiI = -1
-var int   kzLoI = -1
+var array<int>   kzA = array.from(1200, 120, 420, 600, 810, 570, 720)     // killzone windows (NY minutes): Asia, London, NY AM, London close, NY PM, NY AM 09:30, NY lunch
+var array<int>   kzB = array.from(1440, 300, 600, 720, 960, 660, 780)
+var array<float> kzWH = array.new_float(7, na)                             // running high / low of every open killzone window
+var array<float> kzWL = array.new_float(7, na)
+var array<int>   kzWHI = array.new_int(7, -1)
+var array<int>   kzWLI = array.new_int(7, -1)
+var array<bool>  kzWA = array.new_bool(7, false)
 var array<float> kzPP = array.new_float()   // killzone extremes waiting for the swing check: price
 var array<int>   kzPI = array.new_int()     // 5m chart index of the extreme
 var array<bool>  kzPH = array.new_bool()    // true = high
@@ -1133,27 +1137,31 @@ if isM5 and i_macro
 // i_sessPiv each side, known i_sessPiv candles later) or a 1H swing (at the end of the killzone), then added to the session liquidity.
 if isM5 and i_sess
     int kzM = f_nyM(time)
-    int kzCur = (i_kzAs and kzM >= 1200) ? 0 : (i_kzLo and kzM >= 120 and kzM < 300) ? 1 : (i_kzNy and kzM >= 420 and kzM < 600) ? 2 : (i_kzLc and kzM >= 600 and kzM < 720) ? 3 : (i_kzPm and kzM >= 810 and kzM < 960) ? 4 : -1
-    if kzCur != kzId
-        if kzId >= 0 and not na(kzHi)
-            kzPP.push(kzHi)
-            kzPI.push(kzHiI)
+    array<bool> kzEn = array.from(i_kzAs, i_kzLo, i_kzNy, i_kzLc, i_kzPm, i_kzNa, i_kzLu)
+    for w = 0 to 6
+        bool kzIn = kzEn.get(w) and kzM >= kzA.get(w) and kzM < kzB.get(w)
+        if kzIn
+            if kzWA.get(w)
+                if high > kzWH.get(w)
+                    kzWH.set(w, high)
+                    kzWHI.set(w, p)
+                if low < kzWL.get(w)
+                    kzWL.set(w, low)
+                    kzWLI.set(w, p)
+            else
+                kzWA.set(w, true)
+                kzWH.set(w, high)
+                kzWL.set(w, low)
+                kzWHI.set(w, p)
+                kzWLI.set(w, p)
+        else if kzWA.get(w)
+            kzPP.push(kzWH.get(w))
+            kzPI.push(kzWHI.get(w))
             kzPH.push(true)
-            kzPP.push(kzLo)
-            kzPI.push(kzLoI)
+            kzPP.push(kzWL.get(w))
+            kzPI.push(kzWLI.get(w))
             kzPH.push(false)
-        kzId := kzCur
-        kzHi := kzCur >= 0 ? high : na
-        kzLo := kzCur >= 0 ? low : na
-        kzHiI := p
-        kzLoI := p
-    else if kzCur >= 0
-        if high > kzHi
-            kzHi := high
-            kzHiI := p
-        if low < kzLo
-            kzLo := low
-            kzLoI := p
+            kzWA.set(w, false)
     if kzPP.size() > 0
         for k = kzPP.size() - 1 to 0
             bool kzIsHi = kzPH.get(k)

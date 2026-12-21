@@ -46,7 +46,7 @@ SHORT described; LONG is the mirror image. Rule 1 liquidity = the intraday level
                  ERL = the nearest unswept D / W / M / 4H / 1H swing low or session low below TP1 (none -> all at TP1).
     KILLZONES    (KZ=1, the TradingView "ICT Intraday KZ" scripts / ICT_Intraday_KZ_EA) New York time:
                  1 KZ_ENTRY: fills only on candles opening inside an enabled killzone (KZ_SET: AS 20-24, LO 02-05, NY 07-10,
-                   LC 10-12, PM 13:30-16; default LO,NY,PM); 2 KZ_SWEEP: the sweep-confirming 5m candle inside a killzone;
+                   LC 10-12, PM 13:30-16, NA 09:30-11, LU 12-13; default LO,NY,PM); 2 KZ_SWEEP: the sweep-confirming 5m candle inside a killzone;
                  3 MACRO_TIME = sweep | entry | off: that candle inside an ICT macro window (macro highs/lows are normally off
                    as liquidity: MACRO_LIQ=0); 4 KZ_MODE=sb (Silver Bullet, replaces 1-3): the reversal candle and the fill
                    inside 03-04 / 10-11 / 14-15, entry = the FIRST 5m FVG / VI completed after the break-of-structure candle.
@@ -88,7 +88,7 @@ KZ_ENTRY = os.environ.get("KZ_ENTRY", "1") == "1"
 KZ_SWEEP = os.environ.get("KZ_SWEEP", "1") == "1"
 MACRO_TIME = os.environ.get("MACRO_TIME", "sweep")         # sweep | entry | off
 KZ_SET = tuple(os.environ.get("KZ_SET", "LO,NY,PM").split(","))
-KZ_WIN = {"AS": (1200, 1440), "LO": (120, 300), "NY": (420, 600), "LC": (600, 720), "PM": (810, 960)}   # NY minutes
+KZ_WIN = {"AS": (1200, 1440), "LO": (120, 300), "NY": (420, 600), "LC": (600, 720), "PM": (810, 960), "NA": (570, 660), "LU": (720, 780)}   # NY minutes
 SB_WIN = ((180, 240), (600, 660), (840, 900))
 EOD_EXIT = os.environ.get("EOD_EXIT", "1") == "1"          # close open trades EOD_MIN minutes before the market close (no fills after that)
 EOD_CLOSE_NY = os.environ.get("EOD_CLOSE_NY", "17:00")    # market close, New York time (US100 CFD daily close 17:00; cash close 16:00)
