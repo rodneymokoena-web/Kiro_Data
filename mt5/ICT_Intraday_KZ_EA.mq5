@@ -16,7 +16,7 @@
 //|   NOT COMPILED OR TESTED HERE - compile, Strategy Tester, demo.   |
 //+------------------------------------------------------------------+
 #property copyright "ICT Intraday KZ EA"
-#property version   "1.05"
+#property version   "1.06"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -117,6 +117,8 @@ input bool   NQ_KZLondon          = true;      // NASDAQ: killzone London open 0
 input bool   NQ_KZNyAm            = true;      // NASDAQ: killzone New York AM 07:00-10:00
 input bool   NQ_KZLondonClose     = true;     // NASDAQ: killzone London close 10:00-12:00
 input bool   NQ_KZNyPm            = true;      // NASDAQ: killzone New York PM 13:30-16:00
+input bool   NQ_KZNyOpen          = false;     // NASDAQ: killzone New York AM 09:30-11:00
+input bool   NQ_KZNyLunch         = false;     // NASDAQ: killzone New York lunch 12:00-13:00
 
 input group "GOLD - risk"
 input double AU_RiskPct            = 1.0;       // GOLD: risk per trade (% of balance)
@@ -174,6 +176,8 @@ input bool   AU_KZLondon          = true;      // GOLD: killzone London open 02:
 input bool   AU_KZNyAm            = true;      // GOLD: killzone New York AM 07:00-10:00
 input bool   AU_KZLondonClose     = true;     // GOLD: killzone London close 10:00-12:00
 input bool   AU_KZNyPm            = true;      // GOLD: killzone New York PM 13:30-16:00
+input bool   AU_KZNyOpen          = false;     // GOLD: killzone New York AM 09:30-11:00
+input bool   AU_KZNyLunch         = false;     // GOLD: killzone New York lunch 12:00-13:00
 
 //------------------------------------------------------------------ the active set (NASDAQ or GOLD), chosen in OnInit
 double InpRiskPct;
@@ -214,7 +218,7 @@ string InpEODCloseNY;
 int    InpEODMin;
 ENUM_TIME_MODE  InpTimeMode;
 ENUM_MACRO_TIME InpMacroTime;
-bool   InpKZEntry, InpKZSweep, InpKZAsia, InpKZLondon, InpKZNyAm, InpKZLondonClose, InpKZNyPm;
+bool   InpKZEntry, InpKZSweep, InpKZAsia, InpKZLondon, InpKZNyAm, InpKZLondonClose, InpKZNyPm, InpKZNyOpen, InpKZNyLunch;
 bool   g_isGold = false, g_isNasdaq = false, g_marketOK = false;
 
 void LoadMarketInputs()
@@ -228,6 +232,8 @@ void LoadMarketInputs()
    InpKZNyAm = g_isGold ? AU_KZNyAm : NQ_KZNyAm;
    InpKZLondonClose = g_isGold ? AU_KZLondonClose : NQ_KZLondonClose;
    InpKZNyPm = g_isGold ? AU_KZNyPm : NQ_KZNyPm;
+   InpKZNyOpen = g_isGold ? AU_KZNyOpen : NQ_KZNyOpen;
+   InpKZNyLunch = g_isGold ? AU_KZNyLunch : NQ_KZNyLunch;
    InpRiskPct = g_isGold ? AU_RiskPct : NQ_RiskPct;
    InpMaxSpread = g_isGold ? AU_MaxSpread : NQ_MaxSpread;
    InpPivDWM = g_isGold ? AU_PivDWM : NQ_PivDWM;
@@ -476,7 +482,8 @@ bool InKZ(datetime srv)
   {
    int m = NYMin(srv);
    return (InpKZAsia && m >= 1200) || (InpKZLondon && m >= 120 && m < 300) || (InpKZNyAm && m >= 420 && m < 600) ||
-          (InpKZLondonClose && m >= 600 && m < 720) || (InpKZNyPm && m >= 810 && m < 960);
+          (InpKZLondonClose && m >= 600 && m < 720) || (InpKZNyPm && m >= 810 && m < 960) ||
+          (InpKZNyOpen && m >= 570 && m < 660) || (InpKZNyLunch && m >= 720 && m < 780);
   }
 bool InMacro(datetime srv) { int m = NYMin(srv); for(int w = 0; w < 10; w++) if(m >= MWS[w] && m < MWE[w]) return true; return false; }
 bool InSB(datetime srv)    { int m = NYMin(srv); return (m >= 180 && m < 240) || (m >= 600 && m < 660) || (m >= 840 && m < 900); }
@@ -487,7 +494,7 @@ bool SetupGate(datetime srv) { return !SBMode() || InSB(srv); }
 string TimeTx()
   {
    if(SBMode()) return "Silver Bullet 03-04 / 10-11 / 14-15 NY";
-   string z = (InpKZAsia ? "Asia " : "") + (InpKZLondon ? "London " : "") + (InpKZNyAm ? "NY-AM " : "") + (InpKZLondonClose ? "LC " : "") + (InpKZNyPm ? "NY-PM " : "");
+   string z = (InpKZAsia ? "Asia " : "") + (InpKZLondon ? "London " : "") + (InpKZNyAm ? "NY-AM " : "") + (InpKZLondonClose ? "LC " : "") + (InpKZNyPm ? "NY-PM " : "") + (InpKZNyOpen ? "NY-AM2 " : "") + (InpKZNyLunch ? "NY-LU " : "");
    return z + "| entry in KZ " + (InpKZEntry ? "on" : "off") + ", sweep in KZ " + (InpKZSweep ? "on" : "off") +
           " | macro: " + (InpMacroTime == MT_SWEEP ? "sweep" : InpMacroTime == MT_ENTRY ? "entry" : "off");
   }
@@ -941,50 +948,50 @@ void Agg15(int i)                            // 15m candles on the UTC 15-minute
 // 1H swing = the price is also a 1H / 4H / D / W / M swing (checked until the level expires).
 struct PendK { bool hi; double px; int idx; datetime end; datetime ex; };
 PendK    g_pk[];
-int      g_kzW = -1;
-long     g_kzDay = 0;
-double   g_kzH = 0, g_kzL = 0;
-int      g_kzHI = 0, g_kzLI = 0;
-datetime g_kzLast = 0;
-const int KZA[5] = {1200, 120, 420, 600, 810};
-const int KZB[5] = {1440, 300, 600, 720, 960};
+bool     g_kzAct[7];
+double   g_kzHv[7], g_kzLv[7];
+int      g_kzHIx[7], g_kzLIx[7];
+datetime g_kzLastT[7];
+const int KZA[7] = {1200, 120, 420, 600, 810, 570, 720};
+const int KZB[7] = {1440, 300, 600, 720, 960, 660, 780};
 
 bool KzOn(int w)
   {
-   return w == 0 ? InpKZAsia : w == 1 ? InpKZLondon : w == 2 ? InpKZNyAm : w == 3 ? InpKZLondonClose : InpKZNyPm;
+   return w == 0 ? InpKZAsia : w == 1 ? InpKZLondon : w == 2 ? InpKZNyAm : w == 3 ? InpKZLondonClose : w == 4 ? InpKZNyPm : w == 5 ? InpKZNyOpen : InpKZNyLunch;
   }
 
-void KzFinalize()
+void KzFinalize(int w)
   {
-   if(g_kzW < 0) return;
-   datetime end = g_kzLast + 300;
+   if(!g_kzAct[w]) return;
+   datetime end = g_kzLastT[w] + 300;
    for(int s = 0; s < 2; s++)
      {
       int n = ArraySize(g_pk); ArrayResize(g_pk, n + 1, 64);
-      g_pk[n].hi = (s == 0); g_pk[n].px = (s == 0) ? g_kzH : g_kzL; g_pk[n].idx = (s == 0) ? g_kzHI : g_kzLI;
+      g_pk[n].hi = (s == 0); g_pk[n].px = (s == 0) ? g_kzHv[w] : g_kzLv[w]; g_pk[n].idx = (s == 0) ? g_kzHIx[w] : g_kzLIx[w];
       g_pk[n].end = end; g_pk[n].ex = end + InpSessionDays * 86400;
      }
-   g_kzW = -1;
+   g_kzAct[w] = false;
   }
 
 void KzStep(int i)
   {
    long ny = NYL(T5(i));
    int mins = (int)((ny % 86400) / 60);
-   long day = ny / 86400;
-   int w = -1;
-   for(int k = 0; k < 5; k++) if(KzOn(k) && mins >= KZA[k] && mins < KZB[k]) w = k;
-   if(g_kzW >= 0 && (w != g_kzW || day != g_kzDay)) KzFinalize();
-   if(w >= 0)
+   for(int w = 0; w < 7; w++)
      {
-      if(g_kzW < 0) { g_kzW = w; g_kzDay = day; g_kzH = H5(i); g_kzL = L5(i); g_kzHI = i; g_kzLI = i; }
-      else
+      bool inw = KzOn(w) && mins >= KZA[w] && mins < KZB[w];
+      if(inw)
         {
-         if(H5(i) > g_kzH) { g_kzH = H5(i); g_kzHI = i; }
-         if(L5(i) < g_kzL) { g_kzL = L5(i); g_kzLI = i; }
+         if(!g_kzAct[w]) { g_kzAct[w] = true; g_kzHv[w] = H5(i); g_kzLv[w] = L5(i); g_kzHIx[w] = i; g_kzLIx[w] = i; }
+         else
+           {
+            if(H5(i) > g_kzHv[w]) { g_kzHv[w] = H5(i); g_kzHIx[w] = i; }
+            if(L5(i) < g_kzLv[w]) { g_kzLv[w] = L5(i); g_kzLIx[w] = i; }
+           }
+         g_kzLastT[w] = T5(i);
+         if(mins + 5 >= KZB[w]) KzFinalize(w);
         }
-      g_kzLast = T5(i);
-      if(mins + 5 >= KZB[w]) KzFinalize();
+      else KzFinalize(w);
      }
    // swing check of the waiting extremes
    datetime now = T5(i) + 300;

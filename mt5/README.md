@@ -281,7 +281,7 @@ Short described; long is the mirror image. Times are New York. Where two values 
 - Risk 1% per trade.
 
 **Time (what makes it the KZ model)**
-- Killzones (all five on in both sets): Asia 20:00-24:00, London 02:00-05:00, NY AM 07:00-10:00, London close 10:00-12:00, NY PM 13:30-16:00.
+- Killzones (all five on in both sets): Asia 20:00-24:00, London 02:00-05:00, NY AM 07:00-10:00, London close 10:00-12:00, NY PM 13:30-16:00. Two more killzones are available and off by default: New York AM 09:30-11:00 and New York lunch 12:00-13:00 (they can overlap NY AM 07:00-10:00; each is tracked on its own).
 - The sweep candle must be inside a killzone (a sweep outside still uses up the level and sets the bias, but starts no setup).
 - Entries must fill inside a killzone: off / on.
 - Macro timing: NASDAQ - the sweep must be inside a macro window (02:33-03:00, 04:03-04:30, 08:50-09:10, 09:50-10:10, 10:50-11:10, 11:50-12:10, 13:10-13:40, 15:15-15:45, 19:50-20:10, 20:50-21:10); GOLD - off.

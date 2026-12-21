@@ -15,7 +15,7 @@
 //|   NOT COMPILED OR TESTED HERE - compile, Strategy Tester, demo.   |
 //+------------------------------------------------------------------+
 #property copyright "ICT Swing KZ EA"
-#property version   "1.00"
+#property version   "1.01"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -52,6 +52,8 @@ input bool   InpKZLondon      = true;    // killzone London open 02:00-05:00
 input bool   InpKZNyAm        = true;    // killzone New York AM 07:00-10:00
 input bool   InpKZLondonClose = false;   // killzone London close 10:00-12:00
 input bool   InpKZNyPm        = true;    // killzone New York PM 13:30-16:00
+input bool   InpKZNyOpen      = false;   // killzone New York AM 09:30-11:00
+input bool   InpKZNyLunch     = false;   // killzone New York lunch 12:00-13:00
 
 input group "Rule 1 - liquidity (swing sizes, candles each side)"
 input int    InpPivDWM        = 2;       // D/W/M swing size
@@ -148,7 +150,8 @@ bool InKZ(datetime srv)
   {
    int m = NYMin(srv);
    return (InpKZAsia && m >= 1200) || (InpKZLondon && m >= 120 && m < 300) || (InpKZNyAm && m >= 420 && m < 600) ||
-          (InpKZLondonClose && m >= 600 && m < 720) || (InpKZNyPm && m >= 810 && m < 960);
+          (InpKZLondonClose && m >= 600 && m < 720) || (InpKZNyPm && m >= 810 && m < 960) ||
+          (InpKZNyOpen && m >= 570 && m < 660) || (InpKZNyLunch && m >= 720 && m < 780);
   }
 bool InMacro(datetime srv) { int m = NYMin(srv); for(int w = 0; w < 10; w++) if(m >= MWS[w] && m < MWE[w]) return true; return false; }
 bool InSB(datetime srv)    { int m = NYMin(srv); return (m >= 180 && m < 240) || (m >= 600 && m < 660) || (m >= 840 && m < 900); }
@@ -159,7 +162,7 @@ string TimeTx()
   {
    if(SBMode()) return "Silver Bullet 03-04 / 10-11 / 14-15 NY";
    return (InpKZAsia ? "Asia " : "") + (InpKZLondon ? "London " : "") + (InpKZNyAm ? "NY-AM " : "") + (InpKZLondonClose ? "LC " : "") +
-          (InpKZNyPm ? "NY-PM " : "") + "| entry in KZ " + (InpKZEntry ? "on" : "off") + ", 1H sweep in KZ " + (InpKZSweep ? "on" : "off") +
+          (InpKZNyPm ? "NY-PM " : "") + (InpKZNyOpen ? "NY-AM2 " : "") + (InpKZNyLunch ? "NY-LU " : "") + "| entry in KZ " + (InpKZEntry ? "on" : "off") + ", 1H sweep in KZ " + (InpKZSweep ? "on" : "off") +
           " | entry in macro " + (InpMacroTime == MS_ENTRY ? "on" : "off");
   }
 
