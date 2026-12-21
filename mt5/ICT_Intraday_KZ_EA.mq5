@@ -16,7 +16,7 @@
 //|   NOT COMPILED OR TESTED HERE - compile, Strategy Tester, demo.   |
 //+------------------------------------------------------------------+
 #property copyright "ICT Intraday KZ EA"
-#property version   "1.04"
+#property version   "1.05"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -30,6 +30,9 @@ enum ENUM_MACRO_TIME { MT_SWEEP = 0,      // the sweep must be inside a macro wi
 enum ENUM_BIAS_SRC { BS_SWING = 0,  // Swing sweeps (D/W/M/4H/1H)
                      BS_DW    = 1,  // Last D/W swing sweep only
                      BS_DAILY = 2 };// Daily candle direction
+
+enum ENUM_KZ_SWING  { KS_5M = 0,         // 5m swing (SessionPiv candles each side)
+                      KS_1H = 1 };       // 1H swing (also a 1H / 4H / D / W / M swing)
 
 //------------------------------------------------------------------ inputs
 input group "Mode"
@@ -68,9 +71,10 @@ input group "NASDAQ - Rule 1 - liquidity"
 input int    NQ_PivDWM             = 1;         // NASDAQ: D / W / M swing size (candles each side)
 input int    NQ_Piv4H              = 10;        // NASDAQ: 4H swing size (0 = off)
 input bool   NQ_Liq1H              = true;      // NASDAQ: 1H swings with the 4H swing size
-input bool   NQ_Sessions           = true;      // NASDAQ: Asia / London / NY session highs and lows that are also 1H+ swings
+input ENUM_KZ_SWING NQ_KZSwing = KS_5M;   // NASDAQ: killzone high / low must be a 5m swing (default) or a 1H swing
+input bool   NQ_Sessions           = true;      // NASDAQ: highs and lows of the enabled killzones (Asia, London, NY AM, London close, NY PM) as liquidity, each also a swing (see KZSwing)
 input int    NQ_SessionDays        = 3;         // NASDAQ: session level stays sweepable for N days
-input int    NQ_SessionPiv         = 2;       // NASDAQ: session extreme must be a 1H swing of this size (candles each side)
+input int    NQ_SessionPiv         = 2;       // NASDAQ: killzone swing size (candles each side)
 input bool   NQ_FvgLiq4H           = true;      // NASDAQ: far edge of every FRESH 4H FVG
 input bool   NQ_FvgLiq1H           = true;      // NASDAQ: far edge of every FRESH 1H FVG
 input bool   NQ_FvgLiqD            = false;      // NASDAQ: far edge of every FRESH D FVG (v1.30)
@@ -124,9 +128,10 @@ input group "GOLD - Rule 1 - liquidity"
 input int    AU_PivDWM             = 1;         // GOLD: D / W / M swing size (candles each side)
 input int    AU_Piv4H              = 10;        // GOLD: 4H swing size (0 = off)
 input bool   AU_Liq1H              = false;      // GOLD: 1H swings with the 4H swing size
-input bool   AU_Sessions           = true;      // GOLD: Asia / London / NY session highs and lows that are also 1H+ swings
+input ENUM_KZ_SWING AU_KZSwing = KS_5M;   // GOLD: killzone high / low must be a 5m swing (default) or a 1H swing
+input bool   AU_Sessions           = true;      // GOLD: highs and lows of the enabled killzones (Asia, London, NY AM, London close, NY PM) as liquidity, each also a swing (see KZSwing)
 input int    AU_SessionDays        = 1;         // GOLD: session level stays sweepable for N days
-input int    AU_SessionPiv         = 1;       // GOLD: session extreme must be a 1H swing of this size (candles each side)
+input int    AU_SessionPiv         = 1;       // GOLD: killzone swing size (candles each side)
 input bool   AU_FvgLiq4H           = true;      // GOLD: far edge of every FRESH 4H FVG
 input bool   AU_FvgLiq1H           = true;      // GOLD: far edge of every FRESH 1H FVG
 input bool   AU_FvgLiqD            = true;      // GOLD: far edge of every FRESH D FVG (v1.30)
@@ -177,6 +182,7 @@ int    InpPivDWM;
 int    InpPiv4H;
 bool   InpLiq1H;
 bool   InpSessions;
+ENUM_KZ_SWING InpKZSwing;
 int    InpSessionDays;
 int    InpSessionPiv;
 bool   InpFvgLiq4H;
@@ -228,6 +234,7 @@ void LoadMarketInputs()
    InpPiv4H = g_isGold ? AU_Piv4H : NQ_Piv4H;
    InpLiq1H = g_isGold ? AU_Liq1H : NQ_Liq1H;
    InpSessions = g_isGold ? AU_Sessions : NQ_Sessions;
+   InpKZSwing = g_isGold ? AU_KZSwing : NQ_KZSwing;
    InpSessionDays = g_isGold ? AU_SessionDays : NQ_SessionDays;
    InpSessionPiv = g_isGold ? AU_SessionPiv : NQ_SessionPiv;
    InpFvgLiq4H = g_isGold ? AU_FvgLiq4H : NQ_FvgLiq4H;
@@ -350,7 +357,7 @@ CHtf g_M, g_W, g_D, g_4, g_1;
 //------------------------------------------------------------------ Rule 1 levels
 struct Lvl
   {
-   int      tf;                 // 0 M,1 W,2 D,3 4H,4 1H,5 ASIA,6 LONDON,7 NY,8 4HFVG,9 1HFVG,10 MACRO,11 DFVG
+   int      tf;                 // 0 M,1 W,2 D,3 4H,4 1H,5 ASIA,6 LONDON,7 NY,8 4HFVG,9 1HFVG,10 MACRO,11 DFVG,12 KZ (killzone high / low)
    bool     hi;                 // true = buy-side level (high)
    double   px;
    datetime ct;                 // sweepable by 5m candles opening at / after this time
@@ -360,7 +367,7 @@ struct Lvl
    int      fIdx;               // FVG levels: candle-3 index on its timeframe
   };
 Lvl    g_lv[];
-string TFN[12] = {"M", "W", "D", "4H", "1H", "ASIA", "LONDON", "NY", "4HFVG", "1HFVG", "MACRO", "DFVG"};
+string TFN[13] = {"M", "W", "D", "4H", "1H", "ASIA", "LONDON", "NY", "4HFVG", "1HFVG", "MACRO", "DFVG", "KZ"};
 
 void AddLevel(int tf, bool hi, double px, datetime ct, datetime ex, double nearE = 0, int fIdx = -1)
   {
@@ -706,8 +713,7 @@ void ProcessH1(const MqlRates &b)
    FeedTF(g_D, b, TDay(t), TDay(t + 3600));
    FeedTF(g_W, b, KeyW(t), KeyW(t + 3600));
    FeedTF(g_M, b, KeyM(t), KeyM(t + 3600));
-   if(InpSessions) SessionFeed(b);
-   if(InpSessions) PendingSessions(t + 3600);
+   // killzone highs / lows (InpSessions) are tracked on the 5m candles in KzStep
    if(g_h1mode) H1Consume(b);
    if(++g_h1steps % 500 == 0) CompactLevels();
   }
@@ -856,6 +862,7 @@ void Step5(const MqlRates &b)
    Zones5(i);
    if(InpIfvg15m) Agg15(i);
    if(InpMacro) MacroStep(i);
+   if(InpSessions) KzStep(i);       // killzone highs / lows as liquidity
    SignalsModel(i);                 // fills / exits / expiry of the existing setups (orders were set on earlier candles)
    ScanSweeps(i);                   // Rule 1 levels swept on this candle
    ProgressSweeps(i);               // IFVG + break + displacement -> setup
@@ -926,6 +933,88 @@ void Agg15(int i)                            // 15m candles on the UTC 15-minute
    if(g_a15k < 0) { g_a15k = k; g_a15h = H5(i); g_a15l = L5(i); }
    else           { g_a15h = MathMax(g_a15h, H5(i)); g_a15l = MathMin(g_a15l, L5(i)); }
    if((((long)T5(i)) + 300) % 900 == 0) Close15(i);
+  }
+
+//------------------------------------------------------------------ killzone highs / lows as liquidity
+// The high and low of every enabled killzone become levels once the killzone has ended and the extreme is a swing:
+// 5m swing (default) = the extreme 5m candle has InpSessionPiv candles each side (known that many candles later),
+// 1H swing = the price is also a 1H / 4H / D / W / M swing (checked until the level expires).
+struct PendK { bool hi; double px; int idx; datetime end; datetime ex; };
+PendK    g_pk[];
+int      g_kzW = -1;
+long     g_kzDay = 0;
+double   g_kzH = 0, g_kzL = 0;
+int      g_kzHI = 0, g_kzLI = 0;
+datetime g_kzLast = 0;
+const int KZA[5] = {1200, 120, 420, 600, 810};
+const int KZB[5] = {1440, 300, 600, 720, 960};
+
+bool KzOn(int w)
+  {
+   return w == 0 ? InpKZAsia : w == 1 ? InpKZLondon : w == 2 ? InpKZNyAm : w == 3 ? InpKZLondonClose : InpKZNyPm;
+  }
+
+void KzFinalize()
+  {
+   if(g_kzW < 0) return;
+   datetime end = g_kzLast + 300;
+   for(int s = 0; s < 2; s++)
+     {
+      int n = ArraySize(g_pk); ArrayResize(g_pk, n + 1, 64);
+      g_pk[n].hi = (s == 0); g_pk[n].px = (s == 0) ? g_kzH : g_kzL; g_pk[n].idx = (s == 0) ? g_kzHI : g_kzLI;
+      g_pk[n].end = end; g_pk[n].ex = end + InpSessionDays * 86400;
+     }
+   g_kzW = -1;
+  }
+
+void KzStep(int i)
+  {
+   long ny = NYL(T5(i));
+   int mins = (int)((ny % 86400) / 60);
+   long day = ny / 86400;
+   int w = -1;
+   for(int k = 0; k < 5; k++) if(KzOn(k) && mins >= KZA[k] && mins < KZB[k]) w = k;
+   if(g_kzW >= 0 && (w != g_kzW || day != g_kzDay)) KzFinalize();
+   if(w >= 0)
+     {
+      if(g_kzW < 0) { g_kzW = w; g_kzDay = day; g_kzH = H5(i); g_kzL = L5(i); g_kzHI = i; g_kzLI = i; }
+      else
+        {
+         if(H5(i) > g_kzH) { g_kzH = H5(i); g_kzHI = i; }
+         if(L5(i) < g_kzL) { g_kzL = L5(i); g_kzLI = i; }
+        }
+      g_kzLast = T5(i);
+      if(mins + 5 >= KZB[w]) KzFinalize();
+     }
+   // swing check of the waiting extremes
+   datetime now = T5(i) + 300;
+   int n5 = InpSessionPiv;
+   for(int k = ArraySize(g_pk) - 1; k >= 0; k--)
+     {
+      bool drop = now > g_pk[k].ex, ok = false;
+      if(!drop && InpKZSwing == KS_1H)
+        {
+         if(IsSwingPrice(g_pk[k].px, g_pk[k].hi)) { ok = true; drop = true; }
+        }
+      else if(!drop && InpKZSwing == KS_5M && i >= g_pk[k].idx + n5)
+        {
+         int e = g_pk[k].idx;
+         ok = e - n5 >= g5base;
+         for(int m = 1; ok && m <= n5; m++)
+           {
+            if(g_pk[k].hi) { if(H5(e - m) >= H5(e) || H5(e + m) > H5(e)) ok = false; }
+            else           { if(L5(e - m) <= L5(e) || L5(e + m) < L5(e)) ok = false; }
+           }
+         drop = true;
+        }
+      if(ok) AddLevel(12, g_pk[k].hi, g_pk[k].px, MathMax(g_pk[k].end, now), g_pk[k].ex);
+      if(drop)
+        {
+         int n = ArraySize(g_pk);
+         for(int m = k; m < n - 1; m++) g_pk[m] = g_pk[m + 1];
+         ArrayResize(g_pk, n - 1);
+        }
+     }
   }
 
 void FinalizeMacro()
