@@ -63,6 +63,8 @@ i_kzLo = input.bool(true, "Killzone London open 02:00-05:00", group=gT)
 i_kzNy = input.bool(true, "Killzone New York AM 07:00-10:00", group=gT)
 i_kzLc = input.bool(false, "Killzone London close 10:00-12:00", group=gT)
 i_kzPm = input.bool(true, "Killzone New York PM 13:30-16:00", group=gT)
+i_kzNa = input.bool(false, "Killzone New York AM 09:30-11:00", group=gT)
+i_kzLu = input.bool(false, "Killzone New York lunch 12:00-13:00", group=gT)
 g5 = "Target / risk"
 i_tgtR  = input.float(3.0, "Target (R)", minval=0.1, step=0.1, group=g5)
 i_be    = input.bool(true, "Move stop to breakeven", inline="be", group=g5)
@@ -99,7 +101,7 @@ sbMode = i_tMode == "Silver Bullet"
 f_nyM(int t) => hour(t, "America/New_York") * 60 + minute(t, "America/New_York")
 f_inKZ(int t) =>
     int m = f_nyM(t)
-    (i_kzAs and m >= 1200) or (i_kzLo and m >= 120 and m < 300) or (i_kzNy and m >= 420 and m < 600) or (i_kzLc and m >= 600 and m < 720) or (i_kzPm and m >= 810 and m < 960)
+    (i_kzAs and m >= 1200) or (i_kzLo and m >= 120 and m < 300) or (i_kzNy and m >= 420 and m < 600) or (i_kzLc and m >= 600 and m < 720) or (i_kzPm and m >= 810 and m < 960) or (i_kzNa and m >= 570 and m < 660) or (i_kzLu and m >= 720 and m < 780)
 f_inMacro(int t) =>
     int m = f_nyM(t)
     bool r = false
@@ -115,7 +117,7 @@ f_fillGate(int t) => sbMode ? f_inSB(t) : (not i_kzEntry or f_inKZ(t)) and (i_mc
 // Silver Bullet: the setup (reversal candle) must be inside a window
 f_setupGate(int t) => not sbMode or f_inSB(t)
 f_tTx() =>
-    string z = (i_kzAs ? "Asia " : "") + (i_kzLo ? "London " : "") + (i_kzNy ? "NY-AM " : "") + (i_kzLc ? "LC " : "") + (i_kzPm ? "NY-PM " : "")
+    string z = (i_kzAs ? "Asia " : "") + (i_kzLo ? "London " : "") + (i_kzNy ? "NY-AM " : "") + (i_kzLc ? "LC " : "") + (i_kzPm ? "NY-PM " : "") + (i_kzNa ? "NY-AM2 " : "") + (i_kzLu ? "NY-LU " : "")
     sbMode ? "Silver Bullet 03-04 / 10-11 / 14-15 NY" : z + "| " + (i_kzEntry ? "entry" : "") + (i_kzSweep ? (i_kzEntry ? " + sweep" : "sweep") : "") + " in KZ | macro: " + i_mcTime
 // may a sweep confirmed on the candle that opened at t start a setup? (rules 2 and 3; Silver Bullet: any time)
 f_sweepGate(int t) => sbMode ? true : not i_kzSweep or f_inKZ(t) or f_inKZ(t + 30 * 60000)
