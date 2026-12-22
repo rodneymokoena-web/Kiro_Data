@@ -139,6 +139,16 @@ def split_markets(lines: list[str]) -> list[str]:
     return out
 
 
+MSS_TEXT = (                                   # MSS model: the break is the post-sweep MSS, so BOS wording becomes MSS
+    ('(sw.bI == sw.origin ? "BOS" : "MSS")', '"MSS"'), ('sw.bI == sw.origin ? "BOS" : "MSS"', '"MSS"'),
+    ("(leg-origin BOS or post-sweep MSS, close or wick)", "(post-sweep MSS, close or wick)"),
+    ("below the leg-origin low / post-sweep MSS low", "below the post-sweep MSS low"),
+    ("(leg origin or MSS low)", "(MSS low)"), ("BOS / MSS", "MSS"), ("BOS/MSS", "MSS"),
+    ("breaks of structure", "MSS breaks"), ("5m break of structure", "5m MSS"), ("Break of structure", "MSS"),
+    ("break of structure", "MSS"), ("BOS", "MSS"), ("a MSS", "an MSS"), ("A MSS", "An MSS"),
+)
+
+
 def build(kind: str, model: str) -> str:
     out, skip, depth = [], False, 0
     MODELS = set("WNEKZM")
@@ -176,6 +186,9 @@ def build(kind: str, model: str) -> str:
     else:
         out = [ln for ln in out if ln.strip() != "//#MARKET"]
     text = "\n".join(out) + "\n"
+    if model == "M":
+        for a, c in MSS_TEXT:
+            text = text.replace(a, c)
     title, label = TITLES[(kind, model)]
     text = text.replace(OLD_TITLE[kind], title)
     return text.replace("//  Generated from pine/core.pine by pine/build.py",

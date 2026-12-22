@@ -5,7 +5,7 @@
 //  2 the 5m sweep must happen inside an enabled killzone (a sweep outside still uses the level up and sets the bias)
 //  3 macro timing: macro highs/lows are NOT liquidity; the sweep (or the entry) must be inside an ICT macro window
 //  4 Silver Bullet mode (instead of 1-3): the reversal and the fill must be inside 03:00-04:00, 10:00-11:00 or 14:00-15:00
-//    and the entry is the FIRST 5m FVG / volume imbalance after the break of structure
+//    and the entry is the FIRST 5m FVG / volume imbalance after the MSS
 //  Everything else = the intraday model. Generated from pine/core.pine by pine/build.py.
 // =====================================================================================================
 indicator("ICT Intraday Killzones MSS - break = post-sweep 5m MSS only (5m)", shorttitle="ICT Intraday KZ MSS", overlay=true, max_boxes_count=500, max_lines_count=500, max_labels_count=500, max_bars_back=3000)
@@ -26,8 +26,8 @@ gN = "Rule 1 - intraday liquidity"
 
 gR = "Intraday rules 2-7 (5m chart)"
 i_mssBos = true                  // MSS model: the break is always the post-sweep 5m MSS
-i_bosAlert = input.bool(true, "Intraday: alert on every 5m BOS / MSS", group="Display", tooltip="Fires an alert() when a 5m break of structure (leg-origin BOS or post-sweep MSS, close or wick) happens after a swept Rule 1 level, before the full setup is complete. With the bias filter on, only breaks in the bias direction alert. Create the alert with 'Any alert() function call' (indicator or strategy), or pick 'Intraday bullish / bearish / any BOS' (indicator).")
-i_bosLim = input.bool(true, "Intraday: limit order alert on the first 5m FVG / VI after a BOS", group="Display", tooltip="After every 5m BOS / MSS (bias direction when the bias filter is on): the first 5m FVG or volume imbalance in the break direction that completes after the breaking candle is drawn (magenta box) and an alert gives a limit at its near edge (bottom for a short), SL = 5m breaker high / low, TP = Target (R). Never skipped: if the breaker is not beyond the limit, the stop is the high (short) / low (long) of the zone's first candle. This alert is separate from the model's own entry.")
+i_bosAlert = input.bool(true, "Intraday: alert on every 5m MSS", group="Display", tooltip="Fires an alert() when a 5m MSS (post-sweep MSS, close or wick) happens after a swept Rule 1 level, before the full setup is complete. With the bias filter on, only breaks in the bias direction alert. Create the alert with 'Any alert() function call' (indicator or strategy), or pick 'Intraday bullish / bearish / any MSS' (indicator).")
+i_bosLim = input.bool(true, "Intraday: limit order alert on the first 5m FVG / VI after an MSS", group="Display", tooltip="After every 5m MSS (bias direction when the bias filter is on): the first 5m FVG or volume imbalance in the break direction that completes after the breaking candle is drawn (magenta box) and an alert gives a limit at its near edge (bottom for a short), SL = 5m breaker high / low, TP = Target (R). Never skipped: if the breaker is not beyond the limit, the stop is the high (short) / low (long) of the zone's first candle. This alert is separate from the model's own entry.")
 BS_SW = "Swing sweeps (D/W/M/4H/1H)"
 BS_DW = "Last D/W swing sweep only"
 BS_DAILY = "Daily candle direction"
@@ -60,11 +60,11 @@ i_liq1h_nq = input.bool(true, "Intraday: 1H swings (same size as the 4H swings) 
 i_fvgLiqD_nq = input.bool(false, "Intraday: fresh D FVG far edges as liquidity", group="NASDAQ - " + gN, tooltip="Intraday model only: the far edge of every fresh daily FVG (bearish FVG top = buy-side, bullish FVG bottom = sell-side) is swept liquidity while no daily candle has traded into the gap; the day that first enters it can still sweep it. Labelled D FVG H / L. Does not set the bias.")
 i_fvgLiq1h_nq = input.bool(true, "Intraday: fresh 1H FVG far edges as liquidity", group="NASDAQ - " + gN, tooltip="Intraday model only: the far edge of every fresh 1H FVG (price has not traded into the gap) is swept liquidity, judged on 4H wicks. A 1H FVG stays sweepable for the 4H candles that open before price first enters it.")
 i_ifvgLB_nq = input.int(12, "Intraday: IFVG lookback (5m candles before the sweep)", minval=3, group="NASDAQ - " + gR, tooltip="The 5m FVG to invert = the intact bullish (short) 5m FVG nearest below the sweep, completed in this many 5m candles before the sweep.")
-i_rev5_nq = input.int(12, "Intraday: max 5m candles from the sweep to the reversal (N)", minval=1, group="NASDAQ - " + gR, tooltip="The 5m IFVG and the 5m break of structure must both happen within this many 5m candles of the sweep.")
+i_rev5_nq = input.int(12, "Intraday: max 5m candles from the sweep to the reversal (N)", minval=1, group="NASDAQ - " + gR, tooltip="The 5m IFVG and the 5m MSS must both happen within this many 5m candles of the sweep.")
 i_fvgAft_nq = input.int(4, "Entry FVG / volume imbalance may complete N candles after the reversal", minval=0, group="NASDAQ - " + gR)
 i_fill5_nq = input.int(180, "Intraday: entry order valid (minutes after the reversal)", minval=5, group="NASDAQ - " + gR)
 i_ifvg15_nq = input.bool(true, "Intraday: IFVG may also be a 15m FVG", group="NASDAQ - " + gR, tooltip="The FVG to invert = the intact bullish (short) 5m OR 15m FVG nearest below the sweep (15m candles built from the 5m chart).")
-i_bosWick_nq = input.bool(true, "Intraday: break may be a body close OR a wick", group="NASDAQ - " + gR, tooltip="On: a 5m candle whose body closes OR whose wick trades below the leg-origin low / post-sweep MSS low (short; long mirrored) counts as the break. Off: a 5m body close is required.")
+i_bosWick_nq = input.bool(true, "Intraday: break may be a body close OR a wick", group="NASDAQ - " + gR, tooltip="On: a 5m candle whose body closes OR whose wick trades below the post-sweep MSS low (short; long mirrored) counts as the break. Off: a 5m body close is required.")
 i_biasSrc_nq = input.string(BS_DAILY, "Intraday: bias source", options=[BS_SW, BS_DW, BS_DAILY], group="NASDAQ - " + gR, tooltip="Which event sets the bias (only used when 'only trade in the direction of the bias' is on). Swing sweeps: the last sweep of a D / W / M / 4H / 1H swing level. Last D/W swing sweep only (default in the killzone scripts): the same, but only daily and weekly swing sweeps count (a swing high swept = bearish). Daily candle direction: the last COMPLETED daily candle: close above open = bullish, below = bearish (a doji keeps the previous bias); the daily candle is the chart's own D candle.")
 i_bias5_nq = input.bool(false, "Intraday: only trade in the direction of the bias", group="NASDAQ - " + gR, tooltip="Bias = the most recent sweep of a Rule 1 SWING level (D / W / M / 4H / 1H swings, same 5m sweep rule): a swing high swept = bearish (shorts only), a swing low swept = bullish (longs only). Session levels and FVG edges do not change the bias.")
 i_onePer_nq = input.bool(false, "Intraday: one trade per entry price", group="NASDAQ - " + gR, tooltip="When several setups point at the same entry (same direction, entry FVG / VI and fill price), only the first one is traded.")
@@ -110,11 +110,11 @@ i_liq1h_au = input.bool(false, "Intraday: 1H swings (same size as the 4H swings)
 i_fvgLiqD_au = input.bool(true, "Intraday: fresh D FVG far edges as liquidity", group="GOLD - " + gN, tooltip="Intraday model only: the far edge of every fresh daily FVG (bearish FVG top = buy-side, bullish FVG bottom = sell-side) is swept liquidity while no daily candle has traded into the gap; the day that first enters it can still sweep it. Labelled D FVG H / L. Does not set the bias.")
 i_fvgLiq1h_au = input.bool(true, "Intraday: fresh 1H FVG far edges as liquidity", group="GOLD - " + gN, tooltip="Intraday model only: the far edge of every fresh 1H FVG (price has not traded into the gap) is swept liquidity, judged on 4H wicks. A 1H FVG stays sweepable for the 4H candles that open before price first enters it.")
 i_ifvgLB_au = input.int(48, "Intraday: IFVG lookback (5m candles before the sweep)", minval=3, group="GOLD - " + gR, tooltip="The 5m FVG to invert = the intact bullish (short) 5m FVG nearest below the sweep, completed in this many 5m candles before the sweep.")
-i_rev5_au = input.int(48, "Intraday: max 5m candles from the sweep to the reversal (N)", minval=1, group="GOLD - " + gR, tooltip="The 5m IFVG and the 5m break of structure must both happen within this many 5m candles of the sweep.")
+i_rev5_au = input.int(48, "Intraday: max 5m candles from the sweep to the reversal (N)", minval=1, group="GOLD - " + gR, tooltip="The 5m IFVG and the 5m MSS must both happen within this many 5m candles of the sweep.")
 i_fvgAft_au = input.int(4, "Entry FVG / volume imbalance may complete N candles after the reversal", minval=0, group="GOLD - " + gR)
 i_fill5_au = input.int(180, "Intraday: entry order valid (minutes after the reversal)", minval=5, group="GOLD - " + gR)
 i_ifvg15_au = input.bool(true, "Intraday: IFVG may also be a 15m FVG", group="GOLD - " + gR, tooltip="The FVG to invert = the intact bullish (short) 5m OR 15m FVG nearest below the sweep (15m candles built from the 5m chart).")
-i_bosWick_au = input.bool(false, "Intraday: break may be a body close OR a wick", group="GOLD - " + gR, tooltip="On: a 5m candle whose body closes OR whose wick trades below the leg-origin low / post-sweep MSS low (short; long mirrored) counts as the break. Off: a 5m body close is required.")
+i_bosWick_au = input.bool(false, "Intraday: break may be a body close OR a wick", group="GOLD - " + gR, tooltip="On: a 5m candle whose body closes OR whose wick trades below the post-sweep MSS low (short; long mirrored) counts as the break. Off: a 5m body close is required.")
 i_biasSrc_au = input.string(BS_SW, "Intraday: bias source", options=[BS_SW, BS_DW, BS_DAILY], group="GOLD - " + gR, tooltip="Which event sets the bias (only used when 'only trade in the direction of the bias' is on). Swing sweeps: the last sweep of a D / W / M / 4H / 1H swing level. Last D/W swing sweep only (default in the killzone scripts): the same, but only daily and weekly swing sweeps count (a swing high swept = bearish). Daily candle direction: the last COMPLETED daily candle: close above open = bullish, below = bearish (a doji keeps the previous bias); the daily candle is the chart's own D candle.")
 i_bias5_au = input.bool(true, "Intraday: only trade in the direction of the bias", group="GOLD - " + gR, tooltip="Bias = the most recent sweep of a Rule 1 SWING level (D / W / M / 4H / 1H swings, same 5m sweep rule): a swing high swept = bearish (shorts only), a swing low swept = bullish (longs only). Session levels and FVG edges do not change the bias.")
 i_onePer_au = input.bool(true, "Intraday: one trade per entry price", group="GOLD - " + gR, tooltip="When several setups point at the same entry (same direction, entry FVG / VI and fill price), only the first one is traded.")
@@ -197,7 +197,7 @@ i_cost = isAu ? i_cost_au : i_cost_nq
 partPct = i_partPct
 
 g6 = "Display"
-i_show1 = input.bool(true, "5m IFVG + BOS signals", group=g6)
+i_show1 = input.bool(true, "5m IFVG + MSS signals", group=g6)
 i_showE = input.bool(true, "Entries and trades", group=g6)
 i_showPrev = input.bool(true, "Intraday: show every 5m FVG / VI of the drop before the entry (kept on the chart)", group=g6, tooltip="All 5m FVGs and volume imbalances formed in the move from the sweep extreme to the entry are drawn as grey dotted boxes with their prices and never deleted by the script. The chosen entry stays orange. TradingView keeps at most 500 boxes per script - the oldest are dropped by TradingView beyond that.")
 i_table = input.bool(true, "Stats table", group=g6)
@@ -277,10 +277,10 @@ type Sweep5                 // intraday: a Rule 1 level swept on 5m (snapshot ru
     bool   inv = false // closed beyond the FVG (5m IFVG)
     int    ex = -1     // running sweep extreme (chart index)
     int    msI = -1    // last confirmed 5m swing low (short) formed after the extreme (post-sweep MSS level)
-    int    bI = -1     // chart index of the low that was broken (leg origin or MSS low)
+    int    bI = -1     // chart index of the low that was broken (MSS low)
     int    bP = -1     // killzone model: chart index of the candle that broke structure
 
-type BosW                   // intraday: a 5m BOS / MSS waiting for the first 5m FVG / volume imbalance after it (limit order alert)
+type BosW                   // intraday: a 5m MSS waiting for the first 5m FVG / volume imbalance after it (limit order alert)
     bool   sh
     int    bP          // chart index of the candle that broke structure
     float  stop        // 5m breaker high (short) / low (long)
@@ -579,7 +579,7 @@ var array<Sig>   SG = array.new<Sig>()
 var array<int>    biasA = array.from(0)    // intraday bias (an array so functions can update it): -1 bearish, +1 bullish, 0 none
 var array<string> biasS = array.from("-")
 var array<Sweep5> SW5 = array.new<Sweep5>()   // intraday 5m chain sweeps
-var array<BosW> BW = array.new<BosW>()       // intraday: breaks of structure waiting for their first 5m FVG / VI
+var array<BosW> BW = array.new<BosW>()       // intraday: MSS breaks waiting for their first 5m FVG / VI
 var array<int>    k5  = array.new_int()       // 5m FVGs that already produced a 5m-chain signal
 var array<float> l4HP = array.new_float()     // intraday: unbroken 4H swing highs (price / confirmation time)
 var array<int>   l4HT = array.new_int()
@@ -759,9 +759,9 @@ bool evShortOrder = false
 bool evLongFill   = false     // an entry order filled this bar
 bool evShortFill  = false
 bool evClosed     = false     // a trade closed this bar (target / stop / breakeven / trail)
-bool evBosLong  = false  // intraday: a bullish 5m BOS / MSS after a Rule 1 sweep this bar
+bool evBosLong  = false  // intraday: a bullish 5m MSS after a Rule 1 sweep this bar
 bool evBosShort = false
-bool evBosLimLong  = false  // intraday: limit order on the first 5m FVG / VI after a BOS
+bool evBosLimLong  = false  // intraday: limit order on the first 5m FVG / VI after an MSS
 bool evBosLimShort = false
 
 // ───────────────────────────────────────────────────────────────────────────── 0. chart candle
@@ -1230,7 +1230,7 @@ if sw5 and isM5 and symOK and p >= BC.base + 2
         f_scan5(lMHP, lMHT, true, "MACRO", p)
         f_scan5(lMLP, lMLT, false, "MACRO", p)
 
-// ───────────────────────────────────────────────────────────────────────────── 2c. intraday (snapshot rules): 5m IFVG + 5m break of structure
+// ───────────────────────────────────────────────────────────────────────────── 2c. intraday (snapshot rules): 5m IFVG + 5m MSS
 if sw5 and isM5 and symOK and SW5.size() > 0
     for k = SW5.size() - 1 to 0
         Sweep5 sw = SW5.get(k)
@@ -1301,10 +1301,10 @@ if sw5 and isM5 and symOK and SW5.size() > 0
                     if sh ? bx < BC.L(sw.msI) : bx > BC.H(sw.msI)
                         sw.bI := sw.msI
                         sw.bP := p
-                // BOS alert: the break of structure after a Rule 1 sweep (in the bias direction when the bias filter is on)
+                // MSS alert: the MSS after a Rule 1 sweep (in the bias direction when the bias filter is on)
                 if sw.bI >= 0 and i_bosAlert and (not i_bias5 or (sh ? biasA.get(0) == -1 : biasA.get(0) == 1))
                     float bLv = sh ? BC.L(sw.bI) : BC.H(sw.bI)
-                    string bKind = (sw.bI == sw.origin ? "BOS" : "MSS") + ((sh ? close < bLv : close > bLv) ? " (close)" : " (wick)")
+                    string bKind = "MSS" + ((sh ? close < bLv : close > bLv) ? " (close)" : " (wick)")
                     if sh
                         evBosShort := true
                     else
@@ -1317,7 +1317,7 @@ if sw5 and isM5 and symOK and SW5.size() > 0
                         if sh ? BC.C(m) < BC.O(m) : BC.C(m) > BC.O(m)
                             wOb := m
                             break
-                    string wTx = (sw.bI == sw.origin ? "BOS" : "MSS") + " @ " + str.tostring(sh ? BC.L(sw.bI) : BC.H(sw.bI), format.mintick) + " after " + sw.tf + (sh ? "H " : "L ") + str.tostring(sw.price, format.mintick) + " sweep"
+                    string wTx = "MSS" + " @ " + str.tostring(sh ? BC.L(sw.bI) : BC.H(sw.bI), format.mintick) + " after " + sw.tf + (sh ? "H " : "L ") + str.tostring(sw.price, format.mintick) + " sweep"
                     float wSt = na                                           // no breaker found -> the zone-candle stop is used
                     if wOb >= 0
                         wSt := sh ? BC.H(wOb) : BC.L(wOb)
@@ -1335,7 +1335,7 @@ if sw5 and isM5 and symOK and SW5.size() > 0
                 if obI >= 0
                     sw.obX := sh ? BC.H(obI) : BC.L(obI)
                 float blv = sh ? BC.L(sw.bI) : BC.H(sw.bI)
-                string bTx = sw.bI == sw.origin ? "BOS" : "MSS"
+                string bTx = "MSS"
                 [dOk, dN, dAtr] = BC.disp(p, sh)
                 bool single = (sh ? open - close : close - open) >= i_dAtr * BC.atr(p)
                 bool biasOk = not i_bias5 or (sh ? biasA.get(0) == -1 : biasA.get(0) == 1)
@@ -1364,8 +1364,8 @@ if sw5 and isM5 and symOK and SW5.size() > 0
                         label.new(BC.TC(p), blv, "5m " + bTx, xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.black, 100), textcolor=color.purple, size=size.tiny)
                     alert(syminfo.ticker + " " + sw.fTf + " IFVG + " + bTx + " " + (sh ? "SHORT" : "LONG") + " signal: " + info5, alert.freq_once_per_bar_close)
 
-// ───────────────────────────────────────────────────────────────────────────── 2d. intraday: limit order alert on the first 5m FVG / VI after a BOS
-// For every 5m BOS / MSS (bias direction when the bias filter is on): the first bearish (short) 5m FVG or volume imbalance that
+// ───────────────────────────────────────────────────────────────────────────── 2d. intraday: limit order alert on the first 5m FVG / VI after an MSS
+// For every 5m MSS (bias direction when the bias filter is on): the first bearish (short) 5m FVG or volume imbalance that
 // completes AFTER the breaking candle -> limit at its near edge (bottom for a short), stop = 5m breaker high, target = Target (R).
 // An FVG is preferred over a VI completing on the same candle. Watched for the reversal window (i_rev5 candles).
 if isM5 and symOK and BW.size() > 0
@@ -1402,8 +1402,8 @@ if isM5 and symOK and BW.size() > 0
                 float tpL = w.sh ? lim - i_tgtR * rk : lim + i_tgtR * rk
                 if i_showE
                     int z0 = BC.T(z1)
-                    box.new(z0, z.top, BC.TC(p) + i_fill5 * 60000, z.bot, xloc=xloc.bar_time, border_color=color.fuchsia, border_width=2, bgcolor=color.new(color.fuchsia, 85), text="1st 5m " + zTx + " after BOS" + (noPx ? "" : " " + str.tostring(z.bot, format.mintick) + "-" + str.tostring(z.top, format.mintick)), text_size=size.tiny, text_color=color.fuchsia, text_halign=text.align_left, text_valign=text.align_top)
-                // every first FVG / VI after a BOS gets an order alert (never skipped)
+                    box.new(z0, z.top, BC.TC(p) + i_fill5 * 60000, z.bot, xloc=xloc.bar_time, border_color=color.fuchsia, border_width=2, bgcolor=color.new(color.fuchsia, 85), text="1st 5m " + zTx + " after MSS" + (noPx ? "" : " " + str.tostring(z.bot, format.mintick) + "-" + str.tostring(z.top, format.mintick)), text_size=size.tiny, text_color=color.fuchsia, text_halign=text.align_left, text_valign=text.align_top)
+                // every first FVG / VI after an MSS gets an order alert (never skipped)
                 if w.sh
                     evBosLimShort := true
                 else
@@ -1731,11 +1731,11 @@ alertcondition(evShortOrder, "Short entry order placed", "{{ticker}} SHORT entry
 alertcondition(evLongFill,   "Long entry filled",        "{{ticker}} LONG entry FILLED")
 alertcondition(evShortFill,  "Short entry filled",       "{{ticker}} SHORT entry FILLED")
 alertcondition(evLongFill or evShortFill, "Any entry filled", "{{ticker}} entry FILLED")
-alertcondition(evBosLong,  "Intraday bullish BOS", "{{ticker}} 5m BULLISH BOS / MSS after a Rule 1 low sweep")
-alertcondition(evBosShort, "Intraday bearish BOS", "{{ticker}} 5m BEARISH BOS / MSS after a Rule 1 high sweep")
-alertcondition(evBosLong or evBosShort, "Intraday any BOS", "{{ticker}} 5m BOS / MSS after a Rule 1 sweep")
-alertcondition(evBosLimLong,  "Intraday BUY LIMIT (1st 5m FVG/VI after BOS)",  "{{ticker}} BUY LIMIT at the first 5m FVG / VI after a bullish BOS - see chart")
-alertcondition(evBosLimShort, "Intraday SELL LIMIT (1st 5m FVG/VI after BOS)", "{{ticker}} SELL LIMIT at the first 5m FVG / VI after a bearish BOS - see chart")
-alertcondition(evLongOrder or evShortOrder or evBosLimLong or evBosLimShort, "Intraday ANY limit order placed", "{{ticker}} limit order placed (model entry or 1st 5m FVG / VI after a BOS) - see chart")
+alertcondition(evBosLong,  "Intraday bullish MSS", "{{ticker}} 5m BULLISH MSS after a Rule 1 low sweep")
+alertcondition(evBosShort, "Intraday bearish MSS", "{{ticker}} 5m BEARISH MSS after a Rule 1 high sweep")
+alertcondition(evBosLong or evBosShort, "Intraday any MSS", "{{ticker}} 5m MSS after a Rule 1 sweep")
+alertcondition(evBosLimLong,  "Intraday BUY LIMIT (1st 5m FVG/VI after MSS)",  "{{ticker}} BUY LIMIT at the first 5m FVG / VI after a bullish MSS - see chart")
+alertcondition(evBosLimShort, "Intraday SELL LIMIT (1st 5m FVG/VI after MSS)", "{{ticker}} SELL LIMIT at the first 5m FVG / VI after a bearish MSS - see chart")
+alertcondition(evLongOrder or evShortOrder or evBosLimLong or evBosLimShort, "Intraday ANY limit order placed", "{{ticker}} limit order placed (model entry or 1st 5m FVG / VI after an MSS) - see chart")
 alertcondition(evClosed,     "Trade closed",             "{{ticker}} trade closed (target / stop / breakeven / trail)")
 bgcolor(i_kzShade and tfOK and f_fillGate(time) ? color.new(color.yellow, 93) : na, title="Entry window")
