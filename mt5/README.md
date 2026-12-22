@@ -291,3 +291,24 @@ Short described; long is the mirror image. Times are New York. Where two values 
 - One trade per direction and entry price: off / on.
 
 **Backtest with these settings** (`backtest/run_report.py`, 2021-04 to 2026-10, $10,000, 1% risk, compounded): NASDAQ -38R (Pepperstone) / -3R (GOAT); GOLD -227R / -157R. 2024-2026 alone: NASDAQ +4R / +11R, GOLD -8R / +20R. No reliable edge. The Python model differs slightly from the scripts (session levels use any 1H+ swing; leg-origin swing size stays 2).
+
+## MSS version of the intraday killzone model (`ict_intraday_kz_mss_*`, `ICT_Intraday_KZ_MSS_EA`)
+
+Same rules, inputs and NASDAQ / GOLD defaults as the intraday KZ model, with one change: wherever the rules use the break of structure (BOS), this version uses the **post-sweep 5m MSS** only.
+
+- **BOS (original model):** a 5m candle breaks the leg-origin low (the lowest low between the previous 5m swing high and the sweep extreme), or the post-sweep MSS low.
+- **MSS (this version):** a 5m candle breaks the last confirmed 5m swing low formed after the sweep extreme (short; long mirrored). It resets when the sweep makes a new extreme. The leg-origin low is not used and not required.
+- The MSS swing size is the input "MSS swing size (candles each side)" (default 1 in both sets). The original model's MSS swing is fixed at 2 candles each side.
+- Close or wick (`break may be a body close OR a wick`), the reversal window, displacement, the breaker stop (the last bearish candle at or before the broken low), the entry FVG / VI and all management are unchanged.
+- The EA uses magic 770401, comments `ICTm` and global variables `ICTINMS_`, so it can run next to the other EAs. Input: `NQ_MssSwing` / `AU_MssSwing`.
+
+Backtest, 2021-04 to 2026-10, $10,000, 1% risk, report costs (`backtest/run_report.py`, variants `bos2` / `mss1` / `mss2`; BOS model with MSS swing 2 as in the scripts, MSS-only with swing 1 and 2):
+
+| Market, broker | BOS model (trades, total R, end $) | MSS size 1 | MSS size 2 |
+|---|---|---|---|
+| NASDAQ Pepperstone | 262, -55.1R, $5,325 | 145, -38.5R, $6,516 | 90, -42.3R, $6,474 |
+| NASDAQ GOAT | 236, -61.5R, $5,066 | 124, -50.0R, $5,823 | 77, -39.2R, $6,698 |
+| GOLD Pepperstone | 1165, -238.7R, $531 | 1071, -283.1R, $531 | 995, -231.5R, $839 |
+| GOLD GOAT | 1160, -188.4R, $827 | 1065, -240.1R, $730 | 986, -227.3R, $915 |
+
+All versions lose over the full period. 2024 onward only: NASDAQ MSS size 1 is +12.2R (Pepperstone) and +0.1R (GOAT) against -8.4R / -24.6R for the BOS model; GOLD stays negative with MSS-only except the BOS model on GOAT (+1.4R).
