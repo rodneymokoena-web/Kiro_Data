@@ -99,7 +99,8 @@ BIAS_TFS = ("D", "W", "M", "4H", "1H")                     # Rule 1 swing levels
 BIAS_MODE = os.environ.get("BIAS_MODE", "dw" if os.environ.get("KZ", "0") == "1" else "swing")           # swing = last D/W/M/4H/1H swing sweep | daily = last completed daily candle's
                                                            # direction | dw = last D / W swing sweep only (daily / weekly swing levels)
 IFVG_15M = os.environ.get("IFVG_15M", "1") == "1"         # the IFVG may be a 5m OR a 15m FVG
-MSS_BOS = os.environ.get("MSS_BOS", "1") == "1"           # the break may also be a post-sweep 5m MSS (close below the last 5m swing low after the extreme)
+BREAK_MODE = os.environ.get("BREAK_MODE", "bos")             # bos = break of the leg-origin low OR the post-sweep MSS low (default) | mss = the post-sweep 5m MSS low only
+MSS_BOS = os.environ.get("MSS_BOS", "1") == "1" or BREAK_MODE == "mss"           # the break may also be a post-sweep 5m MSS (close below the last 5m swing low after the extreme)
 MIN_STOP = float(os.environ.get("MIN_STOP_PTS", "0"))     # removed (0 = no minimum stop); kept only for experiments
 ONE_PER_ENTRY = os.environ.get("ONE_PER_ENTRY", "1") == "1"   # one trade per direction + entry zone/price (first signal wins)
 BOS_WICK = os.environ.get("BOS_WICK", "1") == "1"         # the break may be a body close OR a wick through the level (0 = close only)
@@ -439,10 +440,13 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
                 if (short and h[i] == w.max()) or (not short and l[i] == w.min()):
                     ph = i
                     break
-            if ph < 0:
+            if ph < 0 and BREAK_MODE != "mss":
                 continue
-            seg = l[ph:ext0 + 1] if short else h[ph:ext0 + 1]
-            origin = ph + int(np.argmin(seg) if short else np.argmax(seg))
+            if BREAK_MODE == "mss":                          # MSS model: no leg-origin break, so no leg origin
+                origin = -1
+            else:
+                seg = l[ph:ext0 + 1] if short else h[ph:ext0 + 1]
+                origin = ph + int(np.argmin(seg) if short else np.argmax(seg))
             # rule 3: bullish FVG of the leg, formed into the sweep, intact at the sweep
             want = "bull" if short else "bear"
             cand = fvi[(fvi["dir"] == want) & (fvi["idx"] < s) & (fvi["idx"] >= s - IFVG_LOOKBACK_5M)]
@@ -458,7 +462,7 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
             # rule 4: IFVG + break of structure within REVERSAL_5M candles, displacement at the completing candle.
             # Break = a close below the leg origin low, or (MSS_BOS) below the last confirmed 5m swing low formed after the
             # running sweep extreme (a post-sweep market structure shift).
-            olow = l[origin] if short else h[origin]
+            olow = (l[origin] if short else h[origin]) if origin >= 0 else np.nan
             inv = False
             brk = -1                                                   # index of the low that was broken (origin or MSS low)
             j = -1
@@ -477,7 +481,7 @@ def build_trades(h1: pd.DataFrame, m5: pd.DataFrame, symbol: str = "US100") -> p
                 inv = inv or ((c[t] < f.bottom) if short else (c[t] > f.top))
                 if brk < 0:
                     bx = (l[t] if short else h[t]) if BOS_WICK else c[t]   # BOS_WICK: a wick through is enough
-                    if (bx < olow) if short else (bx > olow):
+                    if origin >= 0 and ((bx < olow) if short else (bx > olow)):
                         brk, bp = origin, t
                     elif msI >= 0 and ((bx < l[msI]) if short else (bx > h[msI])):
                         brk, bp = msI, t

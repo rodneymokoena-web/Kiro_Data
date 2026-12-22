@@ -39,7 +39,7 @@
 //  4 Silver Bullet mode (instead of 1-3): entries fill only in 03:00-04:00, 10:00-11:00, 14:00-15:00
 //  Use a 5m chart (fills are timed on the chart candles). Generated from pine/core.pine by pine/build.py.
 //@}
-//@{K
+//@{KM
 //  ICT INTRADAY KILLZONE model (5m chart, NASDAQ / GOLD settings) - the intraday model plus ICT time filters (New York time):
 //  1 entries fill only inside the enabled killzones (Asia 20-24, London 02-05, NY AM 07-10, London close 10-12, NY PM 13:30-16)
 //  2 the 5m sweep must happen inside an enabled killzone (a sweep outside still uses the level up and sets the bias)
@@ -114,7 +114,8 @@ i_liq4   = input.int(10, "4H swing size (candles each side): 10 = major swings, 
 //#N i_fvgAft  = input.int(2, "Entry FVG / volume imbalance may complete N candles after the reversal", minval=0, group=gR)
 //#N i_fill5 = input.int(60, "Intraday: entry order valid (minutes after the reversal)", minval=5, group=gR)
 //#N i_ifvg15 = input.bool(true, "Intraday: IFVG may also be a 15m FVG", group=gR, tooltip="The FVG to invert = the intact bullish (short) 5m OR 15m FVG nearest below the sweep (15m candles built from the 5m chart).")
-//#N i_mssBos = input.bool(true, "Intraday: break may also be a post-sweep 5m MSS", group=gR, tooltip="Break of structure = a 5m close (or wick, see the next option) below the leg-origin low, OR below the last 5m swing low (2 each side) formed after the sweep extreme. The breaker (stop) is the last bearish 5m candle at or before the low that was broken.")
+//@NEK i_mssBos = input.bool(true, "Intraday: break may also be a post-sweep 5m MSS", group=gR, tooltip="Break of structure = a 5m close (or wick, see the next option) below the leg-origin low, OR below the last 5m swing low (2 each side) formed after the sweep extreme. The breaker (stop) is the last bearish 5m candle at or before the low that was broken.")
+//@M i_mssBos = true                  // MSS model: the break is always the post-sweep 5m MSS
 //#N i_bosWick = input.bool(true, "Intraday: break may be a body close OR a wick", group=gR, tooltip="On: a 5m candle whose body closes OR whose wick trades below the leg-origin low / post-sweep MSS low (short; long mirrored) counts as the break. Off: a 5m body close is required.")
 //#N i_bosAlert = input.bool(true, "Intraday: alert on every 5m BOS / MSS", group=gR, tooltip="Fires an alert() when a 5m break of structure (leg-origin BOS or post-sweep MSS, close or wick) happens after a swept Rule 1 level, before the full setup is complete. With the bias filter on, only breaks in the bias direction alert. Create the alert with 'Any alert() function call' (indicator or strategy), or pick 'Intraday bullish / bearish / any BOS' (indicator).")
 //#N i_bosLim = input.bool(true, "Intraday: limit order alert on the first 5m FVG / VI after a BOS", group=gR, tooltip="After every 5m BOS / MSS (bias direction when the bias filter is on): the first 5m FVG or volume imbalance in the break direction that completes after the breaking candle is drawn (magenta box) and an alert gives a limit at its near edge (bottom for a short), SL = 5m breaker high / low, TP = Target (R). Never skipped: if the breaker is not beyond the limit, the stop is the high (short) / low (long) of the zone's first candle. This alert is separate from the model's own entry.")
@@ -1549,7 +1550,8 @@ f_reg5(float lv, int ct, bool isHigh, string tf, int pc) =>
                 if isHigh ? BC.L(m) < BC.L(org5) : BC.H(m) > BC.H(org5)
                     org5 := m
 //@NE         if org5 >= 0
-//#K         if org5 >= 0 and f_sweepGate(BC.T(pc))
+//@K         if org5 >= 0 and f_sweepGate(BC.T(pc))
+//@M         if f_sweepGate(BC.T(pc))
             SW5.push(Sweep5.new(isHigh ? 1 : -1, pc, org5, lv, tf))
     while sweptP.size() > 400
         sweptP.shift()
@@ -1668,18 +1670,24 @@ if sw5 and isM5 and symOK and SW5.size() > 0
             if sh ? high > BC.H(sw.ex) : low < BC.L(sw.ex)
                 sw.ex := p
                 sw.msI := -1
-            int mi = p - 3                                               // a 5m swing (2 each side) confirmed by the previous candle
-            if i_mssBos and mi > sw.ex and mi - 2 >= BC.base
-                if sh ? BC.pivLoAt(mi, 2, false) : BC.pivHiAt(mi, 2, false)
-                    sw.msI := mi
+//@NEK             int mi = p - 3                                               // a 5m swing (2 each side) confirmed by the previous candle
+//@NEK             if i_mssBos and mi > sw.ex and mi - 2 >= BC.base
+//@NEK                 if sh ? BC.pivLoAt(mi, 2, false) : BC.pivHiAt(mi, 2, false)
+//@NEK                     sw.msI := mi
+//@M             int mi = p - 1 - i_mssPiv                                    // a 5m swing (MSS swing size each side) confirmed by the previous candle
+//@M             if mi > sw.ex and mi - i_mssPiv >= BC.base
+//@M                 if sh ? BC.pivLoAt(mi, i_mssPiv, false) : BC.pivHiAt(mi, i_mssPiv, false)
+//@M                     sw.msI := mi
             sw.inv := sw.inv or (sh ? close < sw.fBot : close > sw.fTop)
-            float olv = sh ? BC.L(sw.origin) : BC.H(sw.origin)
+//@NEK             float olv = sh ? BC.L(sw.origin) : BC.H(sw.origin)
+//@M             float olv = na
             if sw.bI < 0
                 float bx = i_bosWick ? (sh ? low : high) : close             // body close, or (option) a wick through the level
-                if sh ? bx < olv : bx > olv
-                    sw.bI := sw.origin
-//#K                     sw.bP := p
-                else if sw.msI >= 0
+//@NEK                 if sh ? bx < olv : bx > olv
+//@NEK                     sw.bI := sw.origin
+//@K                     sw.bP := p
+//@NEK                 else if sw.msI >= 0
+//@M                 if sw.msI >= 0
                     if sh ? bx < BC.L(sw.msI) : bx > BC.H(sw.msI)
                         sw.bI := sw.msI
 //#K                         sw.bP := p
@@ -2200,7 +2208,7 @@ if i_showE and tfOK and SG.size() > 0
 //#S         Sig g = SG.get(k)
 //#S         if g.state == 1 and g.fI3 >= 0
 //@WNE //#S             bool liveNext = p + 1 >= g.liveFrom and not g.cancelled and not g.blocked and not eodNext and time_close < g.trigT + (isSwing ? i_swValidMs : i_fill5Ms) and not na(g.sl)
-//@KZ //#S             bool liveNext = f_fillGate(time_close) and p + 1 >= g.liveFrom and not g.cancelled and not g.blocked and not eodNext and time_close < g.trigT + (isSwing ? i_swValidMs : i_fill5Ms) and not na(g.sl)
+//@KZM //#S             bool liveNext = f_fillGate(time_close) and p + 1 >= g.liveFrom and not g.cancelled and not g.blocked and not eodNext and time_close < g.trigT + (isSwing ? i_swValidMs : i_fill5Ms) and not na(g.sl)
 //#S             if liveNext
 //#S                 float riskPx = math.abs(g.lvl - g.sl)
 //#S                 float qty = math.floor(strategy.equity * i_risk / 100 / (riskPx * syminfo.pointvalue) / i_qtyStep) * i_qtyStep
@@ -2320,7 +2328,7 @@ if barstate.islast
 //#N             f_drawLv(lSLP, lSLT, color.new(color.teal, 30), "SESS", false)
 
 //@WNE var table tb = table.new(position.top_right, 2, 13, bgcolor=color.new(color.black, 20), border_width=1)
-//@KZ var table tb = table.new(position.top_right, 2, 14, bgcolor=color.new(color.black, 20), border_width=1)
+//@KZM var table tb = table.new(position.top_right, 2, 14, bgcolor=color.new(color.black, 20), border_width=1)
 if barstate.islast and i_table
 //#{W
 //@W     table.cell(tb, 0, 0, not symOK ? "Not a US100 chart - trading off" : tfOK ? "SWING model - entry" : "Use a 5m (or 1H) chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
@@ -2338,9 +2346,12 @@ if barstate.islast and i_table
 //#{N
 //@N     table.cell(tb, 0, 0, not symOK ? "Not a NASDAQ / GOLD chart (or market off) - trading off" : tfOK ? "INTRADAY model (5m) - " + mktTx + " settings" : "Use a 5m chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
 //@K     table.cell(tb, 0, 0, not symOK ? "Not a NASDAQ / GOLD chart (or market off) - trading off" : tfOK ? "INTRADAY KZ model (5m) - " + mktTx + " settings" : "Use a 5m chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
+//@M     table.cell(tb, 0, 0, not symOK ? "Not a NASDAQ / GOLD chart (or market off) - trading off" : tfOK ? "INTRADAY KZ MSS model (5m) - " + mktTx + " settings" : "Use a 5m chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
 //#E     table.cell(tb, 0, 0, not symOK ? "Not a NASDAQ / GOLD chart (or market off) - trading off" : tfOK ? "ERL / IRL model (5m) - " + mktTx + " settings" : "Use a 5m chart", text_color=tfOK ? color.white : color.yellow, text_size=size.small)
-    table.cell(tb, 1, 0, "sweep > " + (i_ifvg15 ? "5m/15m" : "5m") + " IFVG + " + (i_mssBos ? "BOS / MSS" : "BOS") + " > FVG / VI", text_color=color.white, text_size=size.small)
-    table.cell(tb, 0, 1, "Setups (IFVG + BOS / MSS)", text_color=color.white, text_size=size.small)
+//@NEK     table.cell(tb, 1, 0, "sweep > " + (i_ifvg15 ? "5m/15m" : "5m") + " IFVG + " + (i_mssBos ? "BOS / MSS" : "BOS") + " > FVG / VI", text_color=color.white, text_size=size.small)
+//@M     table.cell(tb, 1, 0, "sweep > " + (i_ifvg15 ? "5m/15m" : "5m") + " IFVG + " + "MSS" + " > FVG / VI", text_color=color.white, text_size=size.small)
+//@NEK     table.cell(tb, 0, 1, "Setups (IFVG + BOS / MSS)", text_color=color.white, text_size=size.small)
+//@M     table.cell(tb, 0, 1, "Setups (IFVG + MSS)", text_color=color.white, text_size=size.small)
     table.cell(tb, 1, 1, str.tostring(n4), text_color=color.white, text_size=size.small)
     table.cell(tb, 0, 2, "Reversal window / entry valid", text_color=color.white, text_size=size.small)
     table.cell(tb, 1, 2, str.tostring(i_rev5) + " x 5m / " + str.tostring(i_fill5) + " min", text_color=color.white, text_size=size.small)

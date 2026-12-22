@@ -45,6 +45,8 @@ TARGETS = {
     "ict_intraday_kz_strategy.pine": ("S", "K"),
     "ict_swing_kz_indicator.pine": ("I", "Z"),
     "ict_swing_kz_strategy.pine": ("S", "Z"),
+    "ict_intraday_kz_mss_indicator.pine": ("I", "M"),
+    "ict_intraday_kz_mss_strategy.pine": ("S", "M"),
 }
 TITLES = {
     ("I", "W"): ('indicator("ICT Swing - sweep > 4H IFVG (US100)", shorttitle="ICT Swing"', "Swing indicator"),
@@ -55,6 +57,8 @@ TITLES = {
     ("S", "E"): ('strategy("ICT ERL/IRL Strategy - sweep ERL > 5m IFVG > draw to IRL (US100)", shorttitle="ICT ERL/IRL Strategy"', "ERL/IRL strategy"),
     ("I", "K"): ('indicator("ICT Intraday Killzones - killzones / macros / Silver Bullet (5m)", shorttitle="ICT Intraday KZ"', "Intraday killzone indicator"),
     ("S", "K"): ('strategy("ICT Intraday Killzones Strategy - killzones / macros / Silver Bullet (5m)", shorttitle="ICT Intraday KZ Strategy"', "Intraday killzone strategy"),
+    ("I", "M"): ('indicator("ICT Intraday Killzones MSS - break = post-sweep 5m MSS only (5m)", shorttitle="ICT Intraday KZ MSS"', "Intraday killzone MSS indicator"),
+    ("S", "M"): ('strategy("ICT Intraday Killzones MSS Strategy - break = post-sweep 5m MSS only (5m)", shorttitle="ICT Intraday KZ MSS Strategy"', "Intraday killzone MSS strategy"),
     ("I", "Z"): ('indicator("ICT Swing Killzones - sweep > 4H IFVG, killzone timing (US100)", shorttitle="ICT Swing KZ"', "Swing killzone indicator"),
     ("S", "Z"): ('strategy("ICT Swing Killzones Strategy - sweep > 4H IFVG, killzone timing (US100)", shorttitle="ICT Swing KZ Strategy"', "Swing killzone strategy"),
 }
@@ -63,8 +67,8 @@ TITLES = {
 def included(letter: str, model: str) -> bool:
     """Is a //#<letter> line / block part of this model? N = intraday incl. ERL/IRL and intraday killzones, X = intraday
     (incl. killzones, not ERL/IRL), W = swing incl. swing killzones, T = both killzone models."""
-    return (letter == model or (letter == "N" and model in ("E", "K")) or (letter == "X" and model in ("N", "K"))
-            or (letter == "W" and model == "Z") or (letter == "T" and model in ("K", "Z")))
+    return (letter == model or (letter == "N" and model in ("E", "K", "M")) or (letter == "X" and model in ("N", "K", "M"))
+            or (letter == "W" and model == "Z") or (letter == "T" and model in ("K", "Z", "M")) or (letter == "K" and model == "M"))
 OLD_TITLE = {
     "I": 'indicator("ICT Sweep > IFVG > MSS (rules 1-7)", shorttitle="ICT IFVG"',
     "S": 'strategy("ICT Sweep > IFVG > MSS Strategy (rules 1-7)", shorttitle="ICT IFVG Strategy"',
@@ -137,7 +141,7 @@ def split_markets(lines: list[str]) -> list[str]:
 
 def build(kind: str, model: str) -> str:
     out, skip, depth = [], False, 0
-    MODELS = set("WNEKZ")
+    MODELS = set("WNEKZM")
 
     def at_marker(ln: str) -> bool:                # //@<models> or //@{<models> (not //@version=5)
         sel = ln[3:].lstrip("{").split(" ")[0]
@@ -167,7 +171,7 @@ def build(kind: str, model: str) -> str:
         out.append(line)
     if depth:
         raise ValueError("unclosed //#{ block")
-    if model in ("N", "E", "K"):
+    if model in ("N", "E", "K", "M"):
         out = split_markets(out)
     else:
         out = [ln for ln in out if ln.strip() != "//#MARKET"]
