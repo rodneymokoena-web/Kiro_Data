@@ -300,7 +300,7 @@ Same rules, inputs and NASDAQ / GOLD defaults as the intraday KZ model, with one
 - **MSS (this version):** a 5m candle breaks the last confirmed 5m swing low formed after the sweep extreme (short; long mirrored). It resets when the sweep makes a new extreme. The leg-origin low is not used and not required.
 - The MSS swing size is the input "MSS swing size (candles each side)" (default 1 in both sets). The original model's MSS swing is fixed at 2 candles each side.
 - Close or wick (`break may be a body close OR a wick`), the reversal window, displacement, the breaker stop (the last bearish candle at or before the broken low), the entry FVG / VI and all management are unchanged.
-- The EA uses magic 770401, comments `ICTm` and global variables `ICTINMS_`, so it can run next to the other EAs. Input: `NQ_MssSwing` / `AU_MssSwing`.
+- The EA uses magic 770401, comments `ICTm` and global variables `ICTINMS_`, so it can run next to the other EAs. Inputs: `NQ_MssSwing` / `AU_MssSwing` (MSS swing size) and `NQ_MssWick` / `AU_MssWick` (close or wick). All BOS wording is renamed to MSS.
 
 Backtest, 2021-04 to 2026-10, $10,000, 1% risk, report costs (`backtest/run_report.py`, variants `bos2` / `mss1` / `mss2`; BOS model with MSS swing 2 as in the scripts, MSS-only with swing 1 and 2):
 

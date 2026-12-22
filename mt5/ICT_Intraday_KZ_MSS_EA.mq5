@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
 //|                                         ICT_Intraday_KZ_MSS_EA.mq5 |
 //|   MSS VERSION: the break (rule 3 / 4) is ONLY the post-sweep 5m  |
-//|   MSS low (no leg-origin BOS low); MSS swing size is an input.   |
+//|   MSS low (no leg-origin low); MSS swing size is an input.        |
 //|   ICT INTRADAY KILLZONE model - the intraday EA (v1.40, NASDAQ /  |
 //|   GOLD input sets) plus ICT time rules, New York time:            |
 //|   1 entries fill only inside the enabled killzones (Asia 20-24,   |
@@ -12,7 +12,7 @@
 //|     the sweep (or the entry) must be inside an ICT macro window   |
 //|   4 Silver Bullet mode (instead of 1-3): the reversal and the     |
 //|     fill inside 03-04 / 10-11 / 14-15 NY, entry = the FIRST 5m    |
-//|     FVG / volume imbalance after the break of structure           |
+//|     FVG / volume imbalance after the MSS                             |
 //|   Pending orders are only on the book inside the entry windows.   |
 //|   Own magic 770401, comments ICTm, global variables ICTINMS_.     |
 //|   NOT COMPILED OR TESTED HERE - compile, Strategy Tester, demo.   |
@@ -88,7 +88,7 @@ input double NQ_SweepDispATR       = 1.5;       // NASDAQ: sweep (B): two displa
 input int    NQ_IfvgLookback       = 12;        // NASDAQ: IFVG: 5m / 15m FVG completed within N 5m candles before the sweep
 input bool   NQ_Ifvg15m            = true;      // NASDAQ: the IFVG may also be a 15m FVG
 input int    NQ_MssSwing           = 1;         // NASDAQ: MSS swing size (5m candles each side); the break is the post-sweep 5m MSS only
-input bool   NQ_BosWick            = true;      // NASDAQ: the break may be a body close OR a wick
+input bool   NQ_MssWick            = true;      // NASDAQ: the break may be a body close OR a wick
 input int    NQ_Reversal           = 12;        // NASDAQ: IFVG + break within N 5m candles of the sweep
 input int    NQ_DispCandles        = 1;         // NASDAQ: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
 input double NQ_DispATR            = 1.5;       // NASDAQ: displacement: x ATR14
@@ -147,7 +147,7 @@ input double AU_SweepDispATR       = 1.0;       // GOLD: sweep (B): two displace
 input int    AU_IfvgLookback       = 48;        // GOLD: IFVG: 5m / 15m FVG completed within N 5m candles before the sweep
 input bool   AU_Ifvg15m            = true;      // GOLD: the IFVG may also be a 15m FVG
 input int    AU_MssSwing           = 1;         // GOLD: MSS swing size (5m candles each side); the break is the post-sweep 5m MSS only
-input bool   AU_BosWick            = false;      // GOLD: the break may be a body close OR a wick
+input bool   AU_MssWick            = false;      // GOLD: the break may be a body close OR a wick
 input int    AU_Reversal           = 48;        // GOLD: IFVG + break within N 5m candles of the sweep
 input int    AU_DispCandles        = 1;         // GOLD: displacement: >= N candles moving >= x ATR14 (or one candle body >= x ATR14)
 input double AU_DispATR            = 1.0;       // GOLD: displacement: x ATR14
@@ -200,7 +200,7 @@ double InpSweepDispATR;
 int    InpIfvgLookback;
 bool   InpIfvg15m;
 int    InpMssSwing;
-bool   InpBosWick;
+bool   InpMssWick;
 int    InpReversal;
 int    InpDispCandles;
 double InpDispATR;
@@ -254,7 +254,7 @@ void LoadMarketInputs()
    InpIfvgLookback = g_isGold ? AU_IfvgLookback : NQ_IfvgLookback;
    InpIfvg15m = g_isGold ? AU_Ifvg15m : NQ_Ifvg15m;
    InpMssSwing = g_isGold ? AU_MssSwing : NQ_MssSwing;
-   InpBosWick = g_isGold ? AU_BosWick : NQ_BosWick;
+   InpMssWick = g_isGold ? AU_MssWick : NQ_MssWick;
    InpReversal = g_isGold ? AU_Reversal : NQ_Reversal;
    InpDispCandles = g_isGold ? AU_DispCandles : NQ_DispCandles;
    InpDispATR = g_isGold ? AU_DispATR : NQ_DispATR;
@@ -429,7 +429,7 @@ struct Sw
   {
    bool   sh;
    int    s;                    // 5m candle that confirmed the sweep
-   int    origin;               // leg origin (BOS level candle)
+   int    origin;               // unused in this version (-1)
    double olv;
    double fTop, fBot;           // the FVG to invert
    int    fIdx;
@@ -1140,8 +1140,8 @@ bool Displacement(int t, bool sh)
 
 //+------------------------------------------------------------------+
 //| Rules 3-4: within InpReversal candles of the sweep, a 5m close     |
-//| through the FVG (IFVG) AND a break of the leg-origin low (or the   |
-//| post-sweep MSS low); the completing candle needs displacement.     |
+//| through the FVG (IFVG) AND the post-sweep MSS low (leg-origin low   |
+//| not used); the completing candle needs displacement.              |
 //+------------------------------------------------------------------+
 void ProgressSweeps(int t)
   {
@@ -1160,7 +1160,7 @@ void ProgressSweeps(int t)
       if(sh ? C5(t) < g_sw[k].fBot : C5(t) > g_sw[k].fTop) g_sw[k].inv = true;
       if(g_sw[k].brk < 0)
         {
-         double bx = InpBosWick ? (sh ? L5(t) : H5(t)) : C5(t);
+         double bx = InpMssWick ? (sh ? L5(t) : H5(t)) : C5(t);
          if(g_sw[k].msI >= 0 && (sh ? bx < L5(g_sw[k].msI) : bx > H5(g_sw[k].msI))) g_sw[k].brk = g_sw[k].msI;
          if(g_sw[k].brk >= 0) g_sw[k].bP = t;
         }
