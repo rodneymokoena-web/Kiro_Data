@@ -255,3 +255,7 @@ Backtest, 2021-04 to 2026-10, $10,000, 1% risk, report costs (`backtest/run_repo
 | GOLD GOAT | 1160, -188.4R, $827 | 1065, -240.1R, $730 | 986, -227.3R, $915 |
 
 All versions lose over the full period. 2024 onward only: NASDAQ MSS size 1 is +12.2R (Pepperstone) and +0.1R (GOAT) against -8.4R / -24.6R for the BOS model; GOLD stays negative with MSS-only except the BOS model on GOAT (+1.4R).
+
+## Swept Rule 1 level highlighted (all scripts)
+
+For every setup the swept Rule 1 level is now drawn on the chart: a thick yellow line from the time the level became usable to the setup candle, and a yellow label "SWEPT D high" (or "4H low", "ASIA high", "KZ low", "4HFVG high" ...) on the sweep candle. The price is added to the label only in the scripts that show prices (not the intraday family). The same text is added to the entry label ("SHORT OPEN entry | swept D high") and to the "Active trade" row of the stats table, so the open trade shows which level it came from. It follows the "Entries and trades" display switch.

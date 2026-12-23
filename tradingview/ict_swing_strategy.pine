@@ -117,6 +117,7 @@ type Sweep5                 // intraday: a Rule 1 level swept on 5m (snapshot ru
     int    ex = -1     // running sweep extreme (chart index)
     int    msI = -1    // last confirmed 5m swing low (short) formed after the extreme (post-sweep MSS level)
     int    bI = -1     // chart index of the low that was broken (leg origin or MSS low)
+    int    lt = 0      // time the swept Rule 1 level became usable (start of its highlight line)
 
 
 type Sweep1                 // swing model: a D/W/M level swept on 1H
@@ -126,6 +127,7 @@ type Sweep1                 // swing model: a D/W/M level swept on 1H
     float  price
     string tf
     bool   done = false
+    int    lt = 0      // time the swept level became usable (start of its highlight line)
 
 
 type Rt
@@ -188,6 +190,7 @@ type Sig
     bool      snap = false // intraday snapshot rules: entry FVG of the displacement, breaker stop
     int       drF = -1     // intraday: last 5m FVG (i3) of the drop already drawn
     int       drV = -1     // intraday: last 5m volume imbalance (i3) of the drop already drawn
+    string    swTx = ""    // the Rule 1 level that was swept (e.g. "D high")
     bool      brk = false  // swing: second entry at a 1H breaker FVG
     float     brkLvl = na  // its limit price (FVG near edge)
 
@@ -448,6 +451,12 @@ var int   n4 = 0
 var int   n1 = 0
 
 // ───────────────────────────────────────────────────────────────────────────── helpers using state
+// highlight the Rule 1 level that a setup swept: a thick yellow line from the time the level became usable to the setup,
+// and a label on the sweep candle ("SWEPT D high")
+f_markSwept(float px, int t0, int t1, int tSweep, string tf, bool isHigh) =>
+    if i_showE and not na(px)
+        line.new(math.min(t0, tSweep), px, math.max(t1, tSweep + 1), px, xloc=xloc.bar_time, color=color.new(color.yellow, 0), width=3)
+        label.new(tSweep, px, "SWEPT " + tf + (isHigh ? " high" : " low") + (noPx ? "" : " " + str.tostring(px, format.mintick)), xloc=xloc.bar_time, style=isHigh ? label.style_label_down : label.style_label_up, color=color.new(color.yellow, 10), textcolor=color.black, size=size.small)
 
 // 4H index of the candle containing time t (B4.size() = the candle still forming)
 f_h4idx(int t) =>
@@ -863,6 +872,7 @@ if new1 and useHa
             bool fback = i_swSweep ? (fh ? B1.C(q) < fp : B1.C(q) > fp) : true
             if live and fvT.get(k) <= B1.T(q) and fwick and fback
                 SW1.push(Sweep1.new(fh ? 1 : -1, q, f_h4idx(B1.T(q)), fp, "4HFVG"))
+                SW1.get(SW1.size() - 1).lt := fvT.get(k)
                 fvX.set(k, 0)
     // sweeps on this 1H candle (each level once: removed when swept)
     if haP.size() > 0
@@ -873,6 +883,7 @@ if new1 and useHa
             bool back = i_swSweep ? (hiL ? B1.C(q) < pr : B1.C(q) > pr) : true   // close-back rejection (swing)
             if haT.get(k) <= B1.T(q) and wick and back
                 SW1.push(Sweep1.new(hiL ? 1 : -1, q, f_h4idx(B1.T(q)), pr, haTf.get(k)))
+                SW1.get(SW1.size() - 1).lt := haT.get(k)
                 haP.remove(k)
                 haT.remove(k)
                 haHi.remove(k)
@@ -926,6 +937,8 @@ if new1 and useHa
                         Sig nsw = Sig.new(sh, f.top, f.bot, B1.TC(q), ext1, info, sid, 0, -1, -1, -10, array.new<Rt>())
                         nsw.anc := e1
                         nsw.tpFix := f_swLow(B4.T(f.i3 - 1), sh)        // 1H swing low before the 4H FVG's middle candle
+                        nsw.swTx := sw.tf + (sh ? " high" : " low")
+                        f_markSwept(sw.price, sw.lt, B1.TC(q), B1.T(sw.s1), sw.tf, sh)
                         SG.push(nsw)
                         if i_brk
                             BW.push(nsw)
@@ -949,6 +962,7 @@ if new1 and useHa and i_brk and BW.size() > 0
             Sig cs = Sig.new(par.sh, par.top, par.bot, B1.TC(q), par.ext, par.info + "\n1H breaker FVG entry", sidB, 0, -1, -1, -10, array.new<Rt>())
             cs.anc := par.anc
             cs.tpFix := par.tpFix
+            cs.swTx := par.swTx
             cs.brk := true
             cs.brkLvl := bl
             SG.push(cs)
@@ -1030,12 +1044,12 @@ if i_showE and tfOK and SG.size() > 0
             line.set_y2(g.lnT, g.tp)
             line.set_x2(g.lnT, time)
             label.set_xy(g.lbE, time, ePx)
-            label.set_text(g.lbE, side + " " + stx + "  entry" + (noPx ? "" : " " + str.tostring(ePx, format.mintick)))
+            label.set_text(g.lbE, side + " " + stx + "  entry" + (noPx ? "" : " " + str.tostring(ePx, format.mintick)) + (g.swTx == "" ? "" : "  | swept " + g.swTx))
             label.set_xy(g.lbS, time, g.sl)
             label.set_text(g.lbS, "SL" + (noPx ? "" : " " + str.tostring(g.sl, format.mintick)) + (g.beDone ? (g.sl == g.entry ? "  (breakeven)" : "  (trailing)") : ""))
             label.set_xy(g.lbT, time, g.tp)
             label.set_text(g.lbT, "TP " + str.tostring(g.tp, format.mintick) + "  (" + (i_swTgt == "1H swing low" ? "1H swing low, " + str.tostring(math.abs(g.tp - (g.state == 2 ? g.entry : g.lvl)) / math.max(math.abs((g.state == 2 ? g.entry : g.lvl) - g.sl), syminfo.mintick), "0.0") + "R" : str.tostring(i_tgtR) + "R") + ")")
-            actTxt := noPx ? side + " " + stx + (g.halfIdx >= 0 ? " (TP1 done, SL at breakeven)" : "") : side + " " + stx + "  E " + str.tostring(ePx, format.mintick) + " / SL " + str.tostring(g.sl, format.mintick) + " / TP " + str.tostring(g.tp, format.mintick)
+            actTxt := (noPx ? side + " " + stx + (g.halfIdx >= 0 ? " (TP1 done, SL at breakeven)" : "") : side + " " + stx + "  E " + str.tostring(ePx, format.mintick) + " / SL " + str.tostring(g.sl, format.mintick) + " / TP " + str.tostring(g.tp, format.mintick)) + (g.swTx == "" ? "" : " | swept " + g.swTx)
 
 // ───────────────────────────────────────────────────────────────────────────── 7. broker orders (strategy only)
 if SG.size() > 0
