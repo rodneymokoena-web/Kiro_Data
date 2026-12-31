@@ -1,0 +1,1289 @@
+fill (NY)         side zone          entry      stop    target res   R
+2021-01-04 20:19 L    BREAKER    1939.140  1935.850  1949.010 L   -1.00 3.0R (no session level)
+2021-01-04 21:12 L    BREAKER    1937.970  1934.250  1949.130 W   +3.00 3.0R (no session level)
+2021-01-05 20:31 S    BREAKER    1951.570  1955.350  1947.620 W   +1.04 New York lunch low
+2021-01-05 20:50 L    FVG        1948.570  1947.530  1951.690 L   -1.00 3.0R (no session level)
+2021-01-05 21:52 L    FVG        1949.530  1947.050  1956.970 L   -1.00 3.0R (no session level)
+2021-01-06 20:23 L    BREAKER    1919.680  1915.590  1933.790 L   -1.00 London close high
+2021-01-07 20:29 L    FVG        1912.770  1910.870  1918.100 L   -1.00 New York PM high
+2021-01-11 20:29 S    BREAKER    1842.820  1847.080  1833.900 L   -1.00 New York AM 09:30 low
+2021-01-12 21:42 L    BREAKER    1859.900  1854.510  1876.070 L   -1.00 3.0R (no session level)
+2021-01-13 21:11 S    FVG late   1848.550  1852.230  1837.510 W   +3.00 3.0R (no session level)
+2021-01-14 20:15 S    FVG        1852.750  1855.640  1843.750 L   -1.00 New York PM low
+2021-01-17 20:21 S    OB         1821.570  1823.490  1815.810 L   -1.00 3.0R (no session level)
+2021-01-18 21:15 S    FVG        1839.890  1843.590  1835.810 L   -1.00 New York lunch low
+2021-01-20 21:04 L    BREAKER    1868.610  1866.920  1873.680 W   +3.00 3.0R (no session level)
+2021-01-21 20:44 L    BREAKER    1866.610  1863.210  1871.490 L   -1.00 New York PM high
+2021-01-24 21:07 L    FVG late   1855.410  1852.770  1863.330 L   -1.00 3.0R (no session level)
+2021-01-25 20:34 S    BREAKER    1854.380  1855.910  1847.100 L   -1.00 London close low
+2021-01-26 20:37 L    FVG        1847.580  1845.060  1853.010 L   -1.00 New York PM high
+2021-01-26 21:55 L    FVG        1847.320  1843.240  1853.010 W   +1.39 New York PM high
+2021-01-27 20:52 L    FVG late   1837.800  1833.930  1849.060 W   +2.91 New York PM high
+2021-01-28 20:23 L    BREAKER    1842.770  1839.530  1847.870 W   +1.57 New York lunch high
+2021-01-31 20:14 S    BREAKER    1850.640  1855.940  1834.740 L   -1.00 3.0R (no session level)
+2021-02-02 20:39 S    FVG late   1840.360  1841.580  1832.900 L   -1.00 New York PM low
+2021-02-03 20:16 L    OB         1832.460  1831.540  1834.860 L   -1.00 New York PM high
+2021-02-04 20:18 L    FVG        1794.300  1791.990  1819.510 W   +10.91 New York AM high
+2021-02-10 20:15 L    BREAKER    1840.530  1839.140  1846.350 L   -1.00 New York PM high
+2021-02-11 20:38 L    FVG late   1823.800  1822.120  1831.220 L   -1.00 New York lunch high
+2021-02-17 20:28 S    OB         1780.690  1783.050  1771.050 L   -1.00 New York PM low
+2021-02-18 20:16 S    OB         1763.980  1770.730  1743.730 L   -1.00 3.0R (no session level)
+2021-02-21 20:57 S    FVG        1787.090  1789.750  1779.110 L   -1.00 3.0R (no session level)
+2021-02-24 21:39 L    FVG late   1798.640  1796.670  1810.400 L   -1.00 New York AM high
+2021-03-02 20:20 L    BREAKER    1734.220  1733.020  1737.820 L   -1.00 3.0R (no session level)
+2021-03-02 20:54 L    BREAKER    1734.260  1729.980  1747.100 L   -1.00 3.0R (no session level)
+2021-03-04 20:30 L    OB         1690.370  1687.190  1703.710 L   -1.00 New York PM high
+2021-03-07 20:27 S    FVG        1709.160  1712.200  1700.040 L   -1.00 3.0R (no session level)
+2021-03-07 21:48 S    FVG late   1707.870  1714.310  1688.550 W   +3.00 3.0R (no session level)
+2021-03-08 20:20 S    FVG late   1684.790  1685.450  1680.260 L   -1.00 New York PM low
+2021-03-08 20:39 S    OB         1682.510  1685.350  1676.800 L   -1.00 New York lunch low
+2021-03-09 20:21 S    FVG late   1717.030  1719.590  1711.740 W   +2.07 New York AM 09:30 low
+2021-03-09 21:45 L    FVG        1712.550  1710.830  1719.830 L   -1.00 London close high
+2021-03-10 20:40 L    OB         1724.770  1723.190  1729.510 W   +3.00 3.0R (no session level)
+2021-03-11 20:26 S    BREAKER    1725.660  1726.260  1719.720 L   -1.00 London close low
+2021-03-11 20:53 S    FVG        1725.910  1727.940  1719.720 W   +3.05 London close low
+2021-03-15 21:05 S    OB         1731.570  1731.930  1728.130 L   -1.00 New York PM low
+2021-03-16 20:51 L    BREAKER    1731.480  1730.440  1733.120 L   -1.00 New York PM high
+2021-03-16 21:17 L    OB         1731.490  1729.600  1741.250 L   -1.00 New York AM 09:30 high
+2021-03-21 20:35 L    BREAKER    1739.360  1737.260  1745.660 L   -1.00 3.0R (no session level)
+2021-03-23 20:52 L    FVG        1726.940  1725.660  1728.730 L   -1.00 New York PM high
+2021-03-24 20:42 L    BREAKER    1733.950  1733.370  1735.650 L   -1.00 New York PM high
+2021-03-24 21:23 L    OB         1734.060  1732.210  1738.480 L   -1.00 New York lunch high
+2021-03-25 20:46 S    FVG        1727.970  1729.230  1723.160 L   -1.00 New York PM low
+2021-03-25 21:23 S    OB         1727.210  1728.680  1723.160 L   -1.00 New York PM low
+2021-03-30 20:20 S    BREAKER    1684.200  1685.930  1681.560 L   -1.00 New York PM low
+2021-03-30 20:54 S    OB         1684.840  1686.440  1681.560 W   +2.05 New York PM low
+2021-03-31 20:36 L    FVG        1707.290  1706.010  1714.680 L   -1.00 New York PM high
+2021-03-31 21:38 L    FVG late   1707.490  1705.770  1714.680 W   +4.18 New York PM high
+2021-04-04 20:56 L    OB         1727.580  1726.560  1730.640 L   -1.00 3.0R (no session level)
+2021-04-05 20:16 S    FVG late   1729.530  1730.810  1724.960 L   -1.00 New York PM low
+2021-04-08 20:45 L    FVG late   1754.440  1753.140  1758.670 L   -1.00 New York AM 09:30 high
+2021-04-11 20:23 L    BREAKER    1741.660  1740.410  1745.410 L   -1.00 3.0R (no session level)
+2021-04-12 21:36 L    FVG        1731.470  1728.050  1736.560 L   -1.00 London close high
+2021-04-14 21:42 S    FVG late   1735.810  1740.440  1721.920 L   -1.00 3.0R (no session level)
+2021-04-18 21:15 L    OB         1776.670  1776.270  1777.870 L   -1.00 3.0R (no session level)
+2021-04-20 20:32 S    OB         1778.540  1779.950  1773.010 L   -1.00 London close low
+2021-04-21 20:38 L    FVG        1793.310  1792.470  1795.260 L   -1.00 New York PM high
+2021-04-21 20:51 L    FVG late   1793.780  1792.640  1795.260 W   +1.30 New York PM high
+2021-04-21 21:29 S    OB         1794.400  1795.810  1790.950 L   -1.00 New York PM low
+2021-04-26 20:44 L    BREAKER    1780.890  1779.740  1784.340 L   -1.00 3.0R (no session level)
+2021-04-28 20:34 S    FVG        1784.070  1785.670  1770.250 L   -1.00 New York PM low
+2021-05-02 20:36 L    BREAKER    1768.390  1767.280  1771.720 W   +3.00 3.0R (no session level)
+2021-05-04 20:49 L    FVG        1778.000  1776.680  1799.060 L   -1.00 New York AM 09:30 high
+2021-05-05 21:14 L    OB         1784.990  1781.960  1794.080 W   +3.00 3.0R (no session level)
+2021-05-06 20:45 L    OB         1814.000  1813.670  1816.550 L   -1.00 New York lunch high
+2021-05-06 21:18 L    BREAKER    1814.200  1812.890  1818.110 W   +2.98 London close high
+2021-05-09 21:02 L    FVG late   1831.870  1830.430  1836.190 L   -1.00 3.0R (no session level)
+2021-05-13 21:04 L    FVG late   1825.020  1823.920  1828.730 L   -1.00 New York lunch high
+2021-05-17 20:53 S    BREAKER    1868.990  1869.890  1864.570 L   -1.00 New York lunch low
+2021-05-18 21:00 L    BREAKER    1868.770  1868.030  1875.010 L   -1.00 New York AM high
+2021-05-18 21:53 L    FVG late   1868.380  1866.470  1875.010 L   -1.00 New York AM high
+2021-05-19 20:33 L    OB         1867.590  1863.800  1882.100 W   +3.83 New York PM high
+2021-05-23 21:01 S    OB         1883.440  1884.340  1880.740 L   -1.00 3.0R (no session level)
+2021-05-24 20:47 L    BREAKER    1878.300  1876.260  1884.190 L   -1.00 New York PM high
+2021-05-26 21:44 L    FVG late   1895.220  1892.170  1901.270 W   +1.98 New York PM high
+2021-05-27 21:14 L    FVG        1896.580  1895.130  1898.910 L   -1.00 New York PM high
+2021-05-31 20:13 S    OB         1906.680  1908.600  1904.240 L   -1.00 London close low
+2021-06-01 20:20 L    FVG        1898.600  1897.630  1903.700 L   -1.00 New York PM high
+2021-06-02 20:33 L    FVG        1908.000  1907.290  1910.130 L   -1.00 3.0R (no session level)
+2021-06-02 21:45 L    FVG late   1907.400  1905.540  1912.980 L   -1.00 3.0R (no session level)
+2021-06-07 20:20 S    BREAKER    1899.220  1899.910  1895.620 L   -1.00 New York PM low
+2021-06-08 20:17 L    BREAKER    1894.290  1893.110  1896.300 L   -1.00 New York AM 09:30 high
+2021-06-09 21:17 L    FVG late   1888.140  1884.240  1893.250 L   -1.00 New York PM high
+2021-06-10 21:08 L    OB         1897.720  1897.340  1898.860 W   +3.00 3.0R (no session level)
+2021-06-10 21:32 S    FVG        1898.630  1900.030  1893.470 L   -1.00 New York PM low
+2021-06-14 20:39 L    BREAKER    1866.210  1865.740  1869.760 L   -1.00 New York AM 09:30 high
+2021-06-16 21:50 S    BREAKER    1819.210  1820.550  1815.190 L   -1.00 3.0R (no session level)
+2021-06-21 20:43 L    BREAKER    1784.400  1782.950  1788.750 L   -1.00 3.0R (no session level)
+2021-06-22 20:36 L    OB         1777.470  1777.290  1783.100 L   -1.00 New York PM high
+2021-06-23 21:15 S    BREAKER    1777.360  1779.970  1773.160 W   +1.61 New York PM low
+2021-06-24 20:35 S    BREAKER    1774.930  1775.670  1772.710 L   -1.00 3.0R (no session level)
+2021-06-27 20:24 L    FVG        1781.050  1780.460  1782.820 L   -1.00 3.0R (no session level)
+2021-06-28 21:34 L    FVG late   1776.980  1774.380  1780.150 L   -1.00 New York PM high
+2021-06-29 21:02 S    FVG        1762.580  1762.910  1760.150 L   -1.00 New York PM low
+2021-06-30 21:21 L    BREAKER    1769.780  1765.590  1774.350 W   +1.09 New York lunch high
+2021-07-04 20:24 L    FVG        1785.370  1784.460  1788.100 L   -1.00 3.0R (no session level)
+2021-07-04 21:00 L    FVG late   1785.820  1784.440  1789.960 W   +3.00 3.0R (no session level)
+2021-07-05 21:00 L    OB         1791.400  1790.930  1793.230 W   +3.89 New York AM high
+2021-07-06 20:31 L    BREAKER    1795.080  1793.860  1797.640 W   +2.10 New York PM high
+2021-07-07 21:01 L    FVG        1803.430  1802.720  1808.210 L   -1.00 New York PM high
+2021-07-11 21:31 L    OB         1807.480  1805.450  1813.570 L   -1.00 3.0R (no session level)
+2021-07-12 20:09 S    BREAKER    1806.860  1807.720  1804.640 L   -1.00 New York PM low
+2021-07-12 20:45 S    FVG        1807.620  1808.510  1804.640 L   -1.00 New York PM low
+2021-07-13 20:25 L    OB         1805.700  1804.460  1809.810 W   +3.31 New York PM high
+2021-07-14 21:06 S    BREAKER    1826.350  1827.660  1823.580 L   -1.00 New York PM low
+2021-07-18 20:21 S    FVG late   1815.790  1817.250  1811.410 W   +3.00 3.0R (no session level)
+2021-07-20 20:30 S    BREAKER    1809.290  1809.860  1808.210 W   +1.89 New York PM low
+2021-07-21 21:04 L    BREAKER    1802.120  1801.600  1805.340 L   -1.00 New York PM high
+2021-07-21 21:51 L    FVG        1801.890  1799.700  1805.340 L   -1.00 New York PM high
+2021-07-25 21:10 L    FVG late   1800.430  1798.370  1806.610 W   +3.00 3.0R (no session level)
+2021-07-27 21:43 L    OB         1802.770  1797.910  1817.350 L   -1.00 3.0R (no session level)
+2021-07-29 21:34 L    FVG        1829.960  1826.650  1839.890 L   -1.00 3.0R (no session level)
+2021-08-03 20:25 L    BREAKER    1810.730  1809.970  1814.270 L   -1.00 London close high
+2021-08-04 21:35 L    BREAKER    1811.580  1809.000  1829.560 L   -1.00 London close high
+2021-08-09 20:26 L    FVG        1731.880  1730.510  1741.050 L   -1.00 London close high
+2021-08-09 21:03 L    OB         1731.310  1730.180  1741.050 L   -1.00 London close high
+2021-08-10 20:41 L    FVG late   1727.150  1725.100  1732.040 L   -1.00 New York PM high
+2021-08-12 20:23 L    FVG        1752.890  1751.940  1758.150 L   -1.00 London open high
+2021-08-15 20:13 L    BREAKER    1779.040  1778.120  1781.800 L   -1.00 3.0R (no session level)
+2021-08-15 21:05 L    OB         1780.630  1778.140  1788.100 L   -1.00 3.0R (no session level)
+2021-08-16 21:01 L    BREAKER    1787.150  1786.220  1788.480 W   +1.43 New York PM high
+2021-08-16 21:19 S    BREAKER    1787.070  1788.690  1782.490 L   -1.00 London close low
+2021-08-17 20:27 S    FVG late   1786.110  1786.840  1782.430 L   -1.00 New York PM low
+2021-08-24 20:14 S    OB         1801.820  1802.670  1800.700 W   +1.32 London open low
+2021-08-29 21:38 S    FVG late   1818.530  1823.240  1804.400 W   +3.00 3.0R (no session level)
+2021-09-05 21:11 L    FVG        1827.780  1825.120  1835.760 L   -1.00 3.0R (no session level)
+2021-09-08 20:19 L    BREAKER    1789.470  1788.080  1793.510 L   -1.00 New York PM high
+2021-09-12 21:00 L    FVG        1786.860  1785.970  1789.530 L   -1.00 3.0R (no session level)
+2021-09-12 21:23 L    BREAKER    1787.440  1783.680  1798.720 L   -1.00 3.0R (no session level)
+2021-09-15 20:52 S    OB         1794.850  1795.430  1790.670 L   -1.00 New York PM low
+2021-09-19 20:14 L    BREAKER    1753.650  1752.840  1756.080 L   -1.00 3.0R (no session level)
+2021-09-20 20:25 S    OB         1763.660  1765.630  1760.830 L   -1.00 New York PM low
+2021-09-21 20:24 S    BREAKER    1774.680  1775.460  1771.650 L   -1.00 London close low
+2021-09-21 21:16 S    BREAKER    1773.810  1776.990  1769.630 L   -1.00 New York AM 09:30 low
+2021-09-28 21:01 S    OB         1735.120  1735.790  1731.360 L   -1.00 London close low
+2021-09-28 21:27 S    BREAKER    1735.040  1736.360  1731.360 L   -1.00 London close low
+2021-09-29 21:27 S    FVG        1729.540  1731.120  1721.630 L   -1.00 New York PM low
+2021-09-30 20:35 L    FVG        1752.930  1751.750  1758.480 L   -1.00 New York PM high
+2021-10-03 20:55 L    BREAKER    1763.770  1762.700  1766.980 L   -1.00 3.0R (no session level)
+2021-10-06 20:13 S    OB         1763.670  1764.210  1760.410 W   +6.04 New York PM low
+2021-10-12 20:27 S    FVG        1760.600  1761.650  1758.120 L   -1.00 New York PM low
+2021-10-14 20:44 S    OB         1795.400  1796.320  1793.920 L   -1.00 New York AM 09:30 low
+2021-10-17 21:25 S    OB         1770.520  1772.090  1765.810 W   +3.00 3.0R (no session level)
+2021-10-19 21:00 L    FVG        1768.420  1766.840  1771.180 W   +1.75 New York PM high
+2021-10-21 21:42 L    OB         1784.590  1783.510  1789.490 W   +4.54 Asia high
+2021-10-24 20:38 S    BREAKER    1794.140  1795.640  1789.640 L   -1.00 3.0R (no session level)
+2021-10-24 21:17 S    FVG        1794.960  1797.880  1786.200 L   -1.00 3.0R (no session level)
+2021-10-27 20:24 S    OB         1795.790  1797.150  1793.900 L   -1.00 New York PM low
+2021-10-28 20:48 L    OB         1799.010  1798.140  1802.220 L   -1.00 New York PM high
+2021-10-28 21:25 L    BREAKER    1798.850  1797.530  1802.220 L   -1.00 New York PM high
+2021-10-31 20:23 S    BREAKER    1781.080  1782.440  1777.000 L   -1.00 3.0R (no session level)
+2021-10-31 21:03 S    FVG late   1780.680  1782.730  1774.530 L   -1.00 3.0R (no session level)
+2021-11-01 20:34 L    BREAKER    1792.410  1791.500  1794.990 L   -1.00 New York PM high
+2021-11-04 20:33 L    OB         1791.400  1790.710  1794.110 L   -1.00 New York PM high
+2021-11-04 21:07 L    BREAKER    1792.550  1790.070  1798.940 W   +2.58 New York AM 09:30 high
+2021-11-07 20:43 S    OB         1817.160  1821.010  1805.610 L   -1.00 3.0R (no session level)
+2021-11-08 20:31 L    BREAKER    1824.680  1823.420  1826.310 L   -1.00 New York PM high
+2021-11-08 21:28 S    OB         1824.590  1826.630  1819.440 L   -1.00 London close low
+2021-11-09 20:36 L    FVG        1829.460  1828.410  1832.730 L   -1.00 New York PM high
+2021-11-09 21:39 L    FVG late   1829.360  1827.120  1832.730 L   -1.00 New York PM high
+2021-11-10 20:18 L    BREAKER    1849.800  1848.330  1852.790 L   -1.00 New York PM high
+2021-11-11 20:27 S    BREAKER    1858.770  1861.610  1855.000 W   +1.33 New York AM low
+2021-11-15 20:17 S    OB         1864.780  1865.760  1858.190 L   -1.00 New York AM 09:30 low
+2021-11-16 20:32 S    FVG        1854.960  1855.930  1852.050 L   -1.00 3.0R (no session level)
+2021-11-16 21:36 S    FVG        1854.900  1856.060  1851.420 L   -1.00 3.0R (no session level)
+2021-11-21 20:32 S    OB         1845.430  1848.570  1836.010 L   -1.00 3.0R (no session level)
+2021-11-22 20:15 L    BREAKER    1809.720  1807.950  1816.050 L   -1.00 New York lunch high
+2021-11-22 21:27 L    OB         1808.330  1806.510  1816.050 L   -1.00 New York lunch high
+2021-11-23 20:14 L    BREAKER    1790.430  1788.910  1793.180 W   +1.81 New York AM 09:30 high
+2021-11-24 21:00 S    OB         1792.170  1793.230  1782.470 L   -1.00 New York PM low
+2021-11-24 21:38 S    FVG        1793.030  1794.290  1782.470 L   -1.00 New York PM low
+2021-11-25 20:19 L    BREAKER    1792.640  1790.900  1795.050 W   +1.39 London open high
+2021-11-28 20:56 L    OB         1793.940  1789.860  1806.180 L   -1.00 3.0R (no session level)
+2021-11-30 20:14 S    FVG        1775.540  1778.500  1769.850 L   -1.00 New York lunch low
+2021-12-01 20:12 S    OB         1780.600  1781.880  1777.340 L   -1.00 New York PM low
+2021-12-01 21:12 S    BREAKER    1780.930  1781.670  1777.340 L   -1.00 New York PM low
+2021-12-05 20:21 L    BREAKER    1784.050  1782.170  1789.690 L   -1.00 3.0R (no session level)
+2021-12-06 20:29 L    OB         1779.540  1779.030  1784.960 L   -1.00 New York lunch high
+2021-12-06 20:43 L    FVG late   1779.290  1778.420  1784.960 L   -1.00 New York lunch high
+2021-12-08 21:12 L    BREAKER    1783.740  1782.480  1786.840 L   -1.00 New York PM high
+2021-12-09 21:54 L    OB         1778.080  1775.570  1780.850 L   -1.00 London close high
+2021-12-13 20:33 S    FVG late   1787.860  1788.840  1781.800 L   -1.00 New York AM low
+2021-12-19 20:57 L    BREAKER    1800.530  1799.040  1805.000 L   -1.00 3.0R (no session level)
+2021-12-20 20:59 L    BREAKER    1790.400  1789.230  1794.480 L   -1.00 New York PM high
+2021-12-21 21:07 L    OB         1789.370  1788.320  1793.720 L   -1.00 London close high
+2021-12-22 20:24 S    OB         1804.110  1805.330  1800.880 L   -1.00 New York PM low
+2021-12-27 20:44 S    OB         1810.410  1811.660  1806.890 L   -1.00 New York PM low
+2021-12-28 20:31 S    OB         1805.520  1805.920  1804.320 L   -1.00 3.0R (no session level)
+2021-12-30 20:48 S    BREAKER    1816.250  1819.000  1812.810 L   -1.00 New York PM low
+2022-01-02 20:49 S    BREAKER    1828.320  1831.590  1818.510 W   +3.00 3.0R (no session level)
+2022-01-03 20:19 S    FVG late   1804.680  1806.840  1799.870 L   -1.00 New York PM low
+2022-01-05 20:27 L    OB         1809.650  1807.030  1824.780 L   -1.00 New York PM high
+2022-01-06 20:46 L    FVG late   1791.720  1789.770  1795.210 L   -1.00 London close high
+2022-01-09 20:55 S    FVG late   1794.950  1796.710  1789.670 L   -1.00 3.0R (no session level)
+2022-01-10 20:41 L    OB         1805.210  1802.050  1814.690 L   -1.00 3.0R (no session level)
+2022-01-12 20:28 S    FVG        1825.040  1825.500  1823.920 L   -1.00 New York lunch low
+2022-01-12 20:54 S    FVG        1825.490  1826.640  1823.920 L   -1.00 New York lunch low
+2022-01-16 20:45 L    FVG        1815.780  1813.100  1823.820 L   -1.00 3.0R (no session level)
+2022-01-18 20:23 S    BREAKER    1812.980  1814.270  1805.760 L   -1.00 New York AM low
+2022-01-19 21:45 S    FVG late   1841.000  1844.060  1826.310 L   -1.00 London close low
+2022-01-20 20:40 L    BREAKER    1837.890  1836.290  1842.280 W   +2.74 New York PM high
+2022-01-23 20:52 L    OB         1835.560  1832.540  1844.620 L   -1.00 3.0R (no session level)
+2022-01-25 20:42 L    FVG        1848.110  1846.520  1853.820 L   -1.00 New York PM high
+2022-01-30 20:27 L    FVG        1787.210  1786.260  1790.060 W   +3.00 3.0R (no session level)
+2022-01-31 21:30 S    OB         1797.230  1799.370  1794.880 L   -1.00 New York lunch low
+2022-02-01 20:32 S    BREAKER    1801.200  1801.640  1798.550 L   -1.00 New York PM low
+2022-02-03 21:58 S    FVG late   1806.140  1807.550  1790.240 L   -1.00 London close low
+2022-02-07 20:32 L    BREAKER    1821.380  1820.270  1823.560 L   -1.00 New York PM high
+2022-02-10 20:19 L    FVG        1825.000  1824.080  1836.890 L   -1.00 New York PM high
+2022-02-13 20:48 L    OB         1858.280  1857.000  1862.120 L   -1.00 3.0R (no session level)
+2022-02-14 20:07 S    BREAKER    1870.480  1872.230  1865.990 L   -1.00 New York PM low
+2022-02-15 20:23 L    BREAKER    1851.530  1850.290  1856.460 W   +3.98 New York PM high
+2022-02-16 20:16 S    BREAKER    1868.950  1871.760  1865.180 L   -1.00 New York PM low
+2022-02-20 20:24 L    OB         1896.230  1895.460  1898.540 L   -1.00 3.0R (no session level)
+2022-02-20 21:02 L    FVG late   1895.780  1891.610  1908.290 L   -1.00 3.0R (no session level)
+2022-02-21 20:18 L    FVG        1906.610  1905.360  1910.360 L   -1.00 3.0R (no session level)
+2022-02-21 21:06 L    FVG late   1907.940  1905.310  1915.830 L   -1.00 3.0R (no session level)
+2022-02-22 20:24 S    FVG        1900.300  1901.050  1893.880 L   -1.00 New York AM 09:30 low
+2022-02-22 21:24 S    OB         1900.120  1901.150  1893.880 W   +6.06 New York AM 09:30 low
+2022-02-23 20:48 L    OB         1912.280  1910.100  1918.820 W   +3.00 3.0R (no session level)
+2022-02-24 21:26 S    FVG late   1912.890  1921.520  1878.020 L   -1.00 New York PM low
+2022-02-27 21:25 L    OB         1910.600  1906.080  1924.160 L   -1.00 3.0R (no session level)
+2022-03-01 20:48 L    FVG late   1934.840  1931.000  1946.360 W   +3.00 3.0R (no session level)
+2022-03-02 20:47 L    FVG late   1928.610  1926.160  1933.330 L   -1.00 New York PM high
+2022-03-03 21:04 L    FVG late   1935.060  1929.670  1951.230 W   +3.00 3.0R (no session level)
+2022-03-06 20:20 S    BREAKER    1990.200  1993.990  1978.830 L   -1.00 3.0R (no session level)
+2022-03-06 21:41 S    FVG late   1990.640  2001.030  1959.470 L   -1.00 3.0R (no session level)
+2022-03-08 21:37 S    FVG        2047.150  2050.290  2028.830 L   -1.00 New York PM low
+2022-03-13 20:32 L    FVG late   1972.910  1970.080  1981.400 L   -1.00 3.0R (no session level)
+2022-03-17 20:24 S    FVG late   1944.030  1945.320  1935.480 W   +6.63 New York PM low
+2022-03-22 20:16 L    BREAKER    1919.620  1919.130  1924.870 L   -1.00 New York PM high
+2022-03-22 21:05 L    FVG        1919.710  1915.520  1924.870 W   +1.23 New York PM high
+2022-03-23 21:00 S    FVG late   1947.480  1948.630  1935.260 L   -1.00 New York PM low
+2022-03-24 20:10 S    BREAKER    1958.510  1960.100  1950.820 L   -1.00 London close low
+2022-03-24 21:56 S    FVG late   1960.070  1963.140  1950.820 L   -1.00 London close low
+2022-03-27 20:12 S    OB         1957.400  1958.410  1954.370 W   +3.00 3.0R (no session level)
+2022-03-28 20:12 S    OB         1923.170  1924.210  1916.930 L   -1.00 New York PM low
+2022-03-28 20:40 S    BREAKER    1923.850  1924.940  1916.930 L   -1.00 New York PM low
+2022-03-29 20:18 L    BREAKER    1918.400  1915.890  1921.380 W   +1.19 New York PM high
+2022-03-29 21:33 S    FVG        1921.610  1922.990  1914.030 L   -1.00 New York PM low
+2022-03-31 20:16 L    BREAKER    1935.800  1934.710  1948.880 L   -1.00 New York PM high
+2022-03-31 21:09 L    FVG        1935.030  1932.440  1948.880 L   -1.00 New York PM high
+2022-04-03 21:07 S    FVG late   1924.610  1926.850  1917.890 W   +3.00 3.0R (no session level)
+2022-04-05 20:43 L    FVG        1920.300  1919.400  1924.720 L   -1.00 New York PM high
+2022-04-06 20:07 S    OB         1923.010  1924.390  1915.510 L   -1.00 New York PM low
+2022-04-06 21:34 S    FVG late   1923.760  1927.300  1915.510 L   -1.00 New York PM low
+2022-04-07 20:45 S    FVG late   1933.480  1935.080  1929.510 L   -1.00 New York PM low
+2022-04-07 21:43 S    FVG late   1933.540  1935.460  1929.510 W   +2.10 New York PM low
+2022-04-11 21:07 L    OB         1952.380  1949.750  1965.000 L   -1.00 New York AM 09:30 high
+2022-04-12 21:05 S    BREAKER    1965.960  1967.820  1960.770 L   -1.00 London close low
+2022-04-13 21:37 L    FVG        1976.830  1973.450  1981.500 L   -1.00 New York lunch high
+2022-04-17 20:52 S    OB         1986.970  1988.400  1982.680 L   -1.00 3.0R (no session level)
+2022-04-17 21:19 S    OB         1986.750  1988.500  1981.500 L   -1.00 3.0R (no session level)
+2022-04-18 21:29 L    FVG        1975.690  1974.910  1982.980 L   -1.00 New York PM high
+2022-04-19 20:13 S    OB         1947.740  1950.130  1943.690 W   +1.69 New York PM low
+2022-04-20 20:57 S    BREAKER    1956.030  1957.390  1950.970 W   +3.72 New York PM low
+2022-04-21 21:29 L    FVG late   1950.920  1948.490  1954.030 L   -1.00 New York PM high
+2022-04-25 20:58 S    FVG late   1900.430  1903.770  1895.150 L   -1.00 New York PM low
+2022-04-27 20:46 S    BREAKER    1884.900  1886.810  1881.300 W   +1.88 London close low
+2022-05-02 21:21 S    FVG late   1862.880  1867.110  1857.840 W   +1.19 London close low
+2022-05-04 20:19 S    FVG late   1894.330  1896.070  1861.790 L   -1.00 New York PM low
+2022-05-05 20:39 L    BREAKER    1874.320  1873.040  1881.010 L   -1.00 New York PM high
+2022-05-08 21:01 L    FVG late   1879.320  1877.760  1884.000 L   -1.00 3.0R (no session level)
+2022-05-09 20:43 S    OB         1854.810  1855.800  1851.840 L   -1.00 3.0R (no session level)
+2022-05-09 21:45 S    BREAKER    1854.860  1856.730  1849.250 L   -1.00 3.0R (no session level)
+2022-05-10 20:21 L    OB         1833.640  1832.570  1846.870 L   -1.00 New York PM high
+2022-05-10 21:05 L    OB         1833.610  1831.990  1846.870 W   +8.19 New York PM high
+2022-05-11 21:15 S    FVG late   1856.180  1857.720  1850.590 L   -1.00 New York PM low
+2022-05-15 20:35 S    OB         1813.040  1813.870  1810.550 L   -1.00 3.0R (no session level)
+2022-05-17 21:22 S    FVG        1815.110  1817.190  1808.870 W   +3.00 3.0R (no session level)
+2022-05-18 20:13 L    FVG        1815.480  1814.270  1822.120 L   -1.00 New York PM high
+2022-05-18 21:43 L    OB         1816.490  1814.070  1822.120 L   -1.00 New York PM high
+2022-05-19 20:12 L    OB         1842.710  1841.900  1849.150 L   -1.00 London close high
+2022-05-23 20:22 L    OB         1853.590  1852.870  1858.810 L   -1.00 New York PM high
+2022-05-24 20:33 S    OB         1866.510  1868.040  1862.710 W   +2.48 New York PM low
+2022-05-25 20:20 S    OB         1853.190  1854.270  1846.540 W   +6.16 New York PM low
+2022-05-26 20:17 L    FVG        1851.360  1851.010  1853.790 L   -1.00 New York PM high
+2022-05-29 21:12 S    BREAKER    1849.940  1851.990  1843.790 L   -1.00 3.0R (no session level)
+2022-05-31 20:11 L    FVG        1835.600  1834.190  1846.070 L   -1.00 New York PM high
+2022-06-01 21:05 S    FVG late   1846.820  1848.910  1837.980 L   -1.00 New York AM 09:30 low
+2022-06-05 21:58 L    BREAKER    1853.340  1850.410  1862.130 L   -1.00 3.0R (no session level)
+2022-06-06 21:01 L    FVG        1838.080  1837.720  1843.810 L   -1.00 New York PM high
+2022-06-06 21:25 L    BREAKER    1837.970  1836.910  1843.810 W   +5.51 New York PM high
+2022-06-07 20:13 S    BREAKER    1850.340  1853.730  1844.280 L   -1.00 New York AM 09:30 low
+2022-06-08 20:52 L    FVG        1852.490  1851.490  1855.040 L   -1.00 New York PM high
+2022-06-09 20:25 L    OB         1846.240  1845.630  1850.480 L   -1.00 New York PM high
+2022-06-09 21:34 L    FVG late   1846.180  1844.860  1850.480 L   -1.00 New York PM high
+2022-06-12 20:27 S    OB         1876.040  1877.410  1871.930 W   +3.00 3.0R (no session level)
+2022-06-13 20:40 S    OB         1822.600  1823.360  1820.320 L   -1.00 3.0R (no session level)
+2022-06-14 20:19 S    OB         1810.660  1811.830  1805.090 L   -1.00 New York PM low
+2022-06-15 20:35 S    FVG late   1833.860  1836.450  1813.590 L   -1.00 New York PM low
+2022-06-19 20:30 L    FVG        1837.870  1837.030  1840.390 W   +3.00 3.0R (no session level)
+2022-06-19 21:33 S    FVG late   1839.340  1842.070  1831.150 L   -1.00 3.0R (no session level)
+2022-06-20 20:19 S    OB         1839.190  1839.880  1835.550 L   -1.00 New York PM low
+2022-06-21 21:13 L    FVG        1829.850  1826.620  1836.950 L   -1.00 New York PM high
+2022-06-22 21:39 L    FVG        1835.810  1834.970  1841.680 L   -1.00 New York PM high
+2022-06-23 21:34 S    OB         1824.850  1825.340  1823.380 L   -1.00 3.0R (no session level)
+2022-06-29 21:19 S    FVG        1818.860  1820.620  1815.650 L   -1.00 New York PM low
+2022-06-30 20:24 S    BREAKER    1806.590  1807.210  1802.640 W   +6.37 New York AM low
+2022-07-03 20:55 S    BREAKER    1808.230  1811.460  1798.540 L   -1.00 3.0R (no session level)
+2022-07-04 21:12 L    FVG        1809.150  1806.540  1812.930 L   -1.00 London open high
+2022-07-05 20:34 S    OB         1769.320  1770.690  1764.160 L   -1.00 New York PM low
+2022-07-05 21:31 S    FVG late   1770.030  1772.790  1764.160 W   +2.13 New York PM low
+2022-07-06 21:22 S    FVG late   1740.420  1742.500  1733.420 L   -1.00 New York PM low
+2022-07-10 20:56 L    FVG late   1741.870  1739.740  1748.260 L   -1.00 3.0R (no session level)
+2022-07-11 21:31 L    FVG        1731.160  1723.150  1755.190 L   -1.00 3.0R (no session level)
+2022-07-12 21:15 L    OB         1726.770  1723.470  1732.520 L   -1.00 New York lunch high
+2022-07-14 20:11 S    OB         1711.070  1712.120  1707.700 L   -1.00 New York PM low
+2022-07-17 21:02 S    OB         1709.630  1711.130  1705.130 L   -1.00 3.0R (no session level)
+2022-07-18 20:37 L    FVG late   1707.030  1705.310  1712.450 W   +3.15 New York PM high
+2022-07-19 21:41 S    OB         1711.540  1712.530  1708.530 L   -1.00 New York AM low
+2022-07-21 21:33 L    FVG        1716.880  1715.730  1720.330 L   -1.00 3.0R (no session level)
+2022-07-24 21:41 L    FVG        1724.060  1719.810  1736.810 L   -1.00 3.0R (no session level)
+2022-07-26 20:32 S    FVG        1718.750  1720.050  1716.330 L   -1.00 New York PM low
+2022-07-26 21:14 S    FVG        1718.630  1720.100  1716.330 W   +1.56 New York PM low
+2022-07-27 20:52 L    BREAKER    1737.720  1736.630  1740.210 L   -1.00 New York PM high
+2022-07-27 21:57 L    OB         1738.110  1735.310  1746.510 L   -1.00 3.0R (no session level)
+2022-07-28 20:53 L    BREAKER    1754.890  1753.850  1758.010 L   -1.00 3.0R (no session level)
+2022-07-31 20:31 L    BREAKER    1762.920  1760.370  1770.570 L   -1.00 3.0R (no session level)
+2022-08-01 20:13 S    OB         1771.770  1772.570  1766.510 L   -1.00 New York PM low
+2022-08-04 21:07 L    OB         1792.730  1791.820  1794.900 L   -1.00 New York PM high
+2022-08-07 20:47 L    OB         1774.280  1771.170  1783.610 W   +3.00 3.0R (no session level)
+2022-08-08 21:00 L    OB         1788.950  1788.010  1791.770 L   -1.00 3.0R (no session level)
+2022-08-09 20:20 L    OB         1793.630  1793.000  1796.040 L   -1.00 New York PM high
+2022-08-10 20:27 S    OB         1790.380  1792.440  1788.110 W   +1.10 New York PM low
+2022-08-11 21:19 L    BREAKER    1787.270  1786.710  1791.490 L   -1.00 New York PM high
+2022-08-11 21:45 L    OB         1787.930  1786.980  1791.490 L   -1.00 New York PM high
+2022-08-14 20:48 L    OB         1799.190  1798.700  1800.660 W   +3.00 3.0R (no session level)
+2022-08-14 21:18 S    BREAKER    1798.950  1801.740  1790.580 W   +3.00 3.0R (no session level)
+2022-08-15 20:48 S    BREAKER    1778.650  1779.670  1777.480 W   +1.15 New York PM low
+2022-08-16 21:18 L    FVG late   1775.880  1773.830  1778.640 W   +1.35 New York AM 09:30 high
+2022-08-17 20:26 S    OB         1764.880  1765.780  1761.180 L   -1.00 New York PM low
+2022-08-21 20:19 L    BREAKER    1745.850  1744.900  1748.700 L   -1.00 3.0R (no session level)
+2022-08-21 21:19 L    OB         1745.400  1744.900  1746.900 W   +3.00 3.0R (no session level)
+2022-08-23 20:39 S    OB         1746.330  1747.700  1737.820 L   -1.00 New York AM 09:30 low
+2022-08-25 20:51 L    FVG late   1756.050  1755.150  1758.910 L   -1.00 New York PM high
+2022-08-29 20:30 S    OB         1739.830  1740.450  1735.910 W   +6.32 New York PM low
+2022-08-30 20:32 L    BREAKER    1723.820  1722.590  1726.320 L   -1.00 New York PM high
+2022-08-31 20:32 L    FVG late   1708.220  1706.150  1715.190 L   -1.00 New York PM high
+2022-09-01 20:52 S    FVG        1698.200  1699.240  1688.820 L   -1.00 New York AM 09:30 low
+2022-09-01 21:46 S    FVG        1698.070  1699.140  1688.820 L   -1.00 New York AM 09:30 low
+2022-09-04 20:16 L    BREAKER    1709.590  1707.700  1715.260 W   +3.00 3.0R (no session level)
+2022-09-07 21:07 L    OB         1716.020  1715.340  1718.060 W   +3.00 3.0R (no session level)
+2022-09-11 20:36 L    BREAKER    1717.650  1716.260  1721.820 L   -1.00 3.0R (no session level)
+2022-09-11 21:41 L    OB         1717.880  1715.770  1724.210 L   -1.00 3.0R (no session level)
+2022-09-13 20:45 L    FVG        1701.310  1699.690  1707.290 L   -1.00 New York PM high
+2022-09-14 20:35 L    BREAKER    1697.280  1696.140  1699.970 L   -1.00 New York PM high
+2022-09-15 21:45 S    FVG        1663.460  1667.730  1650.650 L   -1.00 3.0R (no session level)
+2022-09-19 20:55 S    FVG        1676.240  1679.450  1669.200 W   +2.19 New York PM low
+2022-09-20 20:25 S    BREAKER    1665.150  1667.470  1661.580 L   -1.00 New York PM low
+2022-09-22 20:21 S    BREAKER    1672.840  1673.630  1669.370 L   -1.00 New York PM low
+2022-09-22 21:08 S    FVG late   1673.000  1674.820  1669.370 L   -1.00 New York PM low
+2022-09-22 21:41 S    OB         1672.490  1675.900  1667.920 W   +1.34 London close low
+2022-09-25 20:39 S    BREAKER    1643.030  1645.590  1635.350 W   +3.00 3.0R (no session level)
+2022-09-28 21:14 L    FVG late   1656.120  1652.870  1662.670 L   -1.00 New York PM high
+2022-09-29 21:24 S    BREAKER    1662.880  1665.250  1657.220 L   -1.00 New York PM low
+2022-10-02 20:40 S    FVG        1664.650  1665.320  1662.640 L   -1.00 3.0R (no session level)
+2022-10-06 20:46 L    OB         1711.720  1710.870  1715.180 L   -1.00 New York PM high
+2022-10-06 21:49 L    FVG        1711.170  1709.580  1715.180 L   -1.00 New York PM high
+2022-10-09 20:54 L    FVG        1695.540  1693.830  1700.670 L   -1.00 3.0R (no session level)
+2022-10-10 21:41 L    BREAKER    1669.200  1667.960  1671.650 L   -1.00 New York PM high
+2022-10-11 21:30 L    FVG        1663.500  1661.750  1679.410 L   -1.00 New York PM high
+2022-10-12 20:45 S    BREAKER    1673.970  1675.430  1669.870 W   +2.81 New York PM low
+2022-10-13 20:41 L    BREAKER    1662.950  1661.840  1672.330 L   -1.00 New York PM high
+2022-10-17 20:30 S    FVG        1651.160  1651.630  1646.710 L   -1.00 New York PM low
+2022-10-17 20:45 S    OB         1651.000  1651.710  1646.710 L   -1.00 New York PM low
+2022-10-18 20:47 L    BREAKER    1652.100  1650.950  1654.470 L   -1.00 London close high
+2022-10-18 21:45 L    FVG late   1651.960  1650.630  1654.470 L   -1.00 London close high
+2022-10-19 20:29 L    BREAKER    1628.790  1626.030  1637.740 L   -1.00 New York AM 09:30 high
+2022-10-19 21:37 L    FVG late   1626.680  1625.020  1631.230 L   -1.00 New York lunch high
+2022-10-20 20:32 S    BREAKER    1626.190  1627.480  1624.810 L   -1.00 New York PM low
+2022-10-20 21:04 S    BREAKER    1626.650  1627.690  1624.810 L   -1.00 New York PM low
+2022-10-24 21:51 S    FVG late   1650.920  1654.910  1643.980 W   +1.74 New York AM 09:30 low
+2022-10-25 20:30 S    BREAKER    1651.900  1653.970  1639.040 L   -1.00 New York AM low
+2022-10-25 21:59 S    FVG late   1652.820  1654.370  1639.040 L   -1.00 New York AM low
+2022-10-26 20:58 S    FVG        1667.160  1669.390  1662.270 L   -1.00 New York AM 09:30 low
+2022-10-26 21:48 S    FVG        1667.910  1670.820  1662.270 W   +1.94 New York AM 09:30 low
+2022-10-27 20:54 L    FVG        1661.690  1660.550  1665.790 W   +3.60 New York AM 09:30 high
+2022-10-31 20:20 L    OB         1632.350  1630.730  1637.630 W   +3.26 New York PM high
+2022-11-03 21:30 S    FVG late   1629.960  1632.150  1624.880 L   -1.00 New York lunch low
+2022-11-06 21:11 L    OB         1671.500  1670.630  1674.110 L   -1.00 3.0R (no session level)
+2022-11-06 21:46 L    FVG late   1671.340  1670.410  1674.130 W   +3.00 3.0R (no session level)
+2022-11-09 20:46 S    BREAKER    1705.590  1708.890  1702.210 L   -1.00 New York PM low
+2022-11-10 21:38 S    BREAKER    1751.660  1753.410  1746.290 L   -1.00 New York lunch low
+2022-11-13 21:00 S    OB         1763.320  1766.270  1754.470 L   -1.00 3.0R (no session level)
+2022-11-14 20:55 S    BREAKER    1769.950  1772.340  1766.620 L   -1.00 London close low
+2022-11-15 20:20 L    FVG        1776.530  1775.160  1785.700 L   -1.00 New York PM high
+2022-11-15 21:45 L    FVG        1776.420  1773.630  1785.700 L   -1.00 New York PM high
+2022-11-17 21:00 S    BREAKER    1763.520  1764.530  1757.720 L   -1.00 New York lunch low
+2022-11-23 20:21 L    OB         1754.830  1752.670  1761.310 L   -1.00 3.0R (no session level)
+2022-11-23 21:24 L    BREAKER    1754.780  1752.320  1762.160 L   -1.00 3.0R (no session level)
+2022-11-29 20:31 S    BREAKER    1750.990  1751.690  1746.900 L   -1.00 New York AM low
+2022-12-06 20:24 L    OB         1769.670  1768.660  1772.710 W   +3.01 New York PM high
+2022-12-11 20:24 L    FVG        1792.350  1790.860  1796.820 L   -1.00 3.0R (no session level)
+2022-12-13 20:48 S    OB         1810.490  1812.640  1805.350 L   -1.00 New York lunch low
+2022-12-15 20:37 S    BREAKER    1777.040  1778.720  1773.990 L   -1.00 New York AM 09:30 low
+2022-12-19 20:51 S    FVG late   1786.540  1787.840  1783.780 L   -1.00 London close low
+2022-12-20 21:44 S    OB         1818.570  1819.820  1814.220 W   +3.48 New York PM low
+2022-12-21 20:33 S    FVG        1819.210  1819.750  1812.810 L   -1.00 New York PM low
+2022-12-21 21:22 S    FVG late   1818.370  1819.390  1812.810 L   -1.00 New York PM low
+2022-12-22 20:23 L    BREAKER    1792.690  1791.190  1795.090 W   +1.60 New York PM high
+2022-12-22 21:33 S    OB         1794.110  1795.490  1784.840 L   -1.00 New York PM low
+2022-12-26 20:18 S    OB         1802.720  1803.360  1800.800 L   -1.00 3.0R (no session level)
+2022-12-27 21:36 S    FVG late   1811.760  1814.490  1807.960 W   +1.39 London close low
+2022-12-28 20:07 S    OB         1806.200  1806.740  1802.760 L   -1.00 New York PM low
+2022-12-28 20:27 S    BREAKER    1806.400  1807.270  1802.760 L   -1.00 New York PM low
+2022-12-29 20:10 S    FVG        1816.140  1817.030  1811.930 L   -1.00 London close low
+2022-12-29 21:25 S    FVG late   1816.150  1818.070  1811.930 L   -1.00 London close low
+2023-01-02 21:07 L    FVG late   1830.360  1826.820  1840.980 W   +3.00 3.0R (no session level)
+2023-01-04 20:17 S    BREAKER    1856.160  1857.160  1847.060 L   -1.00 New York PM low
+2023-01-04 21:42 S    BREAKER    1855.180  1858.940  1847.060 W   +2.16 New York PM low
+2023-01-05 20:41 S    BREAKER    1834.330  1834.980  1829.690 L   -1.00 New York lunch low
+2023-01-10 21:36 S    OB         1875.910  1878.420  1872.110 L   -1.00 New York PM low
+2023-01-11 20:10 S    FVG        1878.280  1878.800  1872.850 L   -1.00 New York lunch low
+2023-01-12 21:05 L    OB         1897.970  1896.010  1901.560 L   -1.00 New York AM high
+2023-01-15 20:40 S    FVG late   1920.060  1922.150  1913.790 L   -1.00 3.0R (no session level)
+2023-01-17 20:20 S    BREAKER    1908.400  1909.050  1903.740 L   -1.00 New York PM low
+2023-01-19 20:52 L    BREAKER    1932.180  1929.380  1935.160 L   -1.00 New York PM high
+2023-01-22 20:31 S    BREAKER    1931.520  1932.890  1927.410 L   -1.00 3.0R (no session level)
+2023-01-22 21:55 S    FVG late   1932.220  1935.460  1922.500 W   +3.00 3.0R (no session level)
+2023-01-24 20:38 S    FVG        1937.410  1938.830  1933.760 L   -1.00 New York PM low
+2023-01-25 20:49 L    FVG late   1945.290  1942.440  1953.840 L   -1.00 3.0R (no session level)
+2023-01-31 20:31 S    OB         1926.750  1928.690  1920.450 L   -1.00 London close low
+2023-02-02 20:15 S    OB         1916.300  1917.550  1911.260 L   -1.00 New York PM low
+2023-02-02 21:25 S    FVG late   1916.560  1918.610  1911.260 W   +2.59 New York PM low
+2023-02-06 20:43 S    FVG late   1870.650  1872.220  1865.200 L   -1.00 New York PM low
+2023-02-07 20:26 S    OB         1876.610  1878.010  1864.980 L   -1.00 New York PM low
+2023-02-07 20:59 S    BREAKER    1876.360  1878.410  1864.980 L   -1.00 New York PM low
+2023-02-09 20:34 S    FVG late   1862.480  1865.430  1858.850 W   +1.23 New York PM low
+2023-02-13 20:56 S    OB         1856.200  1856.620  1851.260 L   -1.00 New York PM low
+2023-02-15 20:16 L    BREAKER    1836.240  1834.460  1838.680 W   +1.37 New York AM 09:30 high
+2023-02-19 20:18 S    FVG        1839.290  1840.120  1836.800 L   -1.00 3.0R (no session level)
+2023-02-20 20:06 L    FVG        1841.710  1841.230  1846.570 L   -1.00 London close high
+2023-02-20 21:02 L    OB         1842.180  1839.970  1846.570 L   -1.00 London close high
+2023-02-21 20:17 S    BREAKER    1836.070  1837.960  1831.760 L   -1.00 New York PM low
+2023-02-21 21:02 S    OB         1836.920  1838.390  1831.760 L   -1.00 New York PM low
+2023-02-23 20:20 S    OB         1826.300  1827.070  1819.240 L   -1.00 New York PM low
+2023-02-26 20:27 S    BREAKER    1812.660  1814.150  1808.190 L   -1.00 3.0R (no session level)
+2023-02-26 21:11 S    FVG        1813.030  1813.950  1810.270 L   -1.00 3.0R (no session level)
+2023-02-27 20:21 L    BREAKER    1817.100  1815.350  1820.150 L   -1.00 New York PM high
+2023-03-01 21:30 L    FVG late   1835.500  1831.090  1841.650 L   -1.00 New York lunch high
+2023-03-02 20:29 S    FVG        1840.180  1841.460  1834.220 L   -1.00 New York PM low
+2023-03-05 21:26 L    FVG late   1852.230  1850.690  1856.850 W   +3.00 3.0R (no session level)
+2023-03-06 20:15 S    OB         1845.730  1846.490  1843.450 L   -1.00 3.0R (no session level)
+2023-03-08 20:31 S    OB         1814.400  1816.420  1812.190 W   +1.09 New York AM low
+2023-03-12 20:25 L    BREAKER    1880.610  1875.140  1897.020 L   -1.00 3.0R (no session level)
+2023-03-13 21:00 S    FVG        1912.630  1914.070  1907.920 W   +3.27 New York PM low
+2023-03-14 21:32 L    FVG        1902.470  1899.890  1909.760 L   -1.00 New York PM high
+2023-03-15 20:45 S    FVG        1923.360  1924.390  1909.090 W   +13.85 New York PM low
+2023-03-16 21:28 S    BREAKER    1921.270  1922.380  1914.700 L   -1.00 New York PM low
+2023-03-20 20:30 S    FVG        1976.900  1979.400  1972.960 L   -1.00 New York lunch low
+2023-03-21 20:13 S    OB         1943.290  1944.280  1935.350 L   -1.00 New York PM low
+2023-03-21 21:39 S    FVG        1944.020  1946.200  1935.350 W   +3.98 New York PM low
+2023-03-22 21:07 S    FVG        1969.980  1973.650  1944.930 L   -1.00 New York PM low
+2023-03-23 20:35 L    OB         1992.570  1989.670  2003.260 L   -1.00 New York PM high
+2023-03-27 20:45 S    BREAKER    1958.210  1959.680  1950.710 L   -1.00 New York PM low
+2023-03-30 20:51 L    OB         1978.310  1977.610  1983.070 W   +6.80 New York PM high
+2023-04-02 20:14 L    OB         1960.350  1956.680  1971.360 L   -1.00 3.0R (no session level)
+2023-04-04 20:27 L    BREAKER    2021.940  2021.020  2024.940 L   -1.00 New York lunch high
+2023-04-04 21:31 L    FVG late   2021.120  2019.400  2024.940 W   +2.22 New York lunch high
+2023-04-10 21:10 S    FVG        1991.880  1995.340  1987.600 L   -1.00 New York PM low
+2023-04-11 20:24 S    BREAKER    2004.740  2005.220  1999.670 L   -1.00 London close low
+2023-04-12 20:20 S    BREAKER    2016.950  2019.760  2009.410 L   -1.00 New York PM low
+2023-04-13 20:16 S    OB         2038.790  2040.480  2036.580 L   -1.00 New York PM low
+2023-04-18 20:52 S    BREAKER    2006.070  2006.750  2003.400 L   -1.00 New York PM low
+2023-04-19 21:04 S    FVG        1994.690  1996.600  1990.290 L   -1.00 New York lunch low
+2023-04-20 21:29 L    BREAKER    2002.680  2001.650  2008.240 L   -1.00 New York PM high
+2023-04-20 21:52 L    BREAKER    2002.050  2000.480  2008.240 L   -1.00 New York PM high
+2023-04-23 21:40 L    FVG late   1983.870  1981.280  1991.640 L   -1.00 3.0R (no session level)
+2023-04-24 21:43 S    FVG late   1996.170  2000.860  1987.420 W   +1.87 New York PM low
+2023-04-26 20:13 S    BREAKER    1991.510  1992.160  1983.270 L   -1.00 New York PM low
+2023-04-26 21:53 S    FVG        1992.050  1995.100  1983.270 L   -1.00 New York PM low
+2023-04-27 20:52 L    FVG        1986.230  1985.550  1991.120 L   -1.00 New York PM high
+2023-05-01 20:57 S    OB         1982.890  1983.670  1979.370 L   -1.00 New York PM low
+2023-05-01 21:53 S    BREAKER    1982.700  1985.170  1979.370 L   -1.00 New York PM low
+2023-05-02 20:44 S    BREAKER    2016.180  2017.010  2011.180 L   -1.00 New York PM low
+2023-05-03 20:58 L    FVG        2055.250  2051.750  2065.750 L   -1.00 3.0R (no session level)
+2023-05-04 21:00 L    OB         2048.790  2048.180  2054.090 L   -1.00 New York lunch high
+2023-05-07 20:55 S    FVG        2017.480  2018.480  2014.480 L   -1.00 3.0R (no session level)
+2023-05-07 21:25 S    OB         2016.920  2018.530  2012.090 L   -1.00 3.0R (no session level)
+2023-05-08 20:23 L    BREAKER    2020.490  2019.590  2025.560 L   -1.00 New York PM high
+2023-05-09 20:17 S    FVG        2036.960  2038.170  2026.810 W   +8.39 New York lunch low
+2023-05-11 20:18 S    FVG        2016.550  2017.000  2013.430 L   -1.00 New York PM low
+2023-05-11 20:52 S    OB         2015.970  2017.500  2013.430 W   +1.66 New York PM low
+2023-05-15 20:13 L    BREAKER    2015.050  2014.110  2019.930 L   -1.00 New York PM high
+2023-05-17 20:31 L    FVG late   1982.510  1981.950  1984.490 W   +3.54 New York PM high
+2023-05-18 20:20 S    OB         1958.880  1959.680  1955.120 L   -1.00 New York PM low
+2023-05-18 20:36 S    BREAKER    1958.910  1959.240  1955.120 L   -1.00 New York PM low
+2023-05-18 21:54 S    OB         1956.770  1960.340  1951.910 L   -1.00 London close low
+2023-05-21 21:15 L    OB         1979.720  1978.360  1983.800 L   -1.00 3.0R (no session level)
+2023-05-22 20:39 S    BREAKER    1970.180  1971.720  1965.560 W   +3.00 3.0R (no session level)
+2023-05-24 21:07 L    OB         1958.110  1957.660  1965.190 L   -1.00 New York PM high
+2023-05-24 21:35 L    FVG late   1957.830  1955.690  1965.190 L   -1.00 New York PM high
+2023-05-25 20:32 L    FVG        1939.670  1939.000  1944.950 L   -1.00 New York PM high
+2023-05-28 21:42 L    OB         1944.250  1940.190  1956.430 L   -1.00 3.0R (no session level)
+2023-05-30 21:30 L    FVG late   1958.650  1957.370  1960.770 L   -1.00 New York PM high
+2023-05-31 20:31 L    OB         1966.520  1965.550  1968.680 L   -1.00 New York PM high
+2023-05-31 21:12 L    OB         1965.770  1964.870  1968.680 L   -1.00 New York PM high
+2023-06-01 20:22 S    OB         1976.210  1977.480  1969.840 L   -1.00 London close low
+2023-06-04 21:20 L    FVG        1947.000  1945.660  1951.020 L   -1.00 3.0R (no session level)
+2023-06-05 21:00 L    BREAKER    1960.950  1960.490  1963.980 L   -1.00 New York PM high
+2023-06-06 20:33 S    OB         1964.110  1964.560  1962.310 L   -1.00 New York PM low
+2023-06-07 21:20 S    FVG late   1945.300  1946.660  1941.220 L   -1.00 3.0R (no session level)
+2023-06-08 21:09 L    OB         1965.100  1963.320  1969.190 L   -1.00 New York lunch high
+2023-06-08 21:53 L    OB         1964.920  1963.140  1969.190 L   -1.00 New York lunch high
+2023-06-12 20:29 L    OB         1960.240  1959.590  1965.920 L   -1.00 New York AM high
+2023-06-15 20:16 L    OB         1958.810  1957.700  1960.230 L   -1.00 New York PM high
+2023-06-18 20:46 S    BREAKER    1956.960  1958.650  1951.890 L   -1.00 3.0R (no session level)
+2023-06-20 20:34 S    OB         1937.280  1938.220  1934.130 L   -1.00 New York lunch low
+2023-06-20 21:50 S    BREAKER    1936.900  1938.340  1934.130 L   -1.00 New York lunch low
+2023-06-21 21:21 L    BREAKER    1932.840  1931.460  1937.560 L   -1.00 New York PM high
+2023-06-22 21:08 S    FVG late   1914.860  1916.020  1911.380 W   +3.00 3.0R (no session level)
+2023-06-25 20:33 S    BREAKER    1925.350  1926.330  1922.410 L   -1.00 3.0R (no session level)
+2023-06-25 21:12 S    BREAKER    1925.180  1927.460  1918.340 L   -1.00 3.0R (no session level)
+2023-06-26 20:45 S    FVG late   1922.890  1924.770  1917.250 L   -1.00 3.0R (no session level)
+2023-06-27 20:35 S    FVG        1915.760  1917.150  1910.880 W   +3.51 New York PM low
+2023-06-29 20:16 S    OB         1908.400  1909.000  1906.170 L   -1.00 New York PM low
+2023-06-29 20:54 S    FVG late   1908.570  1909.160  1906.170 L   -1.00 New York PM low
+2023-06-29 21:16 S    OB         1908.460  1909.690  1906.170 L   -1.00 New York PM low
+2023-07-02 20:38 S    OB         1918.320  1918.800  1916.880 W   +3.00 3.0R (no session level)
+2023-07-02 21:41 L    FVG        1918.170  1915.970  1924.770 L   -1.00 3.0R (no session level)
+2023-07-03 20:29 S    BREAKER    1920.980  1921.710  1911.570 L   -1.00 New York AM low
+2023-07-03 21:15 S    OB         1921.300  1922.080  1911.570 L   -1.00 New York AM low
+2023-07-04 21:28 S    FVG late   1926.070  1927.060  1924.500 W   +1.59 New York PM low
+2023-07-05 20:21 L    OB         1917.000  1916.320  1921.310 L   -1.00 New York PM high
+2023-07-05 21:21 L    FVG        1916.710  1916.040  1921.310 W   +6.87 New York PM high
+2023-07-06 20:07 L    BREAKER    1912.090  1911.350  1915.020 L   -1.00 New York AM 09:30 high
+2023-07-06 21:14 L    FVG        1911.100  1909.580  1915.020 W   +2.58 New York AM 09:30 high
+2023-07-09 20:36 L    BREAKER    1923.870  1922.780  1927.140 L   -1.00 3.0R (no session level)
+2023-07-12 21:06 L    BREAKER    1957.650  1956.510  1961.070 L   -1.00 3.0R (no session level)
+2023-07-12 21:32 L    BREAKER    1957.520  1956.630  1960.190 W   +3.00 3.0R (no session level)
+2023-07-16 21:44 S    FVG        1953.400  1955.870  1945.990 L   -1.00 3.0R (no session level)
+2023-07-18 21:03 L    OB         1977.320  1976.540  1981.480 L   -1.00 New York lunch high
+2023-07-20 21:31 S    OB         1972.590  1973.340  1968.270 L   -1.00 New York PM low
+2023-07-20 21:52 S    BREAKER    1972.950  1973.720  1968.270 W   +6.08 New York PM low
+2023-07-23 20:23 S    OB         1961.380  1961.810  1960.090 L   -1.00 3.0R (no session level)
+2023-07-23 20:58 S    BREAKER    1961.270  1961.950  1959.230 L   -1.00 3.0R (no session level)
+2023-07-24 20:21 S    BREAKER    1954.130  1954.730  1952.330 L   -1.00 3.0R (no session level)
+2023-07-24 20:54 S    FVG        1954.580  1955.640  1951.400 L   -1.00 3.0R (no session level)
+2023-07-25 21:03 S    OB         1965.200  1966.010  1961.840 L   -1.00 New York PM low
+2023-07-26 20:44 L    BREAKER    1972.070  1971.090  1978.310 W   +6.37 New York PM high
+2023-07-27 21:19 S    BREAKER    1947.180  1948.330  1942.540 L   -1.00 New York lunch low
+2023-07-30 20:11 L    OB         1957.880  1957.390  1959.350 L   -1.00 3.0R (no session level)
+2023-07-30 21:00 L    FVG        1958.180  1956.330  1963.730 L   -1.00 3.0R (no session level)
+2023-08-01 21:11 L    FVG        1949.040  1948.360  1953.790 L   -1.00 New York AM 09:30 high
+2023-08-01 21:30 L    BREAKER    1949.020  1947.920  1953.790 L   -1.00 New York AM 09:30 high
+2023-08-02 21:15 S    OB         1936.540  1936.970  1932.900 L   -1.00 London close low
+2023-08-03 20:21 S    FVG        1935.200  1935.950  1932.470 L   -1.00 New York PM low
+2023-08-03 21:19 S    FVG        1935.890  1937.450  1932.470 L   -1.00 New York PM low
+2023-08-03 21:54 S    FVG        1936.130  1937.940  1932.470 W   +2.02 New York PM low
+2023-08-06 20:30 S    FVG late   1943.730  1945.310  1938.990 W   +3.00 3.0R (no session level)
+2023-08-08 21:04 S    BREAKER    1924.760  1926.500  1922.740 L   -1.00 New York AM low
+2023-08-09 21:52 L    OB         1918.240  1915.280  1927.480 W   +3.12 New York AM 09:30 high
+2023-08-13 21:53 L    FVG late   1912.060  1910.040  1918.120 L   -1.00 3.0R (no session level)
+2023-08-14 21:00 L    FVG        1906.790  1904.930  1912.740 L   -1.00 New York PM high
+2023-08-14 21:56 L    FVG late   1907.020  1903.590  1912.740 L   -1.00 New York PM high
+2023-08-15 20:27 L    OB         1902.130  1900.920  1905.480 L   -1.00 New York PM high
+2023-08-16 21:43 L    FVG late   1892.300  1889.590  1899.640 W   +2.71 New York PM high
+2023-08-20 20:51 S    FVG        1890.170  1891.110  1887.350 W   +3.00 3.0R (no session level)
+2023-08-21 20:26 L    FVG late   1894.610  1893.640  1898.770 W   +4.29 New York AM high
+2023-08-23 21:15 S    FVG late   1918.010  1919.290  1908.260 L   -1.00 New York AM 09:30 low
+2023-08-24 20:42 L    FVG late   1915.710  1915.160  1919.640 L   -1.00 New York PM high
+2023-08-24 21:30 L    OB         1915.800  1914.700  1919.640 L   -1.00 New York PM high
+2023-08-27 20:41 S    BREAKER    1915.800  1916.360  1914.120 L   -1.00 3.0R (no session level)
+2023-08-27 20:59 S    FVG late   1915.820  1916.610  1913.450 L   -1.00 3.0R (no session level)
+2023-08-27 21:45 S    BREAKER    1916.030  1917.380  1911.980 L   -1.00 3.0R (no session level)
+2023-08-28 20:27 S    FVG late   1921.290  1922.040  1918.840 L   -1.00 New York PM low
+2023-08-28 20:57 S    FVG late   1921.550  1921.890  1918.840 L   -1.00 New York PM low
+2023-08-29 20:24 L    BREAKER    1936.530  1935.930  1938.080 L   -1.00 New York PM high
+2023-08-29 21:32 L    FVG        1936.500  1935.830  1938.080 L   -1.00 New York PM high
+2023-08-29 21:52 L    FVG late   1936.350  1935.370  1938.080 L   -1.00 New York PM high
+2023-08-31 21:00 S    OB         1940.050  1940.250  1939.450 L   -1.00 3.0R (no session level)
+2023-09-03 21:17 S    FVG late   1940.840  1942.370  1936.250 L   -1.00 3.0R (no session level)
+2023-09-04 21:02 L    OB         1937.660  1936.950  1938.800 L   -1.00 New York PM high
+2023-09-06 20:41 L    FVG late   1916.950  1916.310  1919.050 W   +3.28 New York PM high
+2023-09-12 20:46 S    BREAKER    1913.020  1913.710  1911.790 L   -1.00 New York PM low
+2023-09-19 20:38 L    FVG late   1930.980  1930.370  1933.000 L   -1.00 New York PM high
+2023-09-24 20:52 L    FVG late   1924.690  1923.280  1928.920 L   -1.00 3.0R (no session level)
+2023-09-26 20:23 S    FVG        1902.000  1902.450  1899.110 L   -1.00 New York PM low
+2023-09-26 21:47 S    FVG late   1901.940  1903.900  1899.110 W   +1.44 New York PM low
+2023-09-27 20:24 S    FVG        1877.170  1877.880  1872.500 L   -1.00 New York PM low
+2023-09-28 20:36 S    FVG late   1866.610  1867.200  1860.970 L   -1.00 New York PM low
+2023-10-03 20:55 L    FVG        1822.830  1821.840  1825.930 L   -1.00 New York PM high
+2023-10-03 21:52 L    FVG        1822.790  1820.790  1825.930 L   -1.00 New York PM high
+2023-10-05 21:34 L    FVG late   1821.460  1819.660  1823.870 W   +1.34 New York AM high
+2023-10-08 21:09 L    OB         1848.400  1846.180  1855.060 L   -1.00 3.0R (no session level)
+2023-10-09 20:29 S    FVG        1862.540  1865.390  1850.570 L   -1.00 New York PM low
+2023-10-11 20:21 S    OB         1875.100  1875.720  1870.790 L   -1.00 New York PM low
+2023-10-12 20:44 S    OB         1871.160  1872.080  1867.890 L   -1.00 New York PM low
+2023-10-18 21:19 S    FVG        1951.460  1953.280  1944.590 L   -1.00 New York lunch low
+2023-10-19 20:59 L    OB         1974.840  1974.040  1977.240 L   -1.00 3.0R (no session level)
+2023-10-23 20:55 S    BREAKER    1973.500  1975.860  1971.110 L   -1.00 New York PM low
+2023-10-24 20:56 S    BREAKER    1973.030  1975.240  1968.850 L   -1.00 New York lunch low
+2023-10-24 21:33 S    FVG        1973.450  1975.300  1968.850 L   -1.00 New York lunch low
+2023-10-25 21:00 S    FVG late   1983.590  1984.700  1962.890 L   -1.00 London close low
+2023-10-26 20:21 L    FVG late   1983.490  1982.850  1987.860 W   +6.83 New York PM high
+2023-10-29 21:30 S    FVG late   2003.630  2006.680  1994.480 W   +3.00 3.0R (no session level)
+2023-10-30 20:53 S    BREAKER    1995.340  1996.250  1991.930 L   -1.00 New York AM 09:30 low
+2023-10-30 21:48 S    BREAKER    1995.620  1997.240  1991.930 W   +2.28 New York AM 09:30 low
+2023-11-01 20:11 S    OB         1985.610  1985.870  1969.830 L   -1.00 New York PM low
+2023-11-01 21:05 S    OB         1985.620  1986.130  1969.830 L   -1.00 New York PM low
+2023-11-05 20:42 S    BREAKER    1991.730  1993.090  1987.650 L   -1.00 3.0R (no session level)
+2023-11-05 21:16 S    FVG        1991.470  1992.940  1987.060 W   +3.00 3.0R (no session level)
+2023-11-06 20:30 L    OB         1976.140  1974.790  1982.400 L   -1.00 New York PM high
+2023-11-07 21:01 L    BREAKER    1968.410  1967.470  1971.130 L   -1.00 London open high
+2023-11-08 21:21 S    FVG late   1951.590  1954.600  1947.410 W   +1.39 New York PM low
+2023-11-09 21:03 S    BREAKER    1959.390  1960.820  1956.170 W   +2.25 New York PM low
+2023-11-12 20:46 L    OB         1940.020  1938.000  1946.080 L   -1.00 3.0R (no session level)
+2023-11-13 21:15 S    OB         1946.320  1948.370  1931.620 L   -1.00 New York AM 09:30 low
+2023-11-14 20:15 S    BREAKER    1963.290  1964.000  1958.930 L   -1.00 New York AM 09:30 low
+2023-11-14 21:35 S    BREAKER    1963.580  1964.080  1958.930 L   -1.00 New York AM 09:30 low
+2023-11-16 20:21 S    FVG        1984.870  1986.930  1979.170 L   -1.00 London close low
+2023-11-21 20:23 L    OB         1996.920  1996.630  2000.640 L   -1.00 New York PM high
+2023-11-21 21:53 L    FVG        1997.240  1995.470  2000.640 W   +1.92 New York PM high
+2023-11-22 20:10 S    BREAKER    1991.900  1992.570  1986.910 L   -1.00 New York PM low
+2023-11-22 20:23 S    FVG        1992.140  1992.850  1986.910 L   -1.00 New York PM low
+2023-11-22 20:38 S    FVG        1992.010  1992.730  1986.910 L   -1.00 New York PM low
+2023-11-23 21:45 S    OB         1994.000  1994.950  1991.700 W   +2.42 New York PM low
+2023-11-28 20:26 S    OB         2049.000  2051.990  2038.240 W   +3.60 New York PM low
+2023-11-29 20:49 L    OB         2044.610  2044.000  2049.580 L   -1.00 New York PM high
+2023-11-30 20:23 S    FVG        2041.870  2043.410  2033.630 L   -1.00 New York PM low
+2023-12-03 20:25 L    BREAKER    2092.820  2088.940  2104.460 L   -1.00 3.0R (no session level)
+2023-12-04 20:17 L    OB         2036.840  2035.340  2053.400 L   -1.00 New York AM 09:30 high
+2023-12-05 20:36 S    BREAKER    2020.540  2022.680  2016.670 L   -1.00 New York PM low
+2023-12-07 20:44 S    FVG        2031.200  2033.130  2020.200 L   -1.00 New York lunch low
+2023-12-14 20:31 S    OB         2032.950  2033.780  2029.070 L   -1.00 New York PM low
+2023-12-17 20:40 S    FVG        2020.590  2023.460  2011.980 L   -1.00 3.0R (no session level)
+2023-12-18 20:29 L    BREAKER    2027.130  2026.570  2028.810 L   -1.00 3.0R (no session level)
+2023-12-19 21:38 L    FVG late   2038.960  2036.720  2045.500 L   -1.00 New York lunch high
+2023-12-20 20:14 S    BREAKER    2033.810  2034.590  2031.470 L   -1.00 3.0R (no session level)
+2023-12-21 21:23 L    OB         2048.170  2046.830  2052.190 W   +3.00 3.0R (no session level)
+2023-12-26 21:16 S    FVG late   2065.660  2067.870  2058.080 L   -1.00 New York PM low
+2024-01-01 21:03 S    FVG late   2065.800  2069.820  2053.740 L   -1.00 3.0R (no session level)
+2024-01-02 21:02 S    BREAKER    2062.100  2062.590  2058.000 L   -1.00 New York PM low
+2024-01-07 20:36 S    OB         2045.630  2046.600  2042.720 W   +3.00 3.0R (no session level)
+2024-01-07 21:23 L    BREAKER    2043.010  2041.690  2046.970 L   -1.00 3.0R (no session level)
+2024-01-08 21:02 S    BREAKER    2033.570  2035.630  2026.120 L   -1.00 New York PM low
+2024-01-08 21:35 S    OB         2034.920  2035.880  2026.120 L   -1.00 New York PM low
+2024-01-10 20:46 S    OB         2028.340  2028.910  2020.450 L   -1.00 New York PM low
+2024-01-11 20:12 L    OB         2031.020  2030.060  2039.670 W   +9.01 New York AM high
+2024-01-15 20:57 L    BREAKER    2051.230  2049.950  2056.390 L   -1.00 New York lunch high
+2024-01-16 20:40 S    BREAKER    2028.830  2030.090  2024.270 L   -1.00 New York PM low
+2024-01-16 21:43 S    FVG        2028.800  2032.980  2024.270 W   +1.08 New York PM low
+2024-01-17 20:16 S    BREAKER    2010.450  2011.120  2001.830 L   -1.00 New York PM low
+2024-01-18 21:22 S    BREAKER    2023.760  2025.540  2018.360 L   -1.00 New York PM low
+2024-01-21 20:54 S    FVG late   2029.170  2032.140  2020.260 W   +3.00 3.0R (no session level)
+2024-01-22 20:47 L    OB         2020.370  2019.580  2024.600 W   +5.35 New York lunch high
+2024-01-24 20:49 L    OB         2016.090  2014.470  2025.360 L   -1.00 London close high
+2024-01-25 20:50 S    FVG late   2022.010  2024.200  2013.370 L   -1.00 New York PM low
+2024-01-28 21:12 S    FVG        2022.170  2025.450  2012.330 L   -1.00 3.0R (no session level)
+2024-01-31 20:12 L    BREAKER    2041.000  2039.990  2050.770 L   -1.00 New York PM high
+2024-02-01 20:10 L    BREAKER    2055.430  2054.500  2058.700 L   -1.00 New York PM high
+2024-02-01 21:01 L    FVG late   2054.620  2052.840  2058.700 L   -1.00 New York PM high
+2024-02-04 21:45 S    FVG late   2035.520  2038.710  2025.950 W   +3.00 3.0R (no session level)
+2024-02-05 20:24 S    BREAKER    2027.510  2028.530  2021.390 L   -1.00 New York lunch low
+2024-02-06 21:37 L    OB         2034.600  2034.220  2036.990 L   -1.00 New York PM high
+2024-02-07 20:19 S    FVG        2037.680  2038.060  2032.680 L   -1.00 New York AM 09:30 low
+2024-02-07 21:28 S    BREAKER    2037.050  2038.680  2032.680 W   +2.68 New York AM 09:30 low
+2024-02-08 20:33 S    OB         2034.130  2034.860  2031.200 L   -1.00 New York PM low
+2024-02-08 21:48 S    FVG        2034.450  2035.140  2031.200 W   +4.71 New York PM low
+2024-02-12 21:08 S    FVG late   2019.550  2021.180  2015.590 L   -1.00 New York lunch low
+2024-02-13 20:43 L    FVG late   1991.760  1988.860  1995.560 L   -1.00 New York PM high
+2024-02-14 21:26 S    FVG        1993.440  1994.360  1989.630 L   -1.00 New York PM low
+2024-02-15 20:43 S    BREAKER    2003.890  2004.870  2000.120 L   -1.00 New York lunch low
+2024-02-15 21:48 S    OB         2004.610  2005.640  2000.120 L   -1.00 New York lunch low
+2024-02-18 20:27 S    BREAKER    2018.250  2020.760  2010.720 L   -1.00 3.0R (no session level)
+2024-02-19 20:59 S    FVG        2017.060  2019.210  2013.220 L   -1.00 London close low
+2024-02-21 21:02 S    FVG        2027.080  2028.530  2020.000 L   -1.00 New York PM low
+2024-02-22 20:28 S    FVG        2026.090  2026.910  2020.280 L   -1.00 New York PM low
+2024-02-22 21:30 S    FVG late   2025.930  2027.390  2020.280 W   +3.87 New York PM low
+2024-02-25 20:53 L    OB         2031.950  2029.840  2038.280 L   -1.00 3.0R (no session level)
+2024-02-27 21:46 S    FVG late   2031.040  2033.760  2022.880 L   -1.00 3.0R (no session level)
+2024-03-03 21:46 L    FVG late   2082.990  2079.450  2093.610 W   +3.00 3.0R (no session level)
+2024-03-04 20:40 S    FVG        2112.570  2116.820  2097.590 L   -1.00 London close low
+2024-03-05 21:57 S    OB         2126.760  2128.050  2123.660 L   -1.00 London close low
+2024-03-07 20:23 L    BREAKER    2159.830  2158.800  2164.720 L   -1.00 New York AM high
+2024-03-10 21:09 S    BREAKER    2183.410  2188.970  2166.730 W   +3.00 3.0R (no session level)
+2024-03-12 21:29 S    FVG late   2157.780  2160.480  2150.570 L   -1.00 New York PM low
+2024-03-13 21:16 L    BREAKER    2174.910  2173.910  2177.440 L   -1.00 New York PM high
+2024-03-18 20:12 S    BREAKER    2161.950  2162.800  2158.020 L   -1.00 New York PM low
+2024-03-18 21:12 S    FVG        2160.800  2162.720  2158.020 L   -1.00 New York PM low
+2024-03-19 21:00 L    FVG late   2156.970  2155.180  2162.810 L   -1.00 Asia high
+2024-03-21 21:39 S    FVG late   2181.270  2186.040  2172.960 W   +1.74 New York lunch low
+2024-03-24 21:02 S    OB         2165.760  2169.400  2154.840 L   -1.00 3.0R (no session level)
+2024-03-25 20:13 S    BREAKER    2172.670  2173.320  2170.680 L   -1.00 New York PM low
+2024-03-25 21:15 S    FVG        2173.080  2174.480  2170.680 W   +1.71 New York PM low
+2024-03-26 20:50 S    BREAKER    2178.300  2180.190  2174.250 L   -1.00 New York lunch low
+2024-04-01 21:02 L    OB         2248.960  2247.810  2257.920 L   -1.00 New York AM high
+2024-04-01 21:46 L    OB         2248.540  2246.660  2257.920 W   +4.99 New York AM high
+2024-04-02 21:31 L    BREAKER    2279.100  2276.760  2286.120 W   +3.00 3.0R (no session level)
+2024-04-03 21:20 S    BREAKER    2299.360  2304.810  2291.530 W   +1.44 New York PM low
+2024-04-08 21:09 S    BREAKER    2340.390  2341.670  2332.090 L   -1.00 New York PM low
+2024-04-09 20:21 S    OB         2353.700  2355.580  2343.770 L   -1.00 New York PM low
+2024-04-10 20:25 L    OB         2334.690  2333.300  2345.270 W   +7.61 New York PM high
+2024-04-11 20:38 S    OB         2376.490  2377.140  2353.670 L   -1.00 New York PM low
+2024-04-15 21:10 L    BREAKER    2381.230  2380.160  2384.440 L   -1.00 3.0R (no session level)
+2024-04-15 21:41 L    OB         2381.180  2379.220  2387.060 W   +3.00 3.0R (no session level)
+2024-04-16 20:13 L    BREAKER    2382.470  2381.030  2396.520 L   -1.00 New York PM high
+2024-04-16 21:01 L    BREAKER    2383.290  2381.400  2396.520 L   -1.00 New York PM high
+2024-04-17 21:47 S    FVG late   2367.860  2372.080  2355.200 L   -1.00 3.0R (no session level)
+2024-04-23 20:34 L    OB         2322.360  2321.750  2329.750 L   -1.00 New York PM high
+2024-04-23 21:22 L    FVG late   2321.700  2316.040  2329.750 L   -1.00 New York PM high
+2024-04-24 20:29 L    OB         2316.890  2315.420  2325.790 L   -1.00 New York PM high
+2024-04-25 21:45 L    FVG late   2331.050  2326.200  2336.480 W   +1.12 New York PM high
+2024-04-29 21:12 L    FVG        2332.950  2331.740  2346.270 L   -1.00 New York PM high
+2024-04-30 20:36 L    BREAKER    2290.150  2288.180  2297.520 L   -1.00 New York PM high
+2024-05-01 20:39 S    OB         2324.750  2325.590  2295.360 L   -1.00 New York PM low
+2024-05-01 21:57 S    FVG late   2324.300  2326.430  2295.360 W   +13.59 New York PM low
+2024-05-02 20:54 S    OB         2303.590  2304.740  2300.160 L   -1.00 New York PM low
+2024-05-02 21:14 S    FVG late   2304.440  2306.390  2300.160 W   +2.19 New York PM low
+2024-05-05 20:40 L    FVG        2294.440  2291.820  2302.300 W   +3.00 3.0R (no session level)
+2024-05-06 21:22 S    FVG late   2326.570  2329.950  2321.870 W   +1.39 New York PM low
+2024-05-09 20:53 S    FVG        2347.810  2349.040  2332.120 L   -1.00 New York PM low
+2024-05-12 20:29 S    BREAKER    2362.100  2362.970  2359.490 L   -1.00 3.0R (no session level)
+2024-05-13 21:10 S    OB         2339.310  2339.680  2331.970 L   -1.00 London close low
+2024-05-13 21:45 S    FVG        2339.240  2341.020  2331.970 L   -1.00 London close low
+2024-05-14 20:58 L    OB         2356.000  2354.880  2359.620 W   +3.23 New York PM high
+2024-05-15 21:50 S    FVG        2392.200  2397.350  2383.610 W   +1.67 New York PM low
+2024-05-16 20:56 L    OB         2378.070  2377.460  2382.030 L   -1.00 New York PM high
+2024-05-20 20:24 L    BREAKER    2426.490  2425.140  2437.370 L   -1.00 New York PM high
+2024-05-20 21:33 L    OB         2426.650  2424.320  2437.370 L   -1.00 New York PM high
+2024-05-21 20:28 S    BREAKER    2422.150  2423.140  2417.340 L   -1.00 New York PM low
+2024-05-21 21:59 S    FVG        2421.930  2423.360  2417.340 L   -1.00 New York PM low
+2024-05-22 20:27 S    OB         2382.050  2383.720  2374.920 W   +4.27 New York PM low
+2024-05-23 20:54 L    FVG        2329.860  2327.550  2339.010 L   -1.00 New York PM high
+2024-05-23 21:26 L    OB         2332.260  2326.770  2339.010 L   -1.00 New York PM high
+2024-05-26 20:10 L    BREAKER    2336.780  2335.970  2339.210 L   -1.00 3.0R (no session level)
+2024-05-26 20:31 L    FVG        2336.620  2335.510  2339.950 L   -1.00 3.0R (no session level)
+2024-05-26 21:01 L    FVG        2336.250  2334.450  2341.650 W   +3.00 3.0R (no session level)
+2024-05-27 20:52 S    OB         2351.990  2353.570  2350.340 W   +1.04 New York PM low
+2024-05-29 21:30 L    FVG late   2337.670  2333.820  2344.310 L   -1.00 New York PM high
+2024-05-30 21:10 L    BREAKER    2344.680  2342.540  2351.740 L   -1.00 New York AM 09:30 high
+2024-06-02 20:28 S    OB         2325.740  2326.290  2324.090 L   -1.00 3.0R (no session level)
+2024-06-03 20:09 S    OB         2350.830  2351.360  2344.730 L   -1.00 New York PM low
+2024-06-03 20:55 S    FVG late   2350.880  2352.780  2344.730 W   +3.24 New York PM low
+2024-06-04 20:16 S    BREAKER    2328.180  2329.110  2326.000 L   -1.00 New York PM low
+2024-06-04 21:44 S    BREAKER    2329.020  2329.590  2326.000 L   -1.00 New York PM low
+2024-06-05 20:30 L    OB         2354.980  2354.590  2356.150 L   -1.00 3.0R (no session level)
+2024-06-06 20:26 L    FVG        2376.580  2376.090  2378.490 W   +3.90 London close high
+2024-06-10 21:11 S    BREAKER    2305.710  2311.930  2297.900 W   +1.26 New York AM low
+2024-06-12 20:42 L    FVG late   2320.400  2317.630  2337.930 L   -1.00 New York PM high
+2024-06-13 20:19 S    FVG late   2302.520  2303.760  2300.060 L   -1.00 New York PM low
+2024-06-16 21:22 L    FVG late   2327.570  2322.720  2342.120 L   -1.00 3.0R (no session level)
+2024-06-17 21:17 S    FVG        2321.360  2325.540  2313.290 L   -1.00 New York PM low
+2024-06-18 20:37 S    OB         2329.330  2329.750  2327.470 L   -1.00 New York PM low
+2024-06-18 21:03 S    BREAKER    2329.240  2329.910  2327.470 L   -1.00 New York PM low
+2024-06-18 21:27 S    OB         2327.730  2329.700  2318.720 L   -1.00 London close low
+2024-06-19 20:52 L    FVG late   2328.750  2327.730  2330.990 W   +2.20 New York PM high
+2024-06-20 21:18 S    FVG late   2360.780  2364.810  2354.810 L   -1.00 New York PM low
+2024-06-25 21:13 S    OB         2320.380  2323.860  2315.490 W   +1.41 New York lunch low
+2024-06-26 20:51 S    FVG late   2298.240  2300.140  2295.410 L   -1.00 London close low
+2024-06-27 20:29 S    BREAKER    2324.790  2328.250  2319.540 W   +1.52 New York AM 09:30 low
+2024-06-30 21:00 L    FVG        2324.030  2322.150  2329.670 L   -1.00 3.0R (no session level)
+2024-07-01 20:24 S    BREAKER    2332.640  2333.900  2327.010 L   -1.00 New York PM low
+2024-07-02 21:02 S    FVG late   2330.220  2332.160  2323.040 L   -1.00 New York PM low
+2024-07-07 21:00 L    OB         2386.370  2384.520  2391.920 L   -1.00 3.0R (no session level)
+2024-07-07 21:44 S    FVG late   2386.110  2391.080  2371.200 W   +3.00 3.0R (no session level)
+2024-07-08 20:30 S    BREAKER    2362.110  2363.650  2354.860 L   -1.00 New York PM low
+2024-07-09 20:33 L    OB         2365.760  2364.810  2371.510 L   -1.00 New York AM 09:30 high
+2024-07-09 21:56 L    BREAKER    2367.420  2363.330  2371.510 W   +1.00 New York AM 09:30 high
+2024-07-10 20:18 S    BREAKER    2371.890  2372.990  2369.880 L   -1.00 New York PM low
+2024-07-11 20:38 S    BREAKER    2412.050  2416.280  2404.270 W   +1.84 London close low
+2024-07-14 20:26 S    OB         2407.820  2408.800  2404.880 L   -1.00 3.0R (no session level)
+2024-07-14 21:09 S    BREAKER    2406.350  2408.790  2399.030 L   -1.00 3.0R (no session level)
+2024-07-17 21:34 L    FVG late   2460.840  2457.370  2465.020 W   +1.20 New York lunch high
+2024-07-21 20:42 L    FVG        2409.230  2406.870  2416.310 L   -1.00 3.0R (no session level)
+2024-07-21 21:37 L    FVG late   2410.030  2405.700  2423.020 L   -1.00 3.0R (no session level)
+2024-07-22 20:24 S    FVG        2396.410  2397.540  2392.460 L   -1.00 New York PM low
+2024-07-23 21:04 S    FVG        2409.280  2410.240  2402.580 L   -1.00 New York PM low
+2024-07-23 21:22 S    FVG late   2408.960  2412.150  2402.580 L   -1.00 New York PM low
+2024-07-24 20:31 L    BREAKER    2398.600  2396.050  2416.260 L   -1.00 New York PM high
+2024-07-24 21:13 L    FVG        2397.620  2394.710  2416.260 L   -1.00 New York PM high
+2024-07-25 21:27 S    FVG        2363.860  2365.370  2353.210 L   -1.00 New York PM low
+2024-07-29 20:57 L    BREAKER    2381.890  2380.240  2385.410 L   -1.00 New York PM high
+2024-07-30 20:32 L    FVG late   2408.930  2407.890  2412.050 L   -1.00 3.0R (no session level)
+2024-07-30 21:38 L    FVG        2408.760  2403.730  2423.850 W   +3.00 3.0R (no session level)
+2024-07-31 20:18 S    OB         2446.160  2446.820  2421.430 L   -1.00 New York PM low
+2024-08-01 21:12 L    FVG        2445.920  2443.890  2448.750 L   -1.00 New York lunch high
+2024-08-01 21:48 L    FVG late   2444.310  2434.970  2462.270 W   +1.92 New York AM 09:30 high
+2024-08-04 21:43 L    FVG late   2439.410  2413.510  2517.110 L   -1.00 3.0R (no session level)
+2024-08-06 20:27 L    FVG        2383.300  2380.910  2395.960 L   -1.00 New York PM high
+2024-08-06 21:34 L    BREAKER    2383.010  2379.000  2395.960 W   +3.23 New York PM high
+2024-08-08 20:38 S    OB         2424.290  2425.340  2421.050 W   +3.09 New York PM low
+2024-08-08 21:35 L    OB         2423.980  2420.050  2435.770 L   -1.00 3.0R (no session level)
+2024-08-11 20:59 L    BREAKER    2428.640  2426.760  2434.280 L   -1.00 3.0R (no session level)
+2024-08-13 20:40 S    OB         2465.880  2466.590  2462.300 L   -1.00 New York PM low
+2024-08-14 20:24 S    OB         2449.350  2450.620  2440.560 L   -1.00 New York PM low
+2024-08-14 21:28 S    FVG        2450.660  2454.270  2440.560 L   -1.00 New York PM low
+2024-08-15 21:01 S    BREAKER    2458.160  2459.810  2453.810 L   -1.00 New York PM low
+2024-08-15 21:37 S    BREAKER    2457.690  2460.110  2453.810 W   +1.60 New York PM low
+2024-08-18 21:03 L    FVG        2502.930  2500.270  2510.910 L   -1.00 3.0R (no session level)
+2024-08-19 20:17 S    FVG        2504.130  2504.790  2500.740 L   -1.00 New York PM low
+2024-08-19 21:53 S    BREAKER    2503.340  2508.110  2493.760 L   -1.00 London close low
+2024-08-20 20:19 L    BREAKER    2513.880  2512.590  2530.150 L   -1.00 London close high
+2024-08-20 21:13 L    OB         2514.940  2512.630  2530.150 L   -1.00 London close high
+2024-08-21 21:06 L    FVG        2512.340  2511.180  2519.140 L   -1.00 New York PM high
+2024-08-21 21:21 L    FVG late   2512.260  2510.540  2519.140 L   -1.00 New York PM high
+2024-08-22 20:12 S    OB         2487.240  2487.540  2478.520 L   -1.00 New York PM low
+2024-08-25 20:22 S    BREAKER    2515.260  2516.080  2512.800 L   -1.00 3.0R (no session level)
+2024-08-25 20:39 S    FVG late   2515.540  2516.950  2511.310 W   +3.00 3.0R (no session level)
+2024-08-27 20:48 L    BREAKER    2524.440  2524.010  2525.730 L   -1.00 3.0R (no session level)
+2024-08-29 20:30 L    FVG        2518.780  2518.090  2527.950 L   -1.00 New York PM high
+2024-08-29 21:33 L    OB         2519.310  2515.080  2527.950 L   -1.00 New York PM high
+2024-09-01 20:17 S    BREAKER    2502.590  2503.690  2499.290 L   -1.00 3.0R (no session level)
+2024-09-01 21:20 S    FVG        2503.080  2505.020  2497.260 W   +3.00 3.0R (no session level)
+2024-09-02 20:21 L    OB         2497.150  2495.850  2500.520 L   -1.00 New York PM high
+2024-09-03 20:48 S    OB         2494.220  2494.990  2487.070 L   -1.00 New York PM low
+2024-09-08 20:24 S    FVG        2497.080  2498.230  2493.630 L   -1.00 3.0R (no session level)
+2024-09-08 21:35 S    BREAKER    2496.510  2498.610  2490.210 L   -1.00 3.0R (no session level)
+2024-09-09 20:45 L    FVG late   2505.950  2504.800  2509.400 L   -1.00 3.0R (no session level)
+2024-09-10 20:13 S    BREAKER    2518.320  2518.910  2512.020 L   -1.00 New York PM low
+2024-09-10 21:14 S    BREAKER    2516.910  2519.060  2512.020 L   -1.00 New York PM low
+2024-09-11 20:39 L    FVG        2511.750  2511.030  2516.400 L   -1.00 New York PM high
+2024-09-11 21:00 L    FVG        2511.840  2511.120  2516.400 L   -1.00 New York PM high
+2024-09-15 21:13 S    FVG late   2580.280  2582.510  2573.590 L   -1.00 3.0R (no session level)
+2024-09-16 20:34 S    OB         2583.670  2584.490  2579.560 W   +5.01 New York PM low
+2024-09-17 20:17 S    BREAKER    2572.580  2574.800  2563.640 L   -1.00 New York PM low
+2024-09-17 21:40 S    BREAKER    2574.030  2576.400  2563.640 L   -1.00 New York PM low
+2024-09-18 20:07 S    BREAKER    2558.090  2559.530  2546.880 L   -1.00 New York PM low
+2024-09-18 21:53 S    BREAKER    2554.690  2559.430  2546.880 L   -1.00 New York PM low
+2024-09-19 20:31 L    BREAKER    2587.450  2586.090  2590.840 L   -1.00 New York PM high
+2024-09-19 21:40 L    FVG        2586.640  2584.840  2590.840 W   +2.33 New York PM high
+2024-09-22 20:33 L    FVG late   2619.830  2618.760  2623.040 L   -1.00 3.0R (no session level)
+2024-09-22 21:18 L    FVG        2619.010  2616.000  2628.040 W   +3.00 3.0R (no session level)
+2024-09-23 20:20 L    FVG        2625.810  2624.720  2628.960 L   -1.00 New York PM high
+2024-09-24 20:09 L    OB         2657.750  2656.600  2664.400 L   -1.00 New York PM high
+2024-09-25 20:23 L    OB         2656.610  2655.330  2663.010 W   +5.00 New York PM high
+2024-09-26 21:29 L    FVG late   2672.200  2668.710  2677.940 L   -1.00 New York PM high
+2024-09-29 20:36 S    BREAKER    2662.630  2666.040  2652.400 W   +3.00 3.0R (no session level)
+2024-09-30 20:25 S    BREAKER    2636.090  2636.670  2624.650 L   -1.00 New York PM low
+2024-10-01 21:55 L    FVG        2661.160  2656.220  2668.970 L   -1.00 New York PM high
+2024-10-02 21:18 S    OB         2658.760  2662.730  2648.200 W   +2.66 New York PM low
+2024-10-03 20:44 S    BREAKER    2655.760  2657.530  2648.490 L   -1.00 New York lunch low
+2024-10-06 20:33 L    OB         2650.300  2648.470  2655.790 L   -1.00 3.0R (no session level)
+2024-10-06 21:10 L    FVG        2650.320  2647.720  2658.120 L   -1.00 3.0R (no session level)
+2024-10-08 21:09 L    FVG        2621.520  2620.610  2640.380 L   -1.00 London close high
+2024-10-08 21:46 L    OB         2621.880  2618.350  2640.380 L   -1.00 London close high
+2024-10-09 21:33 L    OB         2608.150  2605.880  2611.100 W   +1.30 New York PM high
+2024-10-09 21:55 S    OB         2609.510  2612.430  2605.160 L   -1.00 New York PM low
+2024-10-10 20:47 L    BREAKER    2633.350  2631.940  2637.580 W   +3.00 3.0R (no session level)
+2024-10-13 20:35 L    BREAKER    2647.690  2645.160  2655.280 L   -1.00 3.0R (no session level)
+2024-10-13 21:30 L    FVG        2646.610  2643.480  2656.000 L   -1.00 3.0R (no session level)
+2024-10-14 20:39 L    OB         2648.880  2647.900  2657.050 L   -1.00 London close high
+2024-10-14 21:29 L    BREAKER    2649.750  2647.220  2657.050 L   -1.00 London close high
+2024-10-17 21:00 S    FVG        2694.000  2695.750  2688.850 L   -1.00 New York PM low
+2024-10-20 20:40 L    OB         2723.750  2721.790  2729.630 L   -1.00 3.0R (no session level)
+2024-10-20 21:34 L    BREAKER    2725.730  2721.150  2739.470 W   +3.00 3.0R (no session level)
+2024-10-21 20:10 L    BREAKER    2722.970  2720.560  2739.470 W   +6.85 London close high
+2024-10-22 20:55 L    BREAKER    2745.760  2744.820  2748.890 L   -1.00 New York PM high
+2024-10-24 20:16 L    OB         2733.750  2733.430  2737.830 L   -1.00 New York PM high
+2024-10-24 21:16 L    FVG late   2733.680  2731.240  2737.830 L   -1.00 New York PM high
+2024-10-27 20:33 L    FVG        2735.670  2733.100  2743.380 L   -1.00 3.0R (no session level)
+2024-10-28 20:27 S    BREAKER    2744.330  2745.170  2739.010 L   -1.00 London close low
+2024-10-30 20:53 L    OB         2786.980  2784.640  2790.020 W   +1.30 New York PM high
+2024-10-30 21:17 S    OB         2787.770  2790.020  2784.380 W   +1.51 New York PM low
+2024-10-31 21:30 L    FVG        2746.540  2744.810  2749.730 W   +1.84 New York PM high
+2024-11-03 21:50 S    FVG        2739.650  2741.240  2734.880 L   -1.00 3.0R (no session level)
+2024-11-04 20:42 L    BREAKER    2734.890  2732.730  2739.700 L   -1.00 New York PM high
+2024-11-05 21:53 L    OB         2738.650  2732.490  2750.000 L   -1.00 New York AM high
+2024-11-11 20:45 S    OB         2623.550  2625.720  2611.190 L   -1.00 New York PM low
+2024-11-11 21:19 S    OB         2624.020  2626.860  2611.190 W   +4.52 New York PM low
+2024-11-13 20:43 L    FVG        2567.840  2564.850  2584.890 L   -1.00 New York PM high
+2024-11-14 21:07 S    FVG late   2567.290  2571.700  2558.680 W   +1.95 London close low
+2024-11-18 20:34 S    FVG late   2613.230  2617.790  2607.690 L   -1.00 New York PM low
+2024-11-19 20:16 S    BREAKER    2638.720  2641.520  2626.570 L   -1.00 New York PM low
+2024-11-20 20:34 S    OB         2654.550  2660.350  2646.570 L   -1.00 New York PM low
+2024-11-26 20:45 L    OB         2628.830  2626.940  2641.950 W   +6.94 New York AM high
+2024-12-01 21:12 L    FVG late   2630.590  2622.850  2656.050 L   -1.00 New York PM high
+2024-12-03 20:24 L    BREAKER    2639.540  2637.760  2646.480 W   +3.90 New York PM high
+2024-12-03 21:29 S    FVG late   2643.920  2648.100  2635.010 L   -1.00 New York AM 09:30 low
+2024-12-04 20:42 L    BREAKER    2648.360  2647.460  2655.510 L   -1.00 New York PM high
+2024-12-04 21:47 L    FVG late   2648.110  2645.220  2655.510 L   -1.00 New York PM high
+2024-12-09 20:15 S    OB         2664.410  2666.460  2656.500 L   -1.00 New York PM low
+2024-12-10 20:43 S    FVG        2701.630  2703.400  2690.880 L   -1.00 New York PM low
+2024-12-12 21:16 S    FVG        2686.430  2692.790  2674.950 W   +1.81 New York AM 09:30 low
+2024-12-15 21:57 S    FVG        2651.330  2655.600  2638.520 L   -1.00 3.0R (no session level)
+2024-12-17 20:53 S    FVG        2650.140  2651.530  2643.080 L   -1.00 New York PM low
+2024-12-19 20:25 L    OB         2597.610  2589.710  2616.730 W   +2.42 New York AM high
+2024-12-23 20:25 S    OB         2615.570  2618.000  2609.060 L   -1.00 New York PM low
+2024-12-23 20:50 S    BREAKER    2616.490  2617.910  2609.060 L   -1.00 New York PM low
+2024-12-26 21:01 L    FVG        2631.390  2630.660  2636.200 L   -1.00 New York PM high
+2024-12-29 20:55 S    OB         2625.420  2626.800  2621.280 L   -1.00 3.0R (no session level)
+2024-12-30 21:15 S    FVG        2608.510  2611.590  2603.390 W   +1.66 New York PM low
+2025-01-02 21:16 S    OB         2660.960  2662.580  2653.810 L   -1.00 New York PM low
+2025-01-02 21:51 S    OB         2660.770  2664.060  2653.810 L   -1.00 New York PM low
+2025-01-05 20:40 S    FVG        2643.840  2647.450  2633.010 W   +3.00 3.0R (no session level)
+2025-01-07 21:54 L    FVG late   2649.780  2645.740  2656.100 L   -1.00 New York lunch high
+2025-01-08 20:37 S    OB         2659.520  2661.470  2651.690 L   -1.00 New York PM low
+2025-01-09 20:25 S    OB         2670.890  2671.780  2662.560 L   -1.00 New York lunch low
+2025-01-09 20:38 S    OB         2671.080  2672.000  2662.560 L   -1.00 New York lunch low
+2025-01-09 21:09 S    FVG        2671.150  2672.130  2662.560 L   -1.00 New York lunch low
+2025-01-12 21:21 L    FVG late   2688.480  2679.250  2716.170 L   -1.00 3.0R (no session level)
+2025-01-13 20:30 S    OB         2671.030  2672.210  2656.660 L   -1.00 New York PM low
+2025-01-16 20:54 L    FVG late   2713.940  2709.740  2718.900 L   -1.00 New York PM high
+2025-01-19 20:23 L    FVG late   2692.800  2689.340  2703.180 W   +3.00 3.0R (no session level)
+2025-01-21 20:31 S    OB         2749.100  2749.890  2739.800 L   -1.00 New York PM low
+2025-01-23 20:23 S    BREAKER    2760.800  2762.100  2751.410 L   -1.00 New York PM low
+2025-01-26 20:15 S    BREAKER    2770.670  2772.620  2764.820 W   +3.00 3.0R (no session level)
+2025-01-27 20:38 S    BREAKER    2744.090  2745.150  2734.630 L   -1.00 New York PM low
+2025-01-28 20:27 S    FVG        2765.240  2766.060  2759.650 L   -1.00 New York PM low
+2025-01-28 20:51 S    OB         2764.480  2766.230  2759.650 W   +2.76 New York PM low
+2025-01-29 20:43 L    OB         2759.800  2758.770  2766.060 W   +6.08 London open high
+2025-02-03 20:07 S    BREAKER    2816.390  2817.640  2800.420 L   -1.00 New York AM low
+2025-02-04 20:18 S    BREAKER    2844.060  2849.000  2832.690 L   -1.00 London close low
+2025-02-04 21:54 S    FVG        2849.960  2853.860  2839.280 L   -1.00 New York lunch low
+2025-02-05 20:27 S    OB         2867.200  2870.720  2859.850 L   -1.00 New York PM low
+2025-02-05 21:26 S    FVG        2869.200  2873.260  2859.850 W   +2.30 New York PM low
+2025-02-06 20:06 L    OB         2858.690  2857.710  2870.310 W   +11.86 New York AM high
+2025-02-09 20:29 S    FVG        2869.470  2876.640  2847.960 L   -1.00 3.0R (no session level)
+2025-02-11 21:58 L    OB         2891.830  2883.300  2906.520 L   -1.00 New York PM high
+2025-02-12 20:18 L    FVG        2904.940  2903.260  2909.160 L   -1.00 New York lunch high
+2025-02-12 20:59 L    OB         2906.070  2901.380  2920.140 W   +3.00 3.0R (no session level)
+2025-02-13 20:47 S    BREAKER    2931.500  2933.890  2914.270 L   -1.00 New York PM low
+2025-02-17 21:35 L    FVG        2898.090  2891.780  2906.450 W   +1.32 London open high
+2025-02-18 20:15 L    BREAKER    2932.260  2927.790  2936.970 W   +1.05 New York PM high
+2025-02-19 20:11 S    OB         2939.970  2941.960  2919.210 L   -1.00 New York PM low
+2025-02-19 20:37 S    BREAKER    2935.580  2942.450  2919.210 L   -1.00 New York PM low
+2025-02-20 21:14 S    FVG late   2938.730  2949.690  2924.080 W   +1.34 New York AM low
+2025-02-23 20:37 L    FVG late   2930.040  2921.060  2956.980 L   -1.00 3.0R (no session level)
+2025-02-25 20:42 S    FVG late   2924.360  2930.030  2905.300 W   +3.36 New York PM low
+2025-02-26 20:36 L    FVG late   2916.240  2912.820  2930.030 L   -1.00 Asia high
+2025-02-27 20:12 L    BREAKER    2881.060  2876.800  2887.730 L   -1.00 New York PM high
+2025-02-27 21:27 L    FVG late   2876.680  2870.270  2887.730 L   -1.00 New York PM high
+2025-03-02 20:38 L    OB         2869.130  2864.260  2883.740 L   -1.00 3.0R (no session level)
+2025-03-04 21:20 L    FVG late   2913.650  2903.440  2927.860 L   -1.00 New York AM high
+2025-03-06 20:22 S    OB         2903.620  2906.470  2890.990 L   -1.00 London open low
+2025-03-06 20:57 S    FVG        2906.730  2910.140  2890.990 L   -1.00 London open low
+2025-03-09 20:34 S    OB         2915.830  2917.960  2909.440 L   -1.00 3.0R (no session level)
+2025-03-09 21:23 S    FVG        2916.340  2918.110  2911.030 W   +3.00 3.0R (no session level)
+2025-03-10 20:52 S    FVG        2886.160  2888.570  2880.140 L   -1.00 New York PM low
+2025-03-11 21:36 L    FVG late   2915.730  2910.780  2921.330 L   -1.00 New York PM high
+2025-03-12 20:14 S    OB         2937.950  2938.800  2927.820 L   -1.00 New York lunch low
+2025-03-12 20:47 S    OB         2938.640  2939.410  2927.820 L   -1.00 New York lunch low
+2025-03-12 21:28 S    FVG late   2938.250  2941.330  2927.820 L   -1.00 New York lunch low
+2025-03-13 21:48 L    FVG        2986.070  2981.700  2999.180 L   -1.00 3.0R (no session level)
+2025-03-16 20:32 L    FVG late   2990.020  2986.280  3001.240 L   -1.00 3.0R (no session level)
+2025-03-17 20:54 S    OB         3001.570  3003.550  2996.710 L   -1.00 New York PM low
+2025-03-18 20:46 L    FVG        3032.140  3030.380  3038.030 L   -1.00 New York PM high
+2025-03-19 21:56 S    FVG        3051.180  3056.170  3029.200 L   -1.00 New York PM low
+2025-03-20 20:44 S    OB         3044.540  3047.520  3035.540 W   +3.02 New York PM low
+2025-03-23 21:37 L    FVG        3023.850  3017.020  3044.340 L   -1.00 3.0R (no session level)
+2025-03-24 20:16 L    OB         3010.470  3009.070  3015.650 L   -1.00 New York lunch high
+2025-03-25 21:35 S    BREAKER    3020.580  3022.230  3017.700 L   -1.00 New York PM low
+2025-04-03 21:44 L    OB         3109.500  3105.840  3135.600 L   -1.00 New York AM 09:30 high
+2025-04-06 20:31 S    BREAKER    2981.970  3009.480  2899.440 L   -1.00 3.0R (no session level)
+2025-04-09 21:08 L    BREAKER    3089.890  3081.330  3099.530 L   -1.00 New York PM high
+2025-04-13 21:22 S    BREAKER    3223.410  3227.310  3211.710 L   -1.00 3.0R (no session level)
+2025-04-14 20:24 L    FVG        3213.470  3210.720  3216.380 L   -1.00 New York PM high
+2025-04-16 20:28 L    FVG        3347.020  3343.540  3357.460 L   -1.00 3.0R (no session level)
+2025-04-28 20:16 L    BREAKER    3337.670  3333.190  3353.060 L   -1.00 New York PM high
+2025-04-28 21:39 L    FVG late   3332.840  3323.830  3353.060 L   -1.00 New York PM high
+2025-04-29 20:32 S    BREAKER    3318.690  3328.010  3299.550 W   +2.05 London close low
+2025-05-08 21:16 L    BREAKER    3312.760  3308.660  3330.460 L   -1.00 New York lunch high
+2025-05-12 20:32 S    BREAKER    3240.020  3243.200  3220.280 L   -1.00 New York PM low
+2025-05-14 20:34 L    BREAKER    3183.080  3180.060  3190.960 W   +2.61 New York lunch high
+2025-05-14 21:20 S    OB         3185.470  3192.690  3167.640 W   +2.47 New York PM low
+2025-05-15 20:50 L    BREAKER    3236.140  3231.840  3249.040 L   -1.00 3.0R (no session level)
+2025-05-18 20:39 S    FVG        3246.110  3249.790  3235.070 W   +3.00 3.0R (no session level)
+2025-05-20 21:57 S    FVG late   3298.700  3314.330  3282.010 L   -1.00 New York PM low
+2025-05-21 21:03 S    FVG        3324.090  3326.200  3306.640 L   -1.00 New York PM low
+2025-05-22 20:47 L    OB         3299.810  3293.390  3313.240 L   -1.00 New York AM 09:30 high
+2025-05-22 21:33 L    OB         3299.540  3286.830  3313.240 W   +1.08 New York AM 09:30 high
+2025-05-25 21:01 L    FVG late   3341.760  3331.510  3372.510 L   -1.00 3.0R (no session level)
+2025-05-26 20:20 L    OB         3345.640  3344.190  3356.730 L   -1.00 Asia high
+2025-05-26 20:36 L    OB         3345.890  3343.750  3356.730 L   -1.00 Asia high
+2025-05-26 21:02 L    FVG late   3345.830  3342.200  3356.730 L   -1.00 Asia high
+2025-05-28 21:31 L    FVG        3255.670  3245.440  3303.020 W   +4.63 New York PM high
+2025-05-29 20:23 S    OB         3314.370  3318.940  3304.870 L   -1.00 New York AM 09:30 low
+2025-05-29 21:35 S    OB         3316.360  3322.820  3304.870 W   +1.78 New York AM 09:30 low
+2025-06-01 21:20 L    FVG        3309.300  3303.240  3327.480 L   -1.00 3.0R (no session level)
+2025-06-04 20:50 S    FVG late   3378.720  3381.750  3351.020 L   -1.00 London close low
+2025-06-05 20:44 S    FVG        3361.700  3364.100  3350.080 L   -1.00 New York PM low
+2025-06-05 21:44 S    FVG        3361.670  3368.650  3350.080 L   -1.00 New York PM low
+2025-06-15 20:34 L    OB         3445.140  3437.050  3469.410 L   -1.00 3.0R (no session level)
+2025-06-15 21:15 L    FVG late   3439.900  3433.070  3460.390 L   -1.00 3.0R (no session level)
+2025-06-16 21:07 S    OB         3399.640  3403.350  3382.900 W   +4.51 New York PM low
+2025-06-17 20:31 L    BREAKER    3385.350  3382.900  3397.490 L   -1.00 New York AM 09:30 high
+2025-06-17 21:35 L    BREAKER    3385.280  3382.660  3397.490 L   -1.00 New York AM 09:30 high
+2025-06-19 20:14 S    OB         3368.220  3370.440  3361.550 W   +3.00 New York AM 09:30 low
+2025-06-23 21:03 L    OB         3346.910  3333.090  3387.650 L   -1.00 New York PM high
+2025-06-24 20:46 S    FVG        3325.140  3330.110  3315.590 L   -1.00 New York PM low
+2025-06-25 21:44 L    OB         3331.460  3329.790  3336.470 L   -1.00 3.0R (no session level)
+2025-06-26 21:12 L    FVG late   3316.360  3313.120  3336.360 L   -1.00 New York PM high
+2025-06-29 20:53 L    OB         3264.730  3262.740  3270.700 L   -1.00 3.0R (no session level)
+2025-06-29 21:30 L    BREAKER    3273.870  3259.370  3317.370 W   +3.00 3.0R (no session level)
+2025-07-01 21:12 L    FVG        3336.690  3334.320  3354.370 L   -1.00 New York AM 09:30 high
+2025-07-07 20:19 L    OB         3334.910  3332.820  3341.180 L   -1.00 3.0R (no session level)
+2025-07-07 21:27 L    FVG late   3334.150  3329.580  3347.860 L   -1.00 3.0R (no session level)
+2025-07-08 21:14 S    FVG late   3302.670  3307.950  3295.840 W   +1.29 New York lunch low
+2025-07-09 21:02 S    OB         3317.640  3321.910  3308.120 L   -1.00 New York PM low
+2025-07-10 20:23 S    BREAKER    3325.560  3327.560  3316.380 L   -1.00 New York PM low
+2025-07-10 21:30 S    FVG        3329.270  3336.170  3316.380 L   -1.00 New York PM low
+2025-07-13 20:50 L    OB         3367.730  3364.670  3376.910 L   -1.00 3.0R (no session level)
+2025-07-14 21:44 S    FVG        3346.850  3350.700  3341.100 L   -1.00 New York AM 09:30 low
+2025-07-15 20:46 S    BREAKER    3331.740  3332.690  3320.280 L   -1.00 New York lunch low
+2025-07-17 21:00 L    FVG        3339.490  3337.780  3347.360 L   -1.00 Asia high
+2025-07-17 21:53 L    FVG        3339.360  3335.220  3347.360 L   -1.00 Asia high
+2025-07-21 21:09 L    BREAKER    3392.720  3390.160  3400.400 L   -1.00 3.0R (no session level)
+2025-07-23 20:38 S    OB         3390.110  3393.360  3385.930 L   -1.00 New York PM low
+2025-07-23 21:23 S    BREAKER    3390.360  3393.320  3381.140 W   +3.11 New York lunch low
+2025-07-24 21:10 S    BREAKER    3370.590  3373.550  3356.440 W   +4.78 New York AM 09:30 low
+2025-07-27 20:21 S    OB         3333.780  3336.070  3326.910 L   -1.00 3.0R (no session level)
+2025-07-28 20:30 S    BREAKER    3309.940  3315.890  3301.530 L   -1.00 London close low
+2025-07-30 20:30 S    OB         3284.880  3288.130  3267.950 L   -1.00 New York PM low
+2025-07-31 21:35 L    OB         3288.220  3286.340  3297.150 L   -1.00 New York PM high
+2025-08-04 20:16 L    BREAKER    3378.360  3375.970  3384.690 L   -1.00 London close high
+2025-08-05 20:57 S    BREAKER    3382.020  3385.380  3376.730 W   +1.57 New York lunch low
+2025-08-05 21:31 L    BREAKER    3378.970  3376.800  3390.460 L   -1.00 New York lunch high
+2025-08-06 20:49 L    OB         3370.140  3365.230  3376.360 W   +1.27 New York PM high
+2025-08-07 20:37 S    OB         3391.940  3402.540  3374.440 L   -1.00 New York AM 09:30 low
+2025-08-11 21:38 S    FVG late   3348.960  3357.600  3323.040 L   -1.00 3.0R (no session level)
+2025-08-12 21:49 L    FVG late   3350.650  3342.470  3359.020 W   +1.02 London close high
+2025-08-14 20:37 S    BREAKER    3335.670  3336.700  3329.740 L   -1.00 New York lunch low
+2025-08-14 21:29 S    OB         3336.590  3338.790  3329.740 L   -1.00 New York lunch low
+2025-08-18 20:51 L    BREAKER    3333.460  3325.870  3343.990 W   +1.39 New York AM 09:30 high
+2025-08-19 21:41 S    BREAKER    3315.940  3316.920  3313.000 L   -1.00 3.0R (no session level)
+2025-08-21 20:37 L    OB         3337.980  3335.020  3341.980 L   -1.00 New York PM high
+2025-08-24 21:03 L    FVG        3366.780  3363.330  3377.130 L   -1.00 3.0R (no session level)
+2025-08-25 20:40 L    OB         3378.840  3351.370  3461.250 W   +3.00 3.0R (no session level)
+2025-09-01 20:53 S    OB         3479.490  3485.160  3472.190 L   -1.00 New York lunch low
+2025-09-02 21:20 S    FVG        3535.220  3546.510  3518.220 L   -1.00 New York lunch low
+2025-09-03 20:11 S    OB         3558.260  3560.990  3551.480 L   -1.00 London close low
+2025-09-04 20:22 S    OB         3552.040  3556.570  3535.010 L   -1.00 New York AM 09:30 low
+2025-09-04 21:35 S    BREAKER    3554.340  3556.630  3535.010 L   -1.00 New York AM 09:30 low
+2025-09-07 20:29 L    OB         3589.880  3587.040  3598.400 L   -1.00 3.0R (no session level)
+2025-09-08 20:10 S    BREAKER    3633.800  3636.860  3620.300 L   -1.00 New York AM 09:30 low
+2025-09-10 20:11 S    BREAKER    3644.710  3646.260  3635.260 L   -1.00 New York PM low
+2025-09-10 20:37 S    BREAKER    3645.550  3647.100  3635.260 L   -1.00 New York PM low
+2025-09-10 21:22 S    FVG        3645.360  3646.720  3635.260 L   -1.00 New York PM low
+2025-09-10 21:42 S    BREAKER    3643.340  3649.200  3635.260 W   +1.38 New York PM low
+2025-09-11 20:16 L    FVG        3632.800  3631.580  3641.990 L   -1.00 New York lunch high
+2025-09-15 21:13 S    BREAKER    3680.290  3689.610  3653.980 L   -1.00 London close low
+2025-09-17 20:49 L    FVG late   3662.260  3658.090  3707.420 L   -1.00 New York PM high
+2025-09-18 20:15 S    OB         3639.810  3642.790  3634.420 L   -1.00 London close low
+2025-09-18 21:52 S    FVG late   3637.170  3651.000  3595.680 L   -1.00 3.0R (no session level)
+2025-09-21 20:29 S    BREAKER    3689.330  3690.840  3684.800 L   -1.00 3.0R (no session level)
+2025-09-21 21:32 S    FVG late   3690.980  3696.720  3673.760 L   -1.00 3.0R (no session level)
+2025-09-22 20:37 S    BREAKER    3747.580  3749.270  3735.110 L   -1.00 New York lunch low
+2025-09-22 21:02 S    OB         3747.120  3750.740  3735.110 L   -1.00 New York lunch low
+2025-09-23 20:28 L    FVG late   3763.050  3758.930  3783.100 L   -1.00 New York PM high
+2025-09-24 21:22 S    FVG late   3745.240  3751.550  3717.390 L   -1.00 New York PM low
+2025-09-25 20:37 S    BREAKER    3744.570  3749.220  3736.570 L   -1.00 New York PM low
+2025-09-25 21:39 S    OB         3741.500  3753.230  3723.580 L   -1.00 London close low
+2025-09-28 20:21 L    BREAKER    3774.210  3764.010  3804.810 W   +3.00 3.0R (no session level)
+2025-09-30 20:53 S    BREAKER    3863.070  3865.400  3839.700 L   -1.00 New York PM low
+2025-10-01 20:50 L    OB         3858.400  3857.020  3871.410 L   -1.00 New York PM high
+2025-10-05 21:14 L    FVG late   3906.810  3899.100  3929.940 W   +3.00 3.0R (no session level)
+2025-10-06 20:10 L    OB         3968.530  3966.650  3974.170 W   +3.00 3.0R (no session level)
+2025-10-06 21:22 S    OB         3963.400  3977.430  3945.780 W   +1.26 New York lunch low
+2025-10-07 21:31 S    OB         3995.820  3999.180  3974.050 L   -1.00 New York PM low
+2025-10-08 20:52 S    OB         4025.670  4028.210  3984.280 L   -1.00 Asia low
+2025-10-09 20:34 S    BREAKER    3990.280  3993.320  3945.360 L   -1.00 New York PM low
+2025-10-09 21:04 S    BREAKER    3990.640  3994.370  3945.360 L   -1.00 New York PM low
+2025-10-12 20:36 L    BREAKER    4041.220  4024.690  4090.810 W   +3.00 3.0R (no session level)
+2025-10-14 20:54 L    FVG        4160.460  4153.680  4180.800 W   +3.00 3.0R (no session level)
+2025-10-15 20:33 L    BREAKER    4225.040  4204.760  4285.880 L   -1.00 3.0R (no session level)
+2025-10-19 20:40 L    FVG        4233.080  4218.950  4275.470 W   +3.00 3.0R (no session level)
+2025-10-20 20:49 L    OB         4366.660  4356.170  4381.380 L   -1.00 New York PM high
+2025-10-21 21:40 L    FVG late   4089.720  4004.060  4188.290 L   -1.00 London close high
+2025-10-27 20:36 L    FVG late   3994.420  3973.120  4023.210 L   -1.00 London close high
+2025-10-28 21:41 S    FVG        3969.710  3982.450  3915.040 L   -1.00 New York AM 09:30 low
+2025-10-29 21:00 S    FVG        3953.930  3964.380  3922.580 L   -1.00 3.0R (no session level)
+2025-10-29 21:58 S    BREAKER    3949.020  3966.200  3897.480 L   -1.00 3.0R (no session level)
+2025-11-03 21:32 L    OB         3980.730  3975.810  4015.000 L   -1.00 New York PM high
+2025-11-04 20:56 S    BREAKER    3936.520  3949.450  3897.730 L   -1.00 3.0R (no session level)
+2025-11-06 21:15 L    OB         3997.880  3987.030  4019.630 L   -1.00 New York AM high
+2025-11-10 20:56 S    FVG        4133.030  4141.030  4105.680 L   -1.00 New York PM low
+2025-11-11 20:46 L    FVG late   4132.460  4126.150  4146.760 L   -1.00 New York AM high
+2025-11-16 21:00 S    FVG late   4092.560  4101.920  4064.480 W   +3.00 3.0R (no session level)
+2025-11-17 20:09 S    BREAKER    4037.670  4045.150  4006.820 W   +4.12 New York PM low
+2025-11-20 20:56 L    FVG late   4071.380  4060.470  4098.870 L   -1.00 London close high
+2025-11-23 20:15 S    OB         4054.230  4073.070  3997.710 L   -1.00 3.0R (no session level)
+2025-12-01 21:58 L    FVG        4220.170  4198.070  4244.550 L   -1.00 New York PM high
+2025-12-03 20:57 L    OB         4209.070  4205.640  4229.440 L   -1.00 London close high
+2025-12-04 20:36 L    FVG late   4200.740  4194.700  4212.950 W   +2.02 New York PM high
+2025-12-08 20:20 L    OB         4194.840  4188.880  4211.030 L   -1.00 New York AM 09:30 high
+2025-12-08 21:42 L    FVG        4189.280  4186.060  4197.900 W   +2.68 London close high
+2025-12-11 20:21 L    OB         4268.250  4266.380  4283.960 L   -1.00 New York PM high
+2025-12-11 20:43 L    FVG        4268.380  4264.460  4283.960 W   +3.97 New York PM high
+2025-12-14 20:12 S    BREAKER    4308.390  4314.060  4291.380 L   -1.00 3.0R (no session level)
+2025-12-15 20:56 L    OB         4306.990  4299.080  4317.880 L   -1.00 New York PM high
+2025-12-16 20:21 S    FVG        4316.830  4320.260  4296.610 L   -1.00 New York PM low
+2025-12-16 21:49 S    FVG late   4314.990  4327.860  4296.610 L   -1.00 New York PM low
+2025-12-17 21:05 L    FVG late   4333.200  4324.430  4349.160 L   -1.00 New York AM 09:30 high
+2025-12-18 20:20 L    OB         4325.910  4320.230  4340.170 L   -1.00 New York PM high
+2025-12-18 21:03 L    FVG late   4326.440  4309.350  4363.510 W   +2.17 New York lunch high
+2025-12-21 20:11 S    FVG        4368.190  4372.600  4354.960 L   -1.00 3.0R (no session level)
+2025-12-23 20:15 S    FVG        4514.040  4519.720  4472.720 L   -1.00 New York PM low
+2025-12-28 20:35 S    FVG late   4504.940  4517.490  4467.290 L   -1.00 3.0R (no session level)
+2025-12-29 20:21 L    BREAKER    4338.130  4324.450  4360.750 W   +1.65 London close high
+2025-12-29 21:37 S    FVG        4351.590  4360.620  4314.730 L   -1.00 New York lunch low
+2026-01-01 20:38 S    OB         4349.590  4356.160  4307.750 L   -1.00 New York PM low
+2026-01-04 20:44 S    FVG        4401.770  4421.530  4342.490 L   -1.00 3.0R (no session level)
+2026-01-05 20:22 L    BREAKER    4438.310  4427.590  4470.470 W   +3.00 3.0R (no session level)
+2026-01-06 21:12 S    BREAKER    4474.570  4495.690  4427.590 W   +2.22 Asia low
+2026-01-07 20:40 L    OB         4453.460  4444.180  4468.400 L   -1.00 London close high
+2026-01-12 21:29 L    FVG        4583.680  4575.480  4618.830 L   -1.00 New York PM high
+2026-01-14 21:22 L    FVG late   4611.320  4583.580  4642.900 L   -1.00 New York PM high
+2026-01-15 20:57 L    OB         4599.200  4593.690  4621.540 L   -1.00 New York PM high
+2026-01-15 21:49 L    FVG        4597.120  4591.430  4621.540 L   -1.00 New York PM high
+2026-01-19 20:23 S    OB         4667.620  4673.380  4653.210 L   -1.00 Asia low
+2026-01-19 21:09 S    FVG        4668.520  4675.960  4653.210 L   -1.00 Asia low
+2026-01-21 21:30 L    OB         4786.740  4772.450  4854.070 W   +4.71 New York PM high
+2026-01-22 21:23 S    FVG        4953.000  4967.290  4905.850 L   -1.00 New York PM low
+2026-01-26 21:04 S    FVG        5057.330  5076.130  5000.930 L   -1.00 3.0R (no session level)
+2026-02-01 21:34 L    FVG late   4757.090  4583.420  5278.100 L   -1.00 3.0R (no session level)
+2026-02-02 21:13 L    OB         4796.490  4766.150  4887.510 L   -1.00 3.0R (no session level)
+2026-02-03 20:40 S    FVG        5021.090  5053.430  4880.670 L   -1.00 New York PM low
+2026-02-08 20:21 L    OB         5021.000  5005.460  5067.620 L   -1.00 3.0R (no session level)
+2026-02-09 21:40 S    OB         5048.420  5056.340  4968.910 L   -1.00 Asia low
+2026-02-10 21:06 L    OB         5036.820  5030.770  5078.740 W   +6.93 New York AM high
+2026-02-11 20:22 L    BREAKER    5052.900  5045.050  5119.300 L   -1.00 New York AM high
+2026-02-18 21:27 S    BREAKER    4972.740  4977.550  4955.650 L   -1.00 New York AM 09:30 low
+2026-02-22 21:33 S    FVG        5163.860  5167.750  5152.190 L   -1.00 3.0R (no session level)
+2026-02-25 20:36 S    FVG        5191.080  5198.450  5145.540 L   -1.00 New York PM low
+2026-02-26 20:22 L    OB         5177.890  5166.800  5201.080 W   +2.09 New York PM high
+2026-03-01 21:53 L    FVG        5341.140  5305.140  5449.140 L   -1.00 3.0R (no session level)
+2026-03-02 20:51 S    FVG late   5356.140  5379.750  5290.780 W   +2.77 New York PM low
+2026-03-04 20:25 S    BREAKER    5175.990  5186.480  5108.800 L   -1.00 New York PM low
+2026-03-04 21:50 S    FVG        5182.890  5187.050  5108.800 L   -1.00 New York PM low
+2026-03-08 20:24 L    FVG        5047.290  5028.530  5103.570 L   -1.00 3.0R (no session level)
+2026-03-09 20:45 L    OB         5136.230  5124.870  5170.310 L   -1.00 3.0R (no session level)
+2026-03-15 21:17 S    FVG late   4996.940  5031.020  4894.700 L   -1.00 3.0R (no session level)
+2026-03-16 20:17 L    BREAKER    5007.550  5002.190  5038.020 L   -1.00 New York AM 09:30 high
+2026-03-16 20:37 L    FVG        5005.500  5000.250  5038.020 L   -1.00 New York AM 09:30 high
+2026-03-17 20:35 S    FVG        5001.760  5012.550  4973.470 L   -1.00 London close low
+2026-03-18 20:23 S    BREAKER    4842.400  4848.100  4825.300 L   -1.00 3.0R (no session level)
+2026-03-18 20:47 S    FVG        4843.060  4848.660  4826.260 L   -1.00 3.0R (no session level)
+2026-03-18 21:21 S    BREAKER    4836.990  4853.400  4787.760 L   -1.00 3.0R (no session level)
+2026-03-25 21:21 S    BREAKER    4533.640  4544.360  4487.090 W   +4.34 New York PM low
+2026-03-26 21:27 S    OB         4405.490  4410.920  4389.200 L   -1.00 3.0R (no session level)
+2026-03-29 21:08 L    FVG late   4448.360  4420.070  4533.230 W   +3.00 3.0R (no session level)
+2026-03-31 20:13 S    FVG        4698.790  4704.810  4645.630 L   -1.00 New York PM low
+2026-03-31 21:50 S    OB         4694.120  4724.150  4645.630 L   -1.00 New York PM low
+2026-04-01 20:26 L    BREAKER    4791.020  4775.150  4838.630 L   -1.00 3.0R (no session level)
+2026-04-05 20:41 S    OB         4618.000  4629.210  4584.370 L   -1.00 3.0R (no session level)
+2026-04-06 21:22 L    FVG late   4652.690  4629.090  4697.680 L   -1.00 New York AM 09:30 high
+2026-04-08 20:30 L    FVG        4705.930  4698.470  4754.330 W   +6.49 New York PM high
+2026-04-09 20:22 L    FVG        4755.250  4750.810  4801.200 L   -1.00 New York PM high
+2026-04-13 20:11 L    OB         4756.900  4751.460  4773.220 W   +3.00 3.0R (no session level)
+2026-04-14 21:01 L    FVG late   4833.570  4827.300  4852.380 W   +3.00 3.0R (no session level)
+2026-04-14 21:46 S    FVG        4845.660  4871.310  4805.010 W   +1.58 New York lunch low
+2026-04-15 20:24 S    FVG        4826.630  4831.260  4786.750 L   -1.00 London close low
+2026-04-15 21:20 S    FVG        4826.970  4837.470  4786.750 L   -1.00 London close low
+2026-04-16 20:21 L    FVG        4791.200  4785.680  4798.700 W   +1.36 New York PM high
+2026-04-16 20:57 S    BREAKER    4794.870  4801.190  4781.200 W   +2.16 New York PM low
+2026-04-20 20:53 L    OB         4823.200  4816.750  4842.550 L   -1.00 3.0R (no session level)
+2026-04-21 20:55 S    FVG        4740.620  4747.320  4668.520 L   -1.00 New York PM low
+2026-04-22 21:29 L    OB         4727.810  4694.070  4772.390 L   -1.00 London open high
+2026-04-23 21:05 L    OB         4696.220  4690.790  4721.740 L   -1.00 New York PM high
+2026-04-26 20:33 L    BREAKER    4679.150  4672.110  4700.270 W   +3.00 3.0R (no session level)
+2026-04-27 20:29 S    FVG late   4694.860  4701.340  4676.690 W   +2.80 New York PM low
+2026-04-29 20:18 S    FVG        4562.140  4568.560  4518.730 L   -1.00 New York PM low
+2026-05-03 20:58 L    FVG late   4611.780  4601.650  4642.170 L   -1.00 3.0R (no session level)
+2026-05-04 20:40 S    FVG late   4521.950  4528.640  4509.910 L   -1.00 New York PM low
+2026-05-06 20:33 S    BREAKER    4692.260  4701.270  4678.800 L   -1.00 New York PM low
+2026-05-07 21:00 S    FVG        4705.820  4709.570  4694.570 L   -1.00 3.0R (no session level)
+2026-05-10 20:38 L    FVG late   4689.690  4675.780  4731.420 L   -1.00 3.0R (no session level)
+2026-05-10 21:10 L    FVG late   4689.490  4670.040  4747.840 L   -1.00 3.0R (no session level)
+2026-05-11 20:45 S    BREAKER    4758.210  4773.540  4717.650 W   +2.65 New York PM low
+2026-05-12 20:28 L    OB         4721.740  4715.030  4773.540 L   -1.00 Asia high
+2026-05-12 21:13 L    FVG late   4714.170  4707.440  4773.540 L   -1.00 Asia high
+2026-05-13 21:05 L    OB         4694.490  4689.420  4709.940 L   -1.00 New York lunch high
+2026-05-13 21:30 L    FVG        4692.070  4684.160  4709.940 L   -1.00 New York lunch high
+2026-05-14 20:16 L    BREAKER    4651.250  4642.450  4681.870 L   -1.00 New York PM high
+2026-05-19 21:04 S    FVG        4495.390  4509.030  4464.820 W   +2.24 New York AM low
+2026-05-20 21:02 S    OB         4547.260  4553.360  4529.390 L   -1.00 New York PM low
+2026-05-21 20:34 L    OB         4536.820  4530.300  4559.360 L   -1.00 New York PM high
+2026-05-21 21:22 L    FVG        4530.920  4523.480  4559.360 L   -1.00 New York PM high
+2026-05-24 21:42 L    BREAKER    4566.890  4560.410  4586.330 L   -1.00 3.0R (no session level)
+2026-05-28 20:42 S    FVG        4496.620  4500.540  4477.750 L   -1.00 New York lunch low
+2026-05-31 20:31 L    BREAKER    4541.630  4537.260  4554.740 L   -1.00 3.0R (no session level)
+2026-05-31 20:50 L    FVG late   4540.600  4535.270  4556.590 L   -1.00 3.0R (no session level)
+2026-06-01 20:48 L    BREAKER    4485.260  4476.530  4495.410 L   -1.00 New York PM high
+2026-06-01 21:45 L    OB         4479.580  4475.830  4513.000 L   -1.00 New York AM high
+2026-06-02 21:03 S    FVG late   4476.600  4496.660  4416.420 L   -1.00 3.0R (no session level)
+2026-06-04 20:32 L    FVG        4458.770  4450.560  4483.510 L   -1.00 New York PM high
+2026-06-09 21:00 L    FVG late   4216.960  4198.790  4274.440 L   -1.00 New York PM high
+2026-06-09 21:19 L    FVG late   4213.720  4187.230  4274.440 L   -1.00 New York PM high
+2026-06-10 20:34 L    BREAKER    4071.120  4036.160  4120.590 W   +1.42 New York PM high
+2026-06-14 20:54 S    FVG        4295.690  4308.280  4257.920 L   -1.00 3.0R (no session level)
+2026-06-15 21:06 L    FVG        4316.270  4306.690  4330.000 W   +1.43 New York PM high
+2026-06-16 20:39 L    BREAKER    4335.560  4328.250  4343.010 W   +1.02 New York PM high
+2026-06-16 21:47 S    FVG        4339.380  4349.750  4313.070 L   -1.00 New York AM 09:30 low
+2026-06-18 20:37 L    BREAKER    4187.930  4184.180  4233.290 L   -1.00 New York PM high
+2026-06-18 21:30 L    OB         4187.310  4184.080  4233.290 L   -1.00 New York PM high
+2026-06-22 21:05 L    FVG        4187.480  4178.160  4210.680 L   -1.00 New York AM 09:30 high
+2026-06-23 21:25 S    OB         4098.170  4112.150  4056.230 W   +3.00 3.0R (no session level)
+2026-06-24 21:05 L    FVG        3994.570  3978.510  4022.350 L   -1.00 New York lunch high
+2026-06-25 20:26 L    OB         4015.040  4011.210  4044.360 L   -1.00 New York PM high
+2026-06-28 21:00 L    BREAKER    4066.660  4048.140  4122.220 L   -1.00 3.0R (no session level)
+2026-07-01 20:31 L    OB         4043.730  4030.610  4073.440 W   +2.26 New York PM high
+2026-07-05 20:18 L    FVG late   4179.570  4170.080  4208.040 L   -1.00 3.0R (no session level)
+2026-07-06 20:33 L    OB         4159.130  4151.910  4203.100 L   -1.00 Asia high
+2026-07-07 21:07 S    FVG late   4101.650  4126.850  4026.050 L   -1.00 3.0R (no session level)
+2026-07-08 20:27 S    FVG late   4076.550  4089.700  4033.100 L   -1.00 New York lunch low
+2026-07-09 20:53 L    FVG late   4121.880  4114.240  4138.310 L   -1.00 New York PM high
+2026-07-12 21:31 S    OB         4082.050  4091.060  4055.020 W   +3.00 3.0R (no session level)
+2026-07-13 20:18 S    BREAKER    3991.080  4004.850  3949.770 L   -1.00 3.0R (no session level)
+2026-07-13 20:43 S    FVG        4001.960  4007.260  3986.060 L   -1.00 3.0R (no session level)
+2026-07-13 21:42 S    OB         4000.820  4007.370  3981.170 L   -1.00 3.0R (no session level)
+2026-07-14 20:18 S    OB         4053.400  4056.260  4042.750 L   -1.00 New York PM low
+2026-07-14 20:45 S    OB         4056.050  4058.710  4042.750 L   -1.00 New York PM low
+2026-07-14 21:15 S    BREAKER    4055.900  4062.210  4042.750 W   +2.08 New York PM low
+2026-07-15 20:42 L    OB         4057.360  4054.690  4081.430 L   -1.00 New York PM high
+2026-07-16 20:27 S    FVG late   3986.190  3991.100  3969.400 L   -1.00 New York PM low
+2026-07-21 20:30 L    BREAKER    4098.220  4076.620  4163.020 W   +3.00 3.0R (no session level)
+2026-07-22 20:09 S    BREAKER    4128.500  4134.600  4105.990 L   -1.00 New York AM low
+2026-07-23 20:27 L    FVG        4044.700  4041.110  4051.240 L   -1.00 New York PM high
+2026-07-23 21:50 L    FVG late   4046.590  4040.530  4061.860 L   -1.00 London close high
+2026-07-28 20:33 S    BREAKER    4023.960  4030.000  4011.260 W   +2.10 New York AM 09:30 low
+2026-07-28 21:30 L    OB         4015.620  4010.390  4037.970 W   +4.27 New York PM high
+2026-07-29 21:06 L    FVG late   4088.260  4064.780  4116.490 L   -1.00 New York PM high
+2026-08-03 21:36 S    FVG        4053.870  4069.170  4029.510 L   -1.00 New York PM low
+2026-08-05 21:14 S    FVG        4283.500  4303.090  4240.710 L   -1.00 New York PM low
+2026-08-06 21:25 L    BREAKER    4240.160  4229.590  4275.420 W   +3.34 New York AM 09:30 high
+2026-08-10 21:04 S    FVG late   4399.970  4419.160  4357.610 L   -1.00 New York PM low
+2026-08-12 21:48 S    FVG late   4412.430  4449.730  4366.340 W   +1.24 Asia low
+2026-08-17 21:19 S    FVG late   4425.240  4436.200  4398.330 W   +2.46 New York PM low
+2026-08-18 21:05 S    FVG late   4333.850  4347.370  4293.290 L   -1.00 3.0R (no session level)
+2026-08-19 20:21 L    OB         4513.900  4510.250  4524.850 L   -1.00 3.0R (no session level)
+2026-08-20 21:18 L    FVG late   4523.240  4508.680  4540.960 W   +1.22 London close high
+2026-08-23 21:17 S    FVG        4623.240  4640.930  4570.170 L   -1.00 3.0R (no session level)
+2026-08-24 20:28 S    BREAKER    4680.580  4691.960  4625.260 L   -1.00 New York PM low
+2026-08-24 21:04 S    FVG late   4677.500  4696.880  4625.260 W   +2.70 New York PM low
+2026-08-26 20:12 S    BREAKER    4618.070  4627.220  4583.070 L   -1.00 London close low
+2026-08-27 20:15 L    OB         4598.840  4593.200  4618.230 L   -1.00 New York PM high
+2026-08-27 21:05 L    FVG        4593.870  4585.590  4618.230 L   -1.00 New York PM high
+2026-08-30 21:04 S    FVG        4461.110  4472.050  4428.290 W   +3.00 3.0R (no session level)
+2026-08-31 21:01 S    FVG        4454.370  4461.610  4426.150 W   +3.90 New York PM low
+2026-09-01 20:21 L    FVG        4324.630  4315.830  4352.160 L   -1.00 New York PM high
+2026-09-02 20:38 S    OB         4388.880  4392.780  4366.410 L   -1.00 New York PM low
+2026-09-03 20:34 S    FVG        4477.770  4483.650  4459.180 L   -1.00 London close low
+2026-09-03 21:37 S    OB         4476.090  4487.510  4459.180 L   -1.00 London close low
+2026-09-06 20:18 L    BREAKER    4427.460  4420.910  4447.110 L   -1.00 3.0R (no session level)
+2026-09-07 20:40 S    OB         4424.780  4430.380  4402.940 L   -1.00 New York PM low
+2026-09-09 20:29 L    FVG        4393.040  4389.610  4421.680 W   +8.35 New York PM high
+2026-09-13 21:00 L    OB         4334.100  4329.650  4347.450 L   -1.00 3.0R (no session level)
+2026-09-15 20:32 L    OB         4282.680  4280.520  4310.870 L   -1.00 New York PM high
+2026-09-15 21:02 L    FVG        4281.730  4275.460  4310.870 W   +4.65 New York PM high
+2026-09-17 21:52 S    FVG late   4346.130  4365.720  4323.230 L   -1.00 New York AM low
+2026-09-20 20:44 L    BREAKER    4369.400  4358.560  4401.920 L   -1.00 3.0R (no session level)
+2026-09-23 20:24 S    OB         4288.500  4292.080  4274.640 L   -1.00 New York PM low
+2026-09-23 21:06 S    FVG        4295.000  4299.430  4274.640 L   -1.00 New York PM low
+2026-09-24 20:31 L    OB         4267.410  4264.210  4281.790 W   +4.49 New York PM high
+2026-09-28 20:30 L    FVG        4120.750  4114.310  4141.940 L   -1.00 New York PM high
+2026-09-30 21:29 L    OB         4159.980  4139.030  4183.910 W   +1.14 London close high
+2026-10-05 21:30 L    BREAKER    4134.970  4132.930  4148.310 L   -1.00 London close high
+2026-10-07 20:36 L    BREAKER    4108.840  4105.530  4120.180 L   -1.00 New York PM high
+2026-10-08 20:29 S    FVG late   4143.390  4150.610  4121.030 L   -1.00 New York PM low
+2026-10-13 20:59 L    OB         4156.350  4154.410  4166.620 L   -1.00 New York PM high
+2026-10-15 20:42 L    FVG        4154.430  4151.800  4162.320 L   -1.00 3.0R (no session level)
+2026-10-18 20:12 S    BREAKER    4182.390  4187.840  4166.040 W   +3.00 3.0R (no session level)
+2026-10-19 20:14 L    OB         4136.770  4131.350  4149.280 L   -1.00 New York PM high
+2026-10-20 21:00 L    OB         4116.020  4111.750  4132.670 L   -1.00 New York lunch high
+2026-10-22 21:00 L    BREAKER    4028.620  4016.680  4048.660 L   -1.00 New York PM high
+2026-10-25 20:20 L    BREAKER    3990.820  3983.140  4013.860 L   -1.00 3.0R (no session level)
+2026-10-25 21:11 L    FVG late   3993.650  3977.950  4040.750 W   +3.00 3.0R (no session level)
+2026-10-27 20:30 S    FVG        4064.090  4070.950  4054.150 W   +1.45 New York PM low
+2026-10-29 20:33 L    OB         4010.600  4003.510  4037.510 L   -1.00 London close high
+2026-10-29 21:29 L    FVG late   4009.340  3996.410  4037.510 L   -1.00 London close high
+
+Period: 2021-01-04 to 2026-10-30 | extra spread 0.0 | target session (RR 3.0, min R 1.0, fallback fixed) | zone Nearest
+Setups: 1534   Trades (W/L/BE): 1269 (293/976/0)   Fill rate: 83%
+Win rate: 23.1%   Net R: -86.63   Avg R: -0.07   PF: 0.91   Max DD: 111.85R
+Equity @ 1.0% risk compounding: 10,000 -> 3,350 (-66.5%), max DD 73.4%
+  2021: 197 trades,  41 W (20.8%), net  -41.7R
+  2022: 219 trades,  52 W (23.7%), net   -8.8R
+  2023: 224 trades,  46 W (20.5%), net  -22.1R
+  2024: 251 trades,  65 W (25.9%), net  +16.1R
+  2025: 208 trades,  47 W (22.6%), net  -27.1R
+  2026: 170 trades,  42 W (24.7%), net   -3.1R
+  Longs : 612 trades, 146 W, net +4.6R
+  Shorts: 657 trades, 147 W, net -91.2R
+  target session level: 921 trades, 207 W, net -82.6R, avg win 3.05R
+  target fallback     : 348 trades, 86 W, net -4.0R, avg win 3.00R
+  BREAKER  : 355 trades, 79 W, net -67.4R
+  FVG      : 298 trades, 57 W, net -51.9R
+  FVG late : 245 trades, 76 W, net +37.2R
+  OB       : 371 trades, 81 W, net -4.6R

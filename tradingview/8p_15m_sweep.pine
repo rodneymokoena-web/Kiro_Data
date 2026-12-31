@@ -1,0 +1,1128 @@
+//@version=5
+indicator("8p 15m Sweep", shorttitle="8p 15m Sweep", overlay=true, max_boxes_count=500, max_lines_count=500, max_labels_count=500, max_bars_back=500)
+
+// ───────────── Inputs ─────────────
+grpS = "Session"
+tz        = input.string("America/New_York", "Timezone", group=grpS)
+
+// ───────────── Settings sets: Gold chart / Nasdaq chart ─────────────
+// Each set holds the trading settings. "Auto" uses the Nasdaq set on Nasdaq symbols (NAS100, US100, USTEC, NDX, NQ, MNQ) and the Gold set on everything else.
+grpP = "Settings set"
+preset = input.string("Auto (by symbol)", "Settings set", options=["Auto (by symbol)", "Gold", "Nasdaq"], group=grpP, tooltip="Auto: the Nasdaq set on Nasdaq symbols, the Gold set on everything else. Or force one set.")
+string symU = str.upper(syminfo.ticker)
+bool symNas = str.contains(symU, "NAS") or str.contains(symU, "US100") or str.contains(symU, "USTEC") or str.contains(symU, "NDX") or str.startswith(symU, "NQ") or str.startswith(symU, "MNQ")
+bool isNas = preset == "Nasdaq" or (preset == "Auto (by symbol)" and symNas)
+string setName = isNas ? "Nasdaq" : "Gold"
+g_sessStr = input.session("2000-2345", "Trading window (levels snapshot at start; sweep, MSS and entry only inside)", group="Gold settings")
+g_dispStr = input.session("2000-2200", "Level lines extend until", group="Gold settings")
+g_pivLen15 = input.int(1, "15m swing length (bars each side)", minval=1, group="Gold settings", tooltip="A swing high is higher than this many bars before it and not lower than any bars after it that already exist. No waiting for confirmation, so the latest closed 15m bars can qualify.")
+g_pivLen1 = input.int(1, "1m swing pivot length (left/right)", minval=1, group="Gold settings", tooltip="Swing size for the MSS. Short: MSS level = lowest low between two 1m swing highs after the sweep (the low coming from a swing high). Long: highest high between two 1m swing lows.")
+g_zoneMode = input.string("Nearest", "Entry zone", options=["OB", "FVG", "Breaker", "Nearest"], group="Gold settings", tooltip="Nearest = whichever of OB / FVG / Breaker sits closest to the 1m MSS level (the swing high/low that was broken). A single choice uses only that zone; no setup if it does not exist.")
+g_fillMode = input.string("Zone edge", "Entry fill at", options=["Zone edge", "Zone 50%"], group="Gold settings", tooltip="Zone edge: the limit sits on the zone edge nearest price (top for longs, bottom for shorts), filled on the first touch. Zone 50%: the limit sits at the middle of the zone, so price must trade halfway into it.")
+g_needClose = input.bool(true, "Wait for close back inside the 15m range", group="Gold settings", tooltip="On: the entry can only fill after a 1m close back inside the 15m range (below the 15m high for shorts / above the 15m low for longs). When the MSS level is outside the range, the script also waits for that close before choosing the FVG. Off: no closure needed. The zone is chosen and can fill straight after the MSS.")
+g_fvgBefore = input.bool(true, "FVG formed before the MSS break (on the break leg)", group="Gold settings", tooltip="Allow FVGs that completed on or before the MSS bar (the gaps on the break leg) as entry zones.")
+g_fvgAfter = input.bool(true, "FVG formed after the MSS break", group="Gold settings", tooltip="Allow FVGs that complete after the MSS bar. MSS level inside the range: the first FVG after the MSS replaces the current zone if it is nearer the MSS level, or becomes the zone if none exists. MSS level outside the range: the FVGs between the MSS and the range closure count, and the first FVG after the closure is used when none exists, or as the late entry. Applies when the entry zone is FVG or Nearest.")
+g_maxWait = input.int(120, "Cancel setup if no retest after N bars", minval=5, group="Gold settings")
+g_rr = input.float(3.0, "Target (R multiple)", minval=0.5, step=0.5, group="Gold settings")
+g_bufAtr = input.float(0.25, "Stop buffer (x ATR14)", minval=0.0, step=0.01, group="Gold settings", tooltip="Stop = sweep extreme +/- this multiple of the 14-period ATR of the chart timeframe (1m), measured on the MSS bar. 0 = stop exactly at the sweep extreme.")
+g_beAtR = input.float(0.0, "Move stop to breakeven after X R (0 = off)", minval=0.0, step=0.25, group="Gold settings", tooltip="When price reaches this many R in profit, the stop moves to the entry. A trade stopped out at entry counts as BE. With 0 there are no BE trades.")
+g_tgtMode = input.string("Fixed R", "Target", options=["Fixed R", "Session high/low", "Untouched 4H FVG/OB"], group="Gold settings", tooltip="Fixed R: target = entry + R multiple x risk. Session high/low: target = the nearest previous session / killzone low (shorts) or high (longs) that price has not taken yet, at least the minimum R away. Untouched 4H FVG/OB: target = the near edge of the nearest 4H FVG / order block in the trade direction that price has not traded into since it formed, at least the minimum R away.")
+g_tgtMinR = input.float(2.0, "Session target: minimum R", minval=0.1, step=0.25, group="Gold settings")
+g_t4FVG = input.bool(true, "4H target: include 4H FVGs", group="Gold settings")
+g_t4OB = input.bool(true, "4H target: include 4H order blocks", group="Gold settings")
+g_t4Days = input.int(10, "4H target: look back (days)", minval=1, maxval=30, group="Gold settings", tooltip="Only 4H zones that formed within this many days count. The 'minimum R' and 'if no level qualifies' settings below also apply to the 4H target.")
+g_tgtLookH = input.int(48, "Session target: look back (hours)", minval=1, maxval=168, group="Gold settings", tooltip="Only sessions that ended within this many hours count.")
+g_tgtFallback = input.string("Fixed R", "If no session level qualifies", options=["Fixed R", "Skip trade"], group="Gold settings")
+g_partOn = input.bool(false, "Partial take profit", group="Gold settings", tooltip="On: part of the position is closed when price reaches a set percentage of the way to the target. The rest runs to the target or the stop.")
+g_partAt = input.float(50.0, "Partial at % of the distance to target", minval=1.0, maxval=99.0, step=5.0, group="Gold settings", tooltip="50 = halfway between the entry and the target (1.5R with a 3R target).")
+g_showKZ = input.bool(true, "Show sessions / killzones on chart", group="Gold settings")
+g_partSize = input.float(50.0, "Close % of position at the partial", minval=1.0, maxval=99.0, step=5.0, group="Gold settings")
+n_sessStr = input.session("2000-2345", "Trading window (levels snapshot at start; sweep, MSS and entry only inside)", group="Nasdaq settings")
+n_dispStr = input.session("2000-2200", "Level lines extend until", group="Nasdaq settings")
+n_pivLen15 = input.int(1, "15m swing length (bars each side)", minval=1, group="Nasdaq settings", tooltip="A swing high is higher than this many bars before it and not lower than any bars after it that already exist. No waiting for confirmation, so the latest closed 15m bars can qualify.")
+n_pivLen1 = input.int(1, "1m swing pivot length (left/right)", minval=1, group="Nasdaq settings", tooltip="Swing size for the MSS. Short: MSS level = lowest low between two 1m swing highs after the sweep (the low coming from a swing high). Long: highest high between two 1m swing lows.")
+n_zoneMode = input.string("OB", "Entry zone", options=["OB", "FVG", "Breaker", "Nearest"], group="Nasdaq settings", tooltip="Nearest = whichever of OB / FVG / Breaker sits closest to the 1m MSS level (the swing high/low that was broken). A single choice uses only that zone; no setup if it does not exist.")
+n_fillMode = input.string("Zone 50%", "Entry fill at", options=["Zone edge", "Zone 50%"], group="Nasdaq settings", tooltip="Zone edge: the limit sits on the zone edge nearest price (top for longs, bottom for shorts), filled on the first touch. Zone 50%: the limit sits at the middle of the zone, so price must trade halfway into it.")
+n_needClose = input.bool(false, "Wait for close back inside the 15m range", group="Nasdaq settings", tooltip="On: the entry can only fill after a 1m close back inside the 15m range (below the 15m high for shorts / above the 15m low for longs). When the MSS level is outside the range, the script also waits for that close before choosing the FVG. Off: no closure needed. The zone is chosen and can fill straight after the MSS.")
+n_fvgBefore = input.bool(false, "FVG formed before the MSS break (on the break leg)", group="Nasdaq settings", tooltip="Allow FVGs that completed on or before the MSS bar (the gaps on the break leg) as entry zones.")
+n_fvgAfter = input.bool(false, "FVG formed after the MSS break", group="Nasdaq settings", tooltip="Allow FVGs that complete after the MSS bar. MSS level inside the range: the first FVG after the MSS replaces the current zone if it is nearer the MSS level, or becomes the zone if none exists. MSS level outside the range: the FVGs between the MSS and the range closure count, and the first FVG after the closure is used when none exists, or as the late entry. Applies when the entry zone is FVG or Nearest.")
+n_maxWait = input.int(120, "Cancel setup if no retest after N bars", minval=5, group="Nasdaq settings")
+n_rr = input.float(3.0, "Target (R multiple)", minval=0.5, step=0.5, group="Nasdaq settings")
+n_bufAtr = input.float(0.0, "Stop buffer (x ATR14)", minval=0.0, step=0.01, group="Nasdaq settings", tooltip="Stop = sweep extreme +/- this multiple of the 14-period ATR of the chart timeframe (1m), measured on the MSS bar. 0 = stop exactly at the sweep extreme.")
+n_beAtR = input.float(0.0, "Move stop to breakeven after X R (0 = off)", minval=0.0, step=0.25, group="Nasdaq settings", tooltip="When price reaches this many R in profit, the stop moves to the entry. A trade stopped out at entry counts as BE. With 0 there are no BE trades.")
+n_tgtMode = input.string("Untouched 4H FVG/OB", "Target", options=["Fixed R", "Session high/low", "Untouched 4H FVG/OB"], group="Nasdaq settings", tooltip="Fixed R: target = entry + R multiple x risk. Session high/low: target = the nearest previous session / killzone low (shorts) or high (longs) that price has not taken yet, at least the minimum R away. Untouched 4H FVG/OB: target = the near edge of the nearest 4H FVG / order block in the trade direction that price has not traded into since it formed, at least the minimum R away.")
+n_tgtMinR = input.float(1.5, "Session target: minimum R", minval=0.1, step=0.25, group="Nasdaq settings")
+n_t4FVG = input.bool(true, "4H target: include 4H FVGs", group="Nasdaq settings")
+n_t4OB = input.bool(true, "4H target: include 4H order blocks", group="Nasdaq settings")
+n_t4Days = input.int(10, "4H target: look back (days)", minval=1, maxval=30, group="Nasdaq settings", tooltip="Only 4H zones that formed within this many days count. The 'minimum R' and 'if no level qualifies' settings below also apply to the 4H target.")
+n_tgtLookH = input.int(48, "Session target: look back (hours)", minval=1, maxval=168, group="Nasdaq settings", tooltip="Only sessions that ended within this many hours count.")
+n_tgtFallback = input.string("Fixed R", "If no session level qualifies", options=["Fixed R", "Skip trade"], group="Nasdaq settings")
+n_partOn = input.bool(false, "Partial take profit", group="Nasdaq settings", tooltip="On: part of the position is closed when price reaches a set percentage of the way to the target. The rest runs to the target or the stop.")
+n_partAt = input.float(50.0, "Partial at % of the distance to target", minval=1.0, maxval=99.0, step=5.0, group="Nasdaq settings", tooltip="50 = halfway between the entry and the target (1.5R with a 3R target).")
+n_showKZ = input.bool(true, "Show sessions / killzones on chart", group="Nasdaq settings")
+n_partSize = input.float(50.0, "Close % of position at the partial", minval=1.0, maxval=99.0, step=5.0, group="Nasdaq settings")
+// active values (used by the rest of the script)
+sessStr = isNas ? n_sessStr : g_sessStr
+dispStr = isNas ? n_dispStr : g_dispStr
+pivLen15 = isNas ? n_pivLen15 : g_pivLen15
+pivLen1 = isNas ? n_pivLen1 : g_pivLen1
+zoneMode = isNas ? n_zoneMode : g_zoneMode
+fillMode = isNas ? n_fillMode : g_fillMode
+needClose = isNas ? n_needClose : g_needClose
+fvgBefore = isNas ? n_fvgBefore : g_fvgBefore
+fvgAfter = isNas ? n_fvgAfter : g_fvgAfter
+maxWait = isNas ? n_maxWait : g_maxWait
+rr = isNas ? n_rr : g_rr
+bufAtr = isNas ? n_bufAtr : g_bufAtr
+beAtR = isNas ? n_beAtR : g_beAtR
+tgtMode = isNas ? n_tgtMode : g_tgtMode
+tgtMinR = isNas ? n_tgtMinR : g_tgtMinR
+t4FVG = isNas ? n_t4FVG : g_t4FVG
+t4OB = isNas ? n_t4OB : g_t4OB
+t4Days = isNas ? n_t4Days : g_t4Days
+tgtLookH = isNas ? n_tgtLookH : g_tgtLookH
+tgtFallback = isNas ? n_tgtFallback : g_tgtFallback
+partOn = isNas ? n_partOn : g_partOn
+partAt = isNas ? n_partAt : g_partAt
+partSize = isNas ? n_partSize : g_partSize
+showKZ = isNas ? n_showKZ : g_showKZ
+
+grpL = "15m levels"
+
+grpM = "1m structure"
+
+grpR = "Risk"
+
+grpK = "Target"
+show4H      = input.bool(true, "Show untouched 4H FVG / OB zones on chart", group=grpK, tooltip="Draws every 4H FVG / order block that price has not traded into yet, as three lines: high, low and 50% (dotted). The lines extend to the right and are removed as soon as price touches the zone. Works on the 4H chart and lower timeframes.")
+extendKZ    = input.bool(true, "Extend session highs/lows until touched", group=grpK, tooltip="Each finished session / killzone high and low is drawn as a line that keeps extending to the right until price touches it (a bar trades at or through it). The line stops at that bar.")
+kzOn0  = input.bool(true, "Killzone Asia", group=grpK, inline="kz0")
+kzS0   = input.session("2000-0000", "", group=grpK, inline="kz0")
+kzC0   = input.color(color.new(color.purple, 85), "", group=grpK, inline="kz0")
+kzOn1  = input.bool(true, "Killzone London open", group=grpK, inline="kz1")
+kzS1   = input.session("0200-0500", "", group=grpK, inline="kz1")
+kzC1   = input.color(color.new(color.blue, 85), "", group=grpK, inline="kz1")
+kzOn2  = input.bool(true, "Killzone New York AM", group=grpK, inline="kz2")
+kzS2   = input.session("0700-1000", "", group=grpK, inline="kz2")
+kzC2   = input.color(color.new(color.teal, 85), "", group=grpK, inline="kz2")
+kzOn3  = input.bool(true, "Killzone London close", group=grpK, inline="kz3")
+kzS3   = input.session("1000-1200", "", group=grpK, inline="kz3")
+kzC3   = input.color(color.new(color.aqua, 85), "", group=grpK, inline="kz3")
+kzOn4  = input.bool(true, "Killzone New York PM", group=grpK, inline="kz4")
+kzS4   = input.session("1330-1600", "", group=grpK, inline="kz4")
+kzC4   = input.color(color.new(color.orange, 85), "", group=grpK, inline="kz4")
+kzOn5  = input.bool(true, "Killzone New York AM 09:30", group=grpK, inline="kz5")
+kzS5   = input.session("0930-1100", "", group=grpK, inline="kz5")
+kzC5   = input.color(color.new(color.green, 85), "", group=grpK, inline="kz5")
+kzOn6  = input.bool(true, "Killzone New York lunch", group=grpK, inline="kz6")
+kzS6   = input.session("1200-1300", "", group=grpK, inline="kz6")
+kzC6   = input.color(color.new(color.gray, 85), "", group=grpK, inline="kz6")
+
+grpC = "Style"
+cLvl   = input.color(color.white, "15m level", group=grpC)
+cWin   = input.color(color.new(color.green, 80), "Reward box", group=grpC)
+cLoss  = input.color(color.new(color.red, 80), "Risk box", group=grpC)
+cZone  = input.color(color.new(color.orange, 70), "OB/FVG zone", group=grpC)
+showWin = input.bool(true, "Shade entry window", group=grpC)
+cWindow = input.color(color.new(color.blue, 92), "Entry window shading", group=grpC)
+
+grpH = "Trade history"
+histDays = input.int(180, "History lookback (days back from today)", minval=1, maxval=365, group=grpH, tooltip="Levels, setups, trades and stats only cover this many days back from the current date. Limited by how many 1m bars TradingView loads for your plan.")
+showLvls = input.bool(true, "Show entry / SL / TP lines + price labels on every trade", group=grpH)
+
+grpT = "Stats"
+showStats = input.bool(true, "Show stats table", group=grpT)
+statsPos  = input.string("Top right", "Position", options=["Top right", "Top left", "Bottom right", "Bottom left"], group=grpT)
+
+// Above 15m the script only draws the untouched 4H FVG / OB zones (4H chart or lower). 15m: levels + window + 4H zones.
+bool htf = timeframe.in_seconds() > 900
+
+// Sweep / MSS / entry logic runs only below 15m. On the 15m chart the script just shows levels + window.
+tradeTF = timeframe.in_seconds() < 900
+
+// History window: only the last `histDays` days from now
+var int firstBarT = na
+if barstate.isfirst
+    firstBarT := time
+int  cutoffT = timenow - histDays * 86400000
+bool inHist  = time >= cutoffT
+
+// ───────────── 15m swing levels ─────────────
+// Most recent 15m swing high / low, NOT waiting for right-side confirmation.
+// A bar is a swing high if it is higher than the `len` bars before it and not lower than
+// any of the (up to `len`) bars after it that already exist. The newest closed bars
+// therefore count, so the latest high/low before the session is used.
+f15(len) =>
+    float h  = na
+    int   ht = na
+    float l  = na
+    int   lt = na
+    for k = 0 to 150
+        bool ok = true
+        for j = 1 to len
+            if not na(high[k + j]) and high[k] <= high[k + j]
+                ok := false
+        if k > 0
+            for j = 1 to math.min(k, len)
+                if high[k] < high[k - j]
+                    ok := false
+        if ok and not na(high[k])
+            h  := high[k]
+            ht := time[k]
+            break
+    for k = 0 to 150
+        bool ok = true
+        for j = 1 to len
+            if not na(low[k + j]) and low[k] >= low[k + j]
+                ok := false
+        if k > 0
+            for j = 1 to math.min(k, len)
+                if low[k] > low[k - j]
+                    ok := false
+        if ok and not na(low[k])
+            l  := low[k]
+            lt := time[k]
+            break
+    [h, ht, l, lt]
+
+[h15r, ht15r, l15r, lt15r] = request.security(syminfo.tickerid, "15", f15(pivLen15), lookahead=barmerge.lookahead_off)
+
+// On the 15m chart the current bar is the first bar of the window, so use the previous
+// bar's reading to match the 1m chart (only 15m bars closed before 20:00 count).
+bool same15 = timeframe.in_seconds() == 900
+h15  = same15 ? h15r[1]  : h15r
+ht15 = same15 ? ht15r[1] : ht15r
+l15  = same15 ? l15r[1]  : l15r
+lt15 = same15 ? lt15r[1] : lt15r
+
+// ───────────── Session ─────────────
+inSess   = not na(time(timeframe.period, sessStr, tz))
+inDisp   = not na(time(timeframe.period, dispStr, tz))
+newSess  = inSess and not inSess[1]
+endSess  = not inSess and inSess[1]
+
+// end of the entry window (e.g. 22:00 NY), set at each window open; zone boxes extend to it and stay fixed
+int winEndH = int(str.tonumber(str.substring(sessStr, 5, 7)))
+int winEndM = int(str.tonumber(str.substring(sessStr, 7, 9)))
+var int winEndT = na
+if newSess
+    int t0 = timestamp(tz, year(time, tz), month(time, tz), dayofmonth(time, tz), winEndH, winEndM)
+    winEndT := t0 <= time ? t0 + 86400000 : t0
+
+var float rngH = na
+var float rngL = na
+var line  lnH  = na
+var line  lnL  = na
+
+// Levels must be confirmed swings formed before the window opens (ht15/lt15 < time)
+if newSess and inHist and not htf and not na(h15) and not na(l15) and ht15 < time and lt15 < time
+    rngH := h15
+    rngL := l15
+    lnH := line.new(ht15, rngH, time, rngH, xloc=xloc.bar_time, color=cLvl, width=1)
+    lnL := line.new(lt15, rngL, time, rngL, xloc=xloc.bar_time, color=cLvl, width=1)
+    label.new(ht15, rngH, "15m recent H", xloc=xloc.bar_time, style=label.style_label_down, color=color.new(color.gray, 100), textcolor=cLvl, size=size.small)
+    label.new(lt15, rngL, "15m recent L", xloc=xloc.bar_time, style=label.style_label_up, color=color.new(color.gray, 100), textcolor=cLvl, size=size.small)
+
+if inDisp and not na(lnH)
+    line.set_x2(lnH, time)
+    line.set_x2(lnL, time)
+
+atr14 = ta.atr(14)
+
+// ───────────── 1m swing pivots ─────────────
+p1h = ta.pivothigh(high, pivLen1, pivLen1)
+p1l = ta.pivotlow(low, pivLen1, pivLen1)
+
+// limit price inside a zone [bot, top] for direction d, per the "Entry fill at" setting
+f_entry(float top, float bot, int d) => fillMode == "Zone 50%" ? (top + bot) / 2 : d == 1 ? top : bot
+
+// distance from a level to a zone [bot, top]; 0 when the zone contains the level
+f_dist(top, bot, lvl) => lvl > top ? lvl - top : lvl < bot ? bot - lvl : 0.0
+
+f_clearFvgs(array<box> arr, bool del) =>
+    if del
+        for bx in arr
+            box.delete(bx)
+    array.clear(arr)
+
+// ───────────── Untouched 4H FVG / OB (for the 4H target) ─────────────
+// Last fully closed 4H bar (no repaint). Each new bar is stored; a 4H FVG is a 3-bar gap, its order block is the
+// last opposite-colour candle at or before the first bar of the gap. A zone stays "untouched" until a 1m bar trades into it.
+[o4, h4, l4, c4, t4] = request.security(syminfo.tickerid, "240", [open[1], high[1], low[1], close[1], time[1]], lookahead=barmerge.lookahead_on)
+var array<float>  b4O = array.new<float>()
+var array<float>  b4H = array.new<float>()
+var array<float>  b4L = array.new<float>()
+var array<float>  b4C = array.new<float>()
+var array<int>    b4Tm = array.new<int>()
+var int           lastT4 = na
+var array<float>  z4T    = array.new<float>()
+var array<float>  z4B    = array.new<float>()
+var array<int>    z4Born = array.new<int>()
+var array<string> z4K    = array.new<string>()
+var array<line>   z4LH   = array.new<line>()    // drawings of each zone: high, low, 50% lines + label
+var array<line>   z4LL   = array.new<line>()
+var array<line>   z4LM   = array.new<line>()
+var array<label>  z4Lb   = array.new<label>()
+bool draw4H = show4H and timeframe.in_seconds() <= 14400 and inHist
+
+// remove the drawings of zone i (when it is touched or dropped, it is no longer shown)
+f_z4DelDraw(int i) =>
+    line a = array.get(z4LH, i)
+    line b = array.get(z4LL, i)
+    line c = array.get(z4LM, i)
+    label t = array.get(z4Lb, i)
+    if not na(a)
+        line.delete(a)
+    if not na(b)
+        line.delete(b)
+    if not na(c)
+        line.delete(c)
+    if not na(t)
+        label.delete(t)
+    true
+
+// draw a zone as three lines (high, low, 50%) plus a label; returns the objects
+f_z4Draw(int t0, float zt, float zb, string nm, color col) =>
+    float mid = (zt + zb) / 2
+    line a = line.new(t0, zt, time, zt, xloc=xloc.bar_time, color=col, width=1)
+    line b = line.new(t0, zb, time, zb, xloc=xloc.bar_time, color=col, width=1)
+    line c = line.new(t0, mid, time, mid, xloc=xloc.bar_time, color=col, width=1, style=line.style_dotted)
+    label t = label.new(t0, zt, nm, xloc=xloc.bar_time, style=label.style_none, textcolor=col, size=size.tiny)
+    [a, b, c, t]
+
+if not na(t4) and (na(lastT4) or t4 != lastT4)
+    lastT4 := t4
+    array.push(b4O, o4)
+    array.push(b4H, h4)
+    array.push(b4L, l4)
+    array.push(b4C, c4)
+    array.push(b4Tm, t4)
+    if array.size(b4H) > 12
+        array.shift(b4O)
+        array.shift(b4H)
+        array.shift(b4L)
+        array.shift(b4C)
+        array.shift(b4Tm)
+    int nb = array.size(b4H)
+    if nb >= 3
+        float h2 = array.get(b4H, nb - 3)
+        float l2 = array.get(b4L, nb - 3)
+        float hk = array.get(b4H, nb - 1)
+        float lk = array.get(b4L, nb - 1)
+        int fdir = lk > h2 ? 1 : (hk < l2 ? -1 : 0)
+        if fdir != 0
+            array.push(z4T, fdir == 1 ? lk : l2)
+            array.push(z4B, fdir == 1 ? h2 : hk)
+            array.push(z4Born, time)
+            array.push(z4K, "4H FVG")
+            line fa = na
+            line fb = na
+            line fc = na
+            label ft = na
+            if draw4H and t4FVG
+                [fa0, fb0, fc0, ft0] = f_z4Draw(array.get(b4Tm, nb - 2), fdir == 1 ? lk : l2, fdir == 1 ? h2 : hk, "4H FVG", color.teal)
+                fa := fa0
+                fb := fb0
+                fc := fc0
+                ft := ft0
+            array.push(z4LH, fa)
+            array.push(z4LL, fb)
+            array.push(z4LM, fc)
+            array.push(z4Lb, ft)
+            // order block: last opposite-colour candle at or before the first bar of the gap
+            for j = nb - 3 to math.max(0, nb - 6)
+                float oj = array.get(b4O, j)
+                float cj = array.get(b4C, j)
+                if (fdir == 1 and cj < oj) or (fdir == -1 and cj > oj)
+                    array.push(z4T, fdir == 1 ? oj : array.get(b4H, j))
+                    array.push(z4B, fdir == 1 ? array.get(b4L, j) : oj)
+                    array.push(z4Born, time)
+                    array.push(z4K, "4H OB")
+                    line oa = na
+                    line ob = na
+                    line oc = na
+                    label ot = na
+                    if draw4H and t4OB
+                        [oa0, ob0, oc0, ot0] = f_z4Draw(array.get(b4Tm, j), fdir == 1 ? oj : array.get(b4H, j), fdir == 1 ? array.get(b4L, j) : oj, "4H OB", color.purple)
+                        oa := oa0
+                        ob := ob0
+                        oc := oc0
+                        ot := ot0
+                    array.push(z4LH, oa)
+                    array.push(z4LL, ob)
+                    array.push(z4LM, oc)
+                    array.push(z4Lb, ot)
+                    break
+    while array.size(z4T) > 60
+        f_z4DelDraw(0)
+        array.shift(z4T)
+        array.shift(z4B)
+        array.shift(z4Born)
+        array.shift(z4K)
+        array.shift(z4LH)
+        array.shift(z4LL)
+        array.shift(z4LM)
+        array.shift(z4Lb)
+
+// a zone is touched once any bar trades into it after it formed
+if array.size(z4T) > 0
+    // a zone counts as traded into if the bar's range overlaps it, or price jumped over it from the previous close (gap)
+    float tLo = math.min(low, nz(close[1], low))
+    float tHi = math.max(high, nz(close[1], high))
+    for i = array.size(z4T) - 1 to 0
+        if tLo <= array.get(z4T, i) and tHi >= array.get(z4B, i)
+            // touched: no longer relevant, remove the zone and its drawings
+            f_z4DelDraw(i)
+            array.remove(z4T, i)
+            array.remove(z4B, i)
+            array.remove(z4Born, i)
+            array.remove(z4K, i)
+            array.remove(z4LH, i)
+            array.remove(z4LL, i)
+            array.remove(z4LM, i)
+            array.remove(z4Lb, i)
+        else
+            // still untouched: extend the lines to this bar
+            line xa = array.get(z4LH, i)
+            if not na(xa)
+                line.set_x2(xa, time)
+                line.set_x2(array.get(z4LL, i), time)
+                line.set_x2(array.get(z4LM, i), time)
+
+// is the 4H zone whose near edge is the current target still untouched? (top edge for shorts, bottom edge for longs)
+f_zoneEdgeExists(float tp, int d) =>
+    bool ok = false
+    if array.size(z4T) > 0
+        for i = 0 to array.size(z4T) - 1
+            float edge = d == -1 ? array.get(z4T, i) : array.get(z4B, i)
+            if math.abs(edge - tp) < syminfo.mintick / 2
+                ok := true
+    ok
+
+// ───────────── Session / killzone highs & lows (for the session target) ─────────────
+var array<float>  kzH  = array.new<float>()
+var array<float>  kzL  = array.new<float>()
+var array<int>    kzE  = array.new<int>()
+var array<string> kzN  = array.new<string>()
+var array<bool>   kzHT = array.new<bool>()     // high already taken since the session ended
+var array<bool>   kzLT = array.new<bool>()
+var array<float>  kzCurH = array.new<float>(7, na)
+var array<float>  kzCurL = array.new<float>(7, na)
+var array<box>    kzBox  = array.new<box>(7, na)
+var array<int>    kzCurHT = array.new<int>(7, na)     // time of the running session's high / low
+var array<int>    kzCurLT = array.new<int>(7, na)
+var array<float>  olP  = array.new<float>()           // open (untouched) session levels
+var array<bool>   olHi = array.new<bool>()
+var array<line>   olLn = array.new<line>()
+
+bool kz0 = kzOn0 and not na(time(timeframe.period, kzS0, tz))
+bool kz1 = kzOn1 and not na(time(timeframe.period, kzS1, tz))
+bool kz2 = kzOn2 and not na(time(timeframe.period, kzS2, tz))
+bool kz3 = kzOn3 and not na(time(timeframe.period, kzS3, tz))
+bool kz4 = kzOn4 and not na(time(timeframe.period, kzS4, tz))
+bool kz5 = kzOn5 and not na(time(timeframe.period, kzS5, tz))
+bool kz6 = kzOn6 and not na(time(timeframe.period, kzS6, tz))
+kzNow  = array.from(kz0, kz1, kz2, kz3, kz4, kz5, kz6)
+kzPrev = array.from(kz0[1], kz1[1], kz2[1], kz3[1], kz4[1], kz5[1], kz6[1])
+kzName = array.from("Asia", "London open", "New York AM", "London close", "New York PM", "New York AM 09:30", "New York lunch")
+kzCol  = array.from(kzC0, kzC1, kzC2, kzC3, kzC4, kzC5, kzC6)
+
+// mark stored levels taken by this bar
+if array.size(kzH) > 0
+    for i = 0 to array.size(kzH) - 1
+        if high > array.get(kzH, i)
+            array.set(kzHT, i, true)
+        if low < array.get(kzL, i)
+            array.set(kzLT, i, true)
+
+for k = 0 to 6
+    bool a = array.get(kzNow, k)
+    bool b = array.get(kzPrev, k)
+    if b and not a and not na(array.get(kzCurH, k))
+        // session just ended on the previous bar: store its high / low
+        array.push(kzH, array.get(kzCurH, k))
+        array.push(kzL, array.get(kzCurL, k))
+        array.push(kzE, time)
+        array.push(kzN, array.get(kzName, k))
+        array.push(kzHT, high > array.get(kzCurH, k))
+        array.push(kzLT, low < array.get(kzCurL, k))
+        if extendKZ and inHist and not htf
+            color kcl = color.new(array.get(kzCol, k), 15)
+            float hh = array.get(kzCurH, k)
+            float ll = array.get(kzCurL, k)
+            int   th = array.get(kzCurHT, k)
+            int   tl = array.get(kzCurLT, k)
+            array.push(olP, hh)
+            array.push(olHi, true)
+            array.push(olLn, line.new(th, hh, time, hh, xloc=xloc.bar_time, color=kcl, style=line.style_dashed, width=1))
+            label.new(th, hh, array.get(kzName, k) + " H", xloc=xloc.bar_time, style=label.style_none, textcolor=kcl, size=size.tiny)
+            array.push(olP, ll)
+            array.push(olHi, false)
+            array.push(olLn, line.new(tl, ll, time, ll, xloc=xloc.bar_time, color=kcl, style=line.style_dashed, width=1))
+            label.new(tl, ll, array.get(kzName, k) + " L", xloc=xloc.bar_time, style=label.style_none, textcolor=kcl, size=size.tiny)
+        array.set(kzCurH, k, na)
+        array.set(kzCurL, k, na)
+        if array.size(kzH) > 24
+            array.shift(kzH)
+            array.shift(kzL)
+            array.shift(kzE)
+            array.shift(kzN)
+            array.shift(kzHT)
+            array.shift(kzLT)
+    if a
+        if na(array.get(kzCurH, k)) or high > array.get(kzCurH, k)
+            array.set(kzCurHT, k, time)
+        if na(array.get(kzCurL, k)) or low < array.get(kzCurL, k)
+            array.set(kzCurLT, k, time)
+        array.set(kzCurH, k, na(array.get(kzCurH, k)) ? high : math.max(array.get(kzCurH, k), high))
+        array.set(kzCurL, k, na(array.get(kzCurL, k)) ? low : math.min(array.get(kzCurL, k), low))
+        // draw the session as a box spanning its high-low, growing while it runs
+        if showKZ and inHist and not htf
+            if not b
+                color kc = array.get(kzCol, k)
+                array.set(kzBox, k, box.new(time, array.get(kzCurH, k), time, array.get(kzCurL, k), xloc=xloc.bar_time, border_color=color.new(kc, 40), bgcolor=kc, text=array.get(kzName, k), text_color=color.new(kc, 0), text_size=size.tiny, text_halign=text.align_left, text_valign=text.align_top))
+            else if not na(array.get(kzBox, k))
+                bx = array.get(kzBox, k)
+                box.set_right(bx, time)
+                box.set_top(bx, array.get(kzCurH, k))
+                box.set_bottom(bx, array.get(kzCurL, k))
+
+// extend every open session level to this bar; stop (and forget) it once a bar touches it
+if array.size(olP) > 0
+    for i = array.size(olP) - 1 to 0
+        float pv = array.get(olP, i)
+        bool  hi = array.get(olHi, i)
+        line.set_x2(array.get(olLn, i), time)
+        if (hi and high >= pv) or (not hi and low <= pv)
+            array.remove(olP, i)
+            array.remove(olHi, i)
+            array.remove(olLn, i)
+while array.size(olP) > 80
+    array.shift(olP)
+    array.shift(olHi)
+    array.shift(olLn)
+
+// target for an entry e with stop s: fixed R, or the nearest untaken previous session low (short) /
+// high (long) at least tgtMinR away. Returns [na, ""] when no level qualifies and the fallback is "Skip trade".
+f_target(float e, float s, int d) =>
+    float r  = math.abs(e - s)
+    float tp = na
+    string nm = ""
+    if tgtMode == "Fixed R"
+        tp := e + d * rr * r
+        nm := str.tostring(rr) + "R"
+    else if tgtMode == "Untouched 4H FVG/OB"
+        // nearest untouched 4H zone beyond the entry in the trade direction; target = its near edge
+        float bestZ = na
+        int nz4 = array.size(z4T)
+        if nz4 > 0
+            for i = 0 to nz4 - 1
+                string zk = array.get(z4K, i)
+                if time - array.get(z4Born, i) <= t4Days * 86400000 and ((zk == "4H FVG" and t4FVG) or (zk == "4H OB" and t4OB))
+                    float zt = array.get(z4T, i)
+                    float zb = array.get(z4B, i)
+                    if d == -1 and zt < e and e - zt >= tgtMinR * r and (na(bestZ) or e - zt < bestZ)
+                        bestZ := e - zt
+                        tp := zt
+                        nm := zk
+                    if d == 1 and zb > e and zb - e >= tgtMinR * r and (na(bestZ) or zb - e < bestZ)
+                        bestZ := zb - e
+                        tp := zb
+                        nm := zk
+        if na(tp) and tgtFallback == "Fixed R"
+            tp := e + d * rr * r
+            nm := str.tostring(rr) + "R (no 4H zone)"
+    else
+        float bestD = na
+        int n = array.size(kzH)
+        if n > 0
+            for i = 0 to n - 1
+                if time - array.get(kzE, i) <= tgtLookH * 3600000
+                    if d == -1 and not array.get(kzLT, i)
+                        float lv = array.get(kzL, i)
+                        if lv < e and e - lv >= tgtMinR * r and (na(bestD) or e - lv < bestD)
+                            bestD := e - lv
+                            tp := lv
+                            nm := array.get(kzN, i) + " low"
+                    if d == 1 and not array.get(kzHT, i)
+                        float hv = array.get(kzH, i)
+                        if hv > e and hv - e >= tgtMinR * r and (na(bestD) or hv - e < bestD)
+                            bestD := hv - e
+                            tp := hv
+                            nm := array.get(kzN, i) + " high"
+        if na(tp) and tgtFallback == "Fixed R"
+            tp := e + d * rr * r
+            nm := str.tostring(rr) + "R (no session level)"
+    [tp, nm]
+
+// ───────────── State machine ─────────────
+// state: 0 idle, 1 swept (waiting MSS), 2 MSS done (waiting retest), 3 in trade
+var int   state     = 0
+var int   dir       = 0      // +1 long (low swept), -1 short (high swept)
+var int   sweepIdx  = na
+var float extreme   = na
+var int   extremeIdx = na
+var float swingLvl  = na
+var int   swingIdx  = na
+var int   lastHIdx  = na   // most recent swing high (short) / swing low (long) since the extreme
+var float entryPx   = na
+var float stopPx    = na
+var float tpPx      = na
+var int   waited    = 0
+var bool  rangeClosed = false
+var int   legStartIdx = na
+var int   closureIdx  = na
+var bool  legScanned  = false
+var bool  lateAllowed = false
+var bool  aftNear     = false   // one-shot: an FVG forming after the MSS may replace the zone if nearer the MSS level
+var int   mssBarIdx   = na
+var float zoneTop     = na
+var float zoneBot     = na
+var array<box> fvgBoxes = array.new<box>()
+var int   fillIdx   = na
+var box   zoneBox   = na
+var box   winBox    = na
+var box   lossBox   = na
+var line  entryLn   = na
+var line  slLn      = na
+var line  tpLn      = na
+var string tradeZone = ""
+var string tgtName   = ""
+var float curStop   = na
+var float riskPts   = na
+var bool  beMoved   = false
+var bool  partHit   = false
+var float partPx    = na
+var line  partLn    = na
+var int   nBE       = 0
+var int   exTP      = 0   // trades whose final exit was the target
+var int   exSL      = 0   // trades whose final exit was the original stop
+var int   exBE      = 0   // trades whose final exit was the stop moved to breakeven
+
+// stats (R-multiples: win = +rr, loss = -1)
+var int   setups = 0
+var int   nWin = 0
+var int   nLoss = 0
+var int   wL = 0
+var int   lL = 0
+var int   wS = 0
+var int   lS = 0
+var int   wOB = 0
+var int   lOB = 0
+var int   wFVG = 0
+var int   lFVG = 0
+var int   wBR = 0
+var int   lBR = 0
+var float netR = 0.0
+var float grossW = 0.0
+var float grossL = 0.0
+var float peakR = 0.0
+var float maxDD = 0.0
+
+bool sweepHigh = false
+bool sweepLow  = false
+bool mssLong   = false
+bool mssShort  = false
+bool entryLong = false
+bool entryShort = false
+
+// Session end clears anything not yet filled
+// unfilled setups are cancelled at window end; their zone boxes stay on the chart
+if endSess and state > 0 and state != 3
+    f_clearFvgs(fvgBoxes, false)
+    state := 0
+
+// 0 -> 1 : sweep of a 15m level
+if state == 0 and tradeTF and inHist and inSess and not na(rngH) and not na(rngL)
+    if high > rngH and low >= rngL
+        state := 1, dir := -1, sweepIdx := bar_index, extreme := high, extremeIdx := bar_index, swingLvl := na, swingIdx := na, lastHIdx := bar_index
+        sweepHigh := true
+    else if low < rngL and high <= rngH
+        state := 1, dir := 1, sweepIdx := bar_index, extreme := low, extremeIdx := bar_index, swingLvl := na, swingIdx := na, lastHIdx := bar_index
+        sweepLow := true
+
+// 1 : track extreme + latest post-extreme swing, then look for MSS close
+if state == 1 and not (sweepHigh or sweepLow)
+    if dir == 1 and low < extreme
+        extreme := low, extremeIdx := bar_index, swingLvl := na, swingIdx := na, lastHIdx := bar_index
+    if dir == -1 and high > extreme
+        extreme := high, extremeIdx := bar_index, swingLvl := na, swingIdx := na, lastHIdx := bar_index
+
+    // MSS level (short) = the swing low that comes FROM a swing high: the lowest low between the
+    // previous swing high (starting with the sweep extreme) and the next swing high that forms after it.
+    // Long = mirror: the highest high between two swing lows. Updates each time a new swing forms.
+    int pIdx = bar_index - pivLen1
+    bool newSwing = dir == -1 ? not na(p1h) : not na(p1l)
+    if newSwing and pIdx > lastHIdx and pIdx - lastHIdx >= 2 and bar_index - lastHIdx <= 300
+        float x = na
+        int   xi = na
+        for i = bar_index - lastHIdx - 1 to pivLen1 + 1
+            if dir == -1 and (na(x) or low[i] < x)
+                x := low[i]
+                xi := bar_index - i
+            if dir == 1 and (na(x) or high[i] > x)
+                x := high[i]
+                xi := bar_index - i
+        swingLvl := x
+        swingIdx := xi
+        lastHIdx := pIdx
+
+    // MSS = close through that swing, AND the breaking leg (bars after the swing) has also traded
+    // through the 15m level: below the 15m high for shorts / above the 15m low for longs.
+    bool mss = false
+    if not na(swingLvl)
+        int  ob2 = bar_index - swingIdx
+        bool legThrough = false
+        if ob2 <= 300
+            for i = 0 to ob2 - 1
+                if dir == -1 ? low[i] < rngH : high[i] > rngL
+                    legThrough := true
+                    break
+        mss := legThrough and (dir == 1 ? close > swingLvl : close < swingLvl)
+
+    if mss
+        mssBarIdx := bar_index
+        // break leg starts at the highest high (short) / lowest low (long) between the MSS swing and now
+        int ob3 = bar_index - swingIdx
+        int o = 0
+        float legX = na
+        for i = 0 to math.min(ob3, 300)
+            if dir == -1 and (na(legX) or high[i] > legX)
+                legX := high[i]
+                o := i
+            if dir == 1 and (na(legX) or low[i] < legX)
+                legX := low[i]
+                o := i
+        // MSS level outside the range (above the 15m high for shorts / below the 15m low for longs):
+        // wait for a close back inside the range, then for the first FVG after that close.
+        bool mssOut = dir == -1 ? swingLvl > rngH : swingLvl < rngL
+        if mssOut
+            float buf4 = bufAtr * nz(atr14)
+            stopPx := dir == 1 ? extreme - buf4 : extreme + buf4
+            legStartIdx := bar_index - o
+            closureIdx := (not needClose or (dir == -1 ? close < rngH : close > rngL)) ? bar_index : na
+            state  := 4
+            waited := 0
+            f_clearFvgs(fvgBoxes, false)
+            legScanned  := false
+            lateAllowed := false
+            aftNear     := false
+            rangeClosed := not needClose or (dir == 1 ? close > rngL : close < rngH)
+            line.new(time[bar_index - swingIdx], swingLvl, time, swingLvl, xloc=xloc.bar_time, color=color.aqua, style=line.style_dashed)
+            label.new(bar_index, swingLvl, "1m mss", style=label.style_none, textcolor=color.aqua, size=size.small)
+            mssLong  := dir == 1
+            mssShort := dir == -1
+        else
+            float obT = na
+            float obB = na
+            float fvT = na
+            float fvB = na
+            if o <= 150
+                // OB: opposite-colour candle ON THE LEG (sweep extreme -> MSS bar) with the most extreme
+                // high (short) / low (long), i.e. the candle closest to where the leg started.
+                float bestX = na
+                for i = o to 0
+                    if dir == 1 and close[i] < open[i] and (na(bestX) or low[i] < bestX)
+                        bestX := low[i]
+                        obT := open[i]
+                        obB := low[i]
+                    if dir == -1 and close[i] > open[i] and (na(bestX) or high[i] > bestX)
+                        bestX := high[i]
+                        obT := high[i]
+                        obB := open[i]
+                // FVG: of all gaps on the leg, the one nearest the swept 15m level (high for shorts, low for longs)
+                if o >= 2 and fvgBefore
+                    float lvlF = swingLvl   // FVG nearest the 1m MSS level (the broken swing)
+                    float bestF = na
+                    for i = o - 2 to 0
+                        if (dir == 1 and low[i] > high[i + 2]) or (dir == -1 and high[i] < low[i + 2])
+                            float t = dir == 1 ? low[i] : low[i + 2]
+                            float b = dir == 1 ? high[i + 2] : high[i]
+                            float d = f_dist(t, b, lvlF)
+                            if na(bestF) or d < bestF
+                                bestF := d
+                                fvT := t
+                                fvB := b
+
+            // Breaker: the failed order block at the swing that the MSS broke.
+            // Short: last down candle (bullish OB) at/before the swing low. Long: last up candle (bearish OB) at/before the swing high.
+            float brT = na
+            float brB = na
+            int   o2  = bar_index - swingIdx
+            if o2 <= 150
+                for i = o2 to o2 + 5
+                    if (dir == -1 and close[i] < open[i]) or (dir == 1 and close[i] > open[i])
+                        brT := dir == -1 ? open[i] : high[i]
+                        brB := dir == -1 ? low[i] : open[i]
+                        break
+
+            bool haveOB  = not na(obT)
+            bool haveFVG = not na(fvT)
+            bool haveBR  = not na(brT)
+
+            // entry edge of each zone: long = top, short = bottom
+            float eOB  = haveOB  ? (dir == 1 ? obT : obB) : na
+            float eFVG = haveFVG ? (dir == 1 ? fvT : fvB) : na
+            float eBR  = haveBR  ? (dir == 1 ? brT : brB) : na
+
+            string pick = "none"
+            if zoneMode == "OB"
+                pick := haveOB ? "OB" : "none"
+            else if zoneMode == "FVG"
+                pick := haveFVG ? "FVG" : "none"
+            else if zoneMode == "Breaker"
+                pick := haveBR ? "BREAKER" : "none"
+            else
+                // nearest to the swept 15m level (high for shorts, low for longs), inside or outside the range.
+                // Distance = 0 if the zone straddles the level, else the gap from the level to the zone's closest edge.
+                float lvl = swingLvl    // nearest the 1m MSS level (the broken swing)
+                float best = na
+                if haveOB
+                    best := f_dist(obT, obB, lvl), pick := "OB"
+                if haveFVG and (na(best) or f_dist(fvT, fvB, lvl) < best)
+                    best := f_dist(fvT, fvB, lvl), pick := "FVG"
+                if haveBR and (na(best) or f_dist(brT, brB, lvl) < best)
+                    best := f_dist(brT, brB, lvl), pick := "BREAKER"
+
+            float zT = pick == "OB" ? obT : pick == "FVG" ? fvT : pick == "BREAKER" ? brT : na
+            float zB = pick == "OB" ? obB : pick == "FVG" ? fvB : pick == "BREAKER" ? brB : na
+            string zName = "1m " + pick
+
+            if not na(zT)
+                float buf = bufAtr * nz(atr14)
+                entryPx := f_entry(zT, zB, dir)
+                stopPx  := dir == 1 ? extreme - buf : extreme + buf
+                float risk = math.abs(entryPx - stopPx)
+                [tpC, tpNm] = f_target(entryPx, stopPx, dir)
+                if risk > 0 and not na(tpC)
+                    tpPx   := tpC
+                    tgtName := tpNm
+                    state  := 2
+                    waited := 0
+                    tradeZone := pick
+                    lateAllowed := false
+                    aftNear := fvgAfter and (zoneMode == "FVG" or zoneMode == "Nearest")
+                    zoneTop := zT
+                    zoneBot := zB
+                    // the MSS bar itself counts as range closure if it closes back inside
+                    rangeClosed := not needClose or (dir == 1 ? close > rngL : close < rngH)
+                    setups += 1
+                    zoneBox := box.new(time, zT, winEndT, zB, xloc=xloc.bar_time, border_color=color.orange, bgcolor=cZone, text=zName, text_color=color.orange, text_size=size.small, text_halign=text.align_right)
+                    line.new(time[bar_index - swingIdx], swingLvl, time, swingLvl, xloc=xloc.bar_time, color=color.aqua, style=line.style_dashed)
+                    label.new(bar_index, swingLvl, "1m mss", style=label.style_none, textcolor=color.aqua, size=size.small)
+                    mssLong  := dir == 1
+                    mssShort := dir == -1
+                else
+                    state := 0
+            else if fvgAfter and (zoneMode == "FVG" or zoneMode == "Nearest")
+                // no zone at the MSS bar: wait for the first FVG that forms after the MSS break
+                float bufR = bufAtr * nz(atr14)
+                stopPx := dir == 1 ? extreme - bufR : extreme + bufR
+                legScanned  := true
+                closureIdx  := bar_index
+                lateAllowed := false
+                aftNear     := false
+                rangeClosed := not needClose or (dir == 1 ? close > rngL : close < rngH)
+                state  := 4
+                waited := 0
+                f_clearFvgs(fvgBoxes, false)
+                line.new(time[bar_index - swingIdx], swingLvl, time, swingLvl, xloc=xloc.bar_time, color=color.aqua, style=line.style_dashed)
+                label.new(bar_index, swingLvl, "1m mss", style=label.style_none, textcolor=color.aqua, size=size.small)
+                mssLong  := dir == 1
+                mssShort := dir == -1
+            else
+                state := 0
+
+// 4 : MSS outside the range -> wait for a close back inside the range.
+//     At the closure: mark every FVG on the break leg and enter on the one nearest to price.
+//     If the leg has no FVG, wait for the first FVG after the closure.
+//     (Late switch to the first post-closure FVG is handled in state 2.)
+bool gapNow = dir == -1 ? high < low[2] : low > high[2]
+bool justSet = false
+if state == 4
+    bool first4 = mssLong or mssShort
+    if not first4
+        waited += 1
+    bool invalid4 = dir == 1 ? close < stopPx : close > stopPx
+    if not first4 and (invalid4 or waited > maxWait)
+        state := 0
+    else
+        if not rangeClosed
+            rangeClosed := not needClose or (dir == 1 ? close > rngL : close < rngH)
+        if na(closureIdx)
+            if dir == -1 ? close < rngH : close > rngL
+                closureIdx := bar_index
+        float zT4 = na
+        float zB4 = na
+        int   zI4 = na
+        string zN4 = ""
+        if not na(closureIdx) and not legScanned
+            legScanned := true
+            int c = bar_index - closureIdx
+            int L = math.min(bar_index - legStartIdx, 300)
+            float bD = na
+            int mssOff = bar_index - mssBarIdx
+            if L - 2 >= c and (fvgBefore or fvgAfter)
+                for i = L - 2 to c
+                    bool isBef = i >= mssOff    // gap completed on or before the MSS bar
+                    if ((isBef and fvgBefore) or (not isBef and fvgAfter)) and ((dir == 1 and low[i] > high[i + 2]) or (dir == -1 and high[i] < low[i + 2]))
+                        float t4 = dir == 1 ? low[i] : low[i + 2]
+                        float b4 = dir == 1 ? high[i + 2] : high[i]
+                        array.push(fvgBoxes, box.new(time[i + 1], t4, winEndT, b4, xloc=xloc.bar_time, border_color=color.new(color.gray, 30), bgcolor=color.new(color.gray, 85), text="fvg", text_color=color.gray, text_size=size.tiny, text_halign=text.align_right))
+                        float d4 = f_dist(t4, b4, close)
+                        if na(bD) or d4 < bD
+                            bD := d4, zT4 := t4, zB4 := b4, zI4 := i
+            if not na(zT4)
+                zN4 := "1m FVG (entry)"
+                lateAllowed := fvgAfter
+            else if not fvgAfter
+                f_clearFvgs(fvgBoxes, false)
+                state := 0
+        else if not na(closureIdx) and legScanned and fvgAfter and bar_index - 1 >= closureIdx and gapNow
+            // no FVG on the leg: take the first FVG after the closure (or after the MSS)
+            zT4 := dir == 1 ? low : low[2]
+            zB4 := dir == 1 ? high[2] : high
+            zI4 := 0
+            zN4 := closureIdx == mssBarIdx ? "1m FVG (after MSS)" : "1m FVG (entry, after close)"
+            lateAllowed := false
+        if state == 4 and not na(zT4)
+            entryPx := f_entry(zT4, zB4, dir)
+            float risk4 = math.abs(entryPx - stopPx)
+            [tp4, tpNm4] = f_target(entryPx, stopPx, dir)
+            if risk4 > 0 and not na(tp4)
+                tpPx := tp4
+                tgtName := tpNm4
+                state := 2
+                waited := 0
+                tradeZone := "FVG"
+                aftNear := false
+                zoneTop := zT4
+                zoneBot := zB4
+                setups += 1
+                justSet := true
+                zoneBox := box.new(time[zI4 + 1], zT4, winEndT, zB4, xloc=xloc.bar_time, border_color=color.orange, bgcolor=cZone, text=zN4, text_color=color.orange, text_size=size.small, text_halign=text.align_right)
+            else
+                f_clearFvgs(fvgBoxes, false)
+                state := 0
+
+// 2 : wait for retest of the zone
+if state == 2 and not (mssLong or mssShort) and not justSet
+    waited += 1
+    // a 4H target must still be untouched: if price traded into the target zone before the fill, pick the next
+    // untouched 4H zone (or the fallback); cancel the setup if the fallback is "Skip trade"
+    if tgtMode == "Untouched 4H FVG/OB" and (tgtName == "4H FVG" or tgtName == "4H OB") and not f_zoneEdgeExists(tpPx, dir)
+        [tpR4, nmR4] = f_target(entryPx, stopPx, dir)
+        if na(tpR4)
+            waited := maxWait + 1
+        else
+            tpPx := tpR4
+            tgtName := nmR4
+    bool invalid = dir == 1 ? close < stopPx : close > stopPx
+    if invalid or waited > maxWait
+        f_clearFvgs(fvgBoxes, false)
+        state := 0
+    else
+        // fill needs a range closure on ANY earlier bar since the MSS (latched), then a touch of the zone
+        bool touched = rangeClosed and (dir == 1 ? low <= entryPx : high >= entryPx)
+        // upgrade to a later FVG while unfilled: after the closure (late entry, no retest and price keeps going),
+        // or after the MSS (replaces the zone only if nearer the MSS level)
+        if not touched and gapNow and (lateAllowed or aftNear)
+            float nT = dir == 1 ? low : low[2]
+            float nB = dir == 1 ? high[2] : high
+            bool isLate = lateAllowed and bar_index - 1 >= closureIdx
+            bool go = false
+            if isLate
+                go := true
+            else if aftNear and bar_index > mssBarIdx
+                go := f_dist(nT, nB, swingLvl) < f_dist(zoneTop, zoneBot, swingLvl)
+                aftNear := false
+            if go
+                lateAllowed := false
+                aftNear := false
+                float nE = f_entry(nT, nB, dir)
+                float nR = math.abs(nE - stopPx)
+                [tpL, tpNmL] = f_target(nE, stopPx, dir)
+                if nR > 0 and not na(tpL)
+                    box.set_bgcolor(zoneBox, color.new(color.gray, 85))
+                    box.set_border_color(zoneBox, color.new(color.gray, 30))
+                    box.set_text(zoneBox, "fvg")
+                    box.set_text_color(zoneBox, color.gray)
+                    array.push(fvgBoxes, zoneBox)
+                    zoneBox := box.new(time[1], nT, winEndT, nB, xloc=xloc.bar_time, border_color=color.orange, bgcolor=cZone, text=isLate ? "1m FVG (late entry)" : "1m FVG (after MSS)", text_color=color.orange, text_size=size.small, text_halign=text.align_right)
+                    entryPx := nE
+                    tpPx := tpL
+                    tgtName := tpNmL
+                    zoneTop := nT
+                    zoneBot := nB
+                    tradeZone := "FVG"
+        if touched
+            state := 3
+            f_clearFvgs(fvgBoxes, false)
+            fillIdx := bar_index
+            curStop := stopPx
+            riskPts := math.abs(entryPx - stopPx)
+            beMoved := false
+            partHit := false
+            partPx  := entryPx + dir * partAt / 100.0 * math.abs(tpPx - entryPx)
+            entryLong  := dir == 1
+            entryShort := dir == -1
+            float rwTop = dir == 1 ? tpPx : entryPx
+            float rwBot = dir == 1 ? entryPx : tpPx
+            float rkTop = dir == 1 ? entryPx : stopPx
+            float rkBot = dir == 1 ? stopPx : entryPx
+            winBox  := box.new(time, rwTop, time, rwBot, xloc=xloc.bar_time, border_color=na, bgcolor=cWin)
+            lossBox := box.new(time, rkTop, time, rkBot, xloc=xloc.bar_time, border_color=na, bgcolor=cLoss)
+            if showLvls
+                entryLn := line.new(time, entryPx, time, entryPx, xloc=xloc.bar_time, color=color.white, style=line.style_solid, width=1)
+                slLn    := line.new(time, stopPx,  time, stopPx,  xloc=xloc.bar_time, color=color.red,   style=line.style_dashed, width=1)
+                tpLn    := line.new(time, tpPx,    time, tpPx,    xloc=xloc.bar_time, color=color.lime,  style=line.style_dashed, width=1)
+                if partOn
+                    partLn := line.new(time, partPx, time, partPx, xloc=xloc.bar_time, color=color.aqua, style=line.style_dotted, width=1)
+
+if state == 2 and not rangeClosed
+    rangeClosed := not needClose or (dir == 1 ? close > rngL : close < rngH)
+
+// 3 : manage trade (stop checked first; target ignored on the fill bar)
+if state == 3
+    box.set_right(winBox, time)
+    box.set_right(lossBox, time)
+    if showLvls
+        line.set_x2(entryLn, time)
+        line.set_x2(slLn, time)
+        line.set_x2(tpLn, time)
+        if partOn and not na(partLn)
+            line.set_x2(partLn, time)
+    bool hitSL = dir == 1 ? low <= curStop : high >= curStop
+    bool hitTP = bar_index > fillIdx and (dir == 1 ? high >= tpPx : low <= tpPx)
+    // partial take profit (stop checked first, never on the fill bar)
+    bool hitPart = partOn and not partHit and bar_index > fillIdx and (dir == 1 ? high >= partPx : low <= partPx)
+    if not hitSL and hitPart
+        partHit := true
+        if showLvls
+            label.new(time, partPx, "Partial " + str.tostring(partPx, format.mintick) + " (" + str.tostring(partSize, "#") + "%)", xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.aqua, 20), textcolor=color.black, size=size.tiny)
+    if hitSL or hitTP
+        // R of the whole trade: the partial share banks partAt% of the target distance, the rest exits at stop / target
+        float tgtR  = math.abs(tpPx - entryPx) / riskPts
+        float shr   = partHit ? partSize / 100.0 : 0.0
+        float runR  = hitSL ? (beMoved ? 0.0 : -1.0) : tgtR
+        float tradeR = shr * (partAt / 100.0 * tgtR) + (1.0 - shr) * runR
+        bool tpDone = hitTP and not hitSL
+        if tpDone
+            exTP += 1
+        else if beMoved
+            exBE += 1
+        else
+            exSL += 1
+        if not showLvls
+            label.new(bar_index, hitSL ? curStop : tpPx, hitSL ? (beMoved ? "BE" : "SL") : "TP", style=hitSL ? label.style_label_up : label.style_label_down, color=hitSL ? color.red : color.green, textcolor=color.white, size=size.tiny)
+        bool win  = tradeR > 0.0001
+        bool isBE = math.abs(tradeR) <= 0.0001
+        if showLvls
+            label.new(time, entryPx, "Entry " + str.tostring(entryPx, format.mintick), xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.white, 20), textcolor=color.black, size=size.tiny)
+            label.new(time, curStop, (isBE ? "BE " : "SL ") + str.tostring(curStop, format.mintick) + (isBE ? "" : (win ? "  ✔ +" : "  ✘ ") + str.tostring(tradeR, "#.##") + "R"), xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.red, 20), textcolor=color.white, size=size.tiny)
+            label.new(time, tpPx, "TP " + str.tostring(tpPx, format.mintick) + " (" + tgtName + ")" + (tpDone ? "  ✔ +" + str.tostring(tradeR, "#.##") + "R" : ""), xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.green, 20), textcolor=color.white, size=size.tiny)
+        if win
+            nWin += 1
+            netR += tradeR
+            grossW += tradeR
+        else if isBE
+            nBE += 1
+        else
+            nLoss += 1
+            netR += tradeR
+            grossL += -tradeR
+        if not isBE
+            if dir == 1
+                wL += win ? 1 : 0
+                lL += win ? 0 : 1
+            else
+                wS += win ? 1 : 0
+                lS += win ? 0 : 1
+            if tradeZone == "OB"
+                wOB += win ? 1 : 0
+                lOB += win ? 0 : 1
+            else if tradeZone == "FVG"
+                wFVG += win ? 1 : 0
+                lFVG += win ? 0 : 1
+            else
+                wBR += win ? 1 : 0
+                lBR += win ? 0 : 1
+        peakR := math.max(peakR, netR)
+        maxDD := math.max(maxDD, peakR - netR)
+        state := 0
+    else if beAtR > 0 and not beMoved and bar_index > fillIdx
+        if dir == 1 ? high >= entryPx + beAtR * riskPts : low <= entryPx - beAtR * riskPts
+            beMoved := true
+            curStop := entryPx
+
+// ───────────── Entry window marking ─────────────
+bgcolor(showWin and inSess and not htf ? cWindow : na, title="Entry window")
+if showWin and newSess and not htf
+    label.new(bar_index, high, "8p NY open", style=label.style_label_down, color=color.new(color.blue, 30), textcolor=color.white, size=size.tiny)
+if showWin and endSess and not htf
+    label.new(bar_index, high, "Window end", style=label.style_label_down, color=color.new(color.gray, 30), textcolor=color.white, size=size.tiny)
+
+// ───────────── Message on charts above 4H ─────────────
+var table msgT = na
+if barstate.islast and timeframe.in_seconds() > 14400
+    table.delete(msgT)
+    msgT := table.new(position.top_right, 1, 1, bgcolor=color.new(color.black, 20), border_width=1, border_color=color.gray)
+    table.cell(msgT, 0, 0, "8p 15m Sweep: use the 4H chart or lower (1m for signals)", text_color=color.silver, text_size=size.small)
+
+// ───────────── Markers & alerts ─────────────
+plotshape(sweepHigh, "Sweep high", shape.xcross, location.abovebar, color.red, size=size.tiny)
+plotshape(sweepLow,  "Sweep low",  shape.xcross, location.belowbar, color.lime, size=size.tiny)
+plotshape(entryLong,  "Long entry",  shape.triangleup,   location.belowbar, color.lime, size=size.small, text="L")
+plotshape(entryShort, "Short entry", shape.triangledown, location.abovebar, color.red,  size=size.small, text="S")
+
+// ───────────── Alerts ─────────────
+// Two alerts. In TradingView: Create alert -> Condition: this indicator -> pick one of:
+//   "15m sweep"         - any sweep of the 15m high or low
+//   "Limit order ready" - an entry zone (OB / FVG / Breaker) has formed and price has closed back
+//                         inside the 15m range, so the limit order is valid. Fires again if the entry moves (late FVG).
+bool anySweep = sweepHigh or sweepLow
+bool lmtReady = tradeTF and state == 2 and rangeClosed and not na(entryPx)
+bool lmtNew   = lmtReady and (not lmtReady[1] or entryPx != entryPx[1])
+plot(anySweep ? (sweepHigh ? rngH : rngL) : na, "Swept level", display=display.none)
+plot(anySweep ? (sweepHigh ? 1 : -1) : na, "Swept side", display=display.none)
+plot(lmtReady ? entryPx : na, "Limit price", display=display.none)
+plot(lmtReady ? stopPx : na, "Limit SL", display=display.none)
+plot(lmtReady ? tpPx : na, "Limit TP", display=display.none)
+plot(lmtReady ? dir : na, "Limit side", display=display.none)
+alertcondition(anySweep, "15m sweep", '8p 15m Sweep | {{ticker}} | 15m level swept @ {{plot("Swept level")}} (side {{plot("Swept side")}}: 1 = high, -1 = low)')
+alertcondition(lmtNew, "Limit order ready", '8p 15m Sweep | {{ticker}} | LIMIT @ {{plot("Limit price")}} | SL {{plot("Limit SL")}} | TP {{plot("Limit TP")}} | side {{plot("Limit side")}} (1 = buy, -1 = sell)')
+
+// ───────────── Stats table ─────────────
+f_wr(w, l) => (w + l) > 0 ? str.tostring(w) + "W / " + str.tostring(l) + "L  (" + str.tostring(w * 100.0 / (w + l), "#.#") + "%)" : "-"
+
+var table tbl = na
+if showStats and tradeTF and barstate.islast
+    tblPos = statsPos == "Top right" ? position.top_right : statsPos == "Top left" ? position.top_left : statsPos == "Bottom right" ? position.bottom_right : position.bottom_left
+    table.delete(tbl)
+    tbl := table.new(tblPos, 2, 14, bgcolor=color.new(color.black, 20), border_width=1, border_color=color.gray, frame_color=color.gray, frame_width=1)
+    int n = nWin + nLoss + nBE
+    int histStart = math.max(cutoffT, firstBarT)
+    string histTxt = str.format_time(histStart, "yyyy-MM-dd HH:mm", tz) + (firstBarT > cutoffT ? "  (chart data starts here)" : "")
+    string[] k = array.from("8p 15m Sweep (" + setName + ")", "History from", "Setups (MSS)", "Trades (W/L/BE)", "Exits (TP / SL / BE)", "Win rate", "Net R", "Avg R / trade", "Profit factor", "Max drawdown (R)", "Longs", "Shorts", "OB", "FVG / Breaker")
+    string[] v = array.from("",
+         histTxt,
+         str.tostring(setups),
+         str.tostring(n) + "  (" + str.tostring(nWin) + " / " + str.tostring(nLoss) + " / " + str.tostring(nBE) + ")" + (setups > 0 ? "  " + str.tostring(n * 100.0 / setups, "#") + "% fill" : ""),
+         str.tostring(exTP) + " / " + str.tostring(exSL) + " / " + str.tostring(exBE) + (n > 0 ? "   TP hit rate " + str.tostring(exTP * 100.0 / n, "#.#") + "%" : ""),
+         n > 0 ? str.tostring(nWin * 100.0 / n, "#.#") + "%" : "-",
+         str.tostring(netR, "#.##"),
+         n > 0 ? str.tostring(netR / n, "#.##") : "-",
+         grossL > 0 ? str.tostring(grossW / grossL, "#.##") : (grossW > 0 ? "inf" : "-"),
+         str.tostring(maxDD, "#.##"),
+         f_wr(wL, lL),
+         f_wr(wS, lS),
+         f_wr(wOB, lOB),
+         f_wr(wFVG, lFVG) + "  |  " + f_wr(wBR, lBR))
+    table.cell(tbl, 0, 0, array.get(k, 0), text_color=color.white, text_size=size.small, bgcolor=color.new(color.blue, 40))
+    table.cell(tbl, 1, 0, "", bgcolor=color.new(color.blue, 40))
+    for r = 1 to 13
+        table.cell(tbl, 0, r, array.get(k, r), text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+        c = color.white
+        if r == 6 or r == 7
+            c := netR > 0 ? color.lime : netR < 0 ? color.red : color.white
+        table.cell(tbl, 1, r, array.get(v, r), text_color=c, text_size=size.small, text_halign=text.align_left)
