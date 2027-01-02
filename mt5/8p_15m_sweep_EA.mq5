@@ -26,6 +26,8 @@
 CTrade trade;
 
 //--- inputs
+input bool   InpShowStats     = true;   // Show stats table (chart comment)
+
 input group "Session (New York time)"
 input int    InpServerMinusNY = 7;      // Server time minus New York time, hours (Pepperstone & most NY-close brokers = 7)
 input int    InpWinStart      = 2000;   // Gold: Entry window start, NY HHMM
@@ -134,7 +136,6 @@ input bool   InpAlertEmail    = true;   // Email (set up in Tools > Options > Em
 
 input group "Display"
 input bool   InpDraw          = true;   // Draw levels, zones and MSS
-input bool   InpShowStats     = true;   // Show stats in chart comment
 
 //--- active settings (Gold or Nasdaq set), chosen in OnInit
 string setName = "Gold";

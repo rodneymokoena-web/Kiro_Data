@@ -2,6 +2,8 @@
 indicator("8p 15m Sweep", shorttitle="8p 15m Sweep", overlay=true, max_boxes_count=500, max_lines_count=500, max_labels_count=500, max_bars_back=500)
 
 // ───────────── Inputs ─────────────
+showStats = input.bool(true, "Show stats table")    // first input = top of the settings panel
+
 grpS = "Session"
 tz        = input.string("America/New_York", "Timezone", group=grpS)
 
@@ -131,7 +133,6 @@ histDays = input.int(180, "History lookback (days back from today)", minval=1, m
 showLvls = input.bool(true, "Show entry / SL / TP lines + price labels on every trade", group=grpH)
 
 grpT = "Stats"
-showStats = input.bool(true, "Show stats table", group=grpT)
 statsPos  = input.string("Top right", "Position", options=["Top right", "Top left", "Bottom right", "Bottom left"], group=grpT)
 
 // Above 15m the script only draws the untouched 4H FVG / OB zones (4H chart or lower). 15m: levels + window + 4H zones.

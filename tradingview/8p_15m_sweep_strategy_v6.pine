@@ -2,6 +2,8 @@
 strategy("8p 15m Sweep Strategy", shorttitle="8p 15m Sweep S", overlay=true, max_boxes_count=500, max_lines_count=500, max_labels_count=500, max_bars_back=500, initial_capital=10000, currency=currency.USD, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_contract, commission_value=0, slippage=0, process_orders_on_close=false, calc_on_every_tick=false)
 
 // ───────────── Inputs ─────────────
+showStats = input.bool(true, "Show stats table")    // first input = top of the settings panel
+
 grpS = "Session"
 tz        = input.string("America/New_York", "Timezone", group=grpS)
 
@@ -135,7 +137,6 @@ histDays = input.int(180, "History lookback (days back from today)", minval=1, m
 showLvls = input.bool(true, "Show entry / SL / TP lines + price labels on every trade", group=grpH)
 
 grpT = "Stats"
-showStats = input.bool(true, "Show stats table", group=grpT)
 statsPos  = input.string("Top right", "Position", options=["Top right", "Top left", "Bottom right", "Bottom left"], group=grpT)
 
 // Above 15m the script only draws the untouched 4H FVG / OB zones (4H chart or lower). 15m: levels + window + 4H zones.
